@@ -72,6 +72,26 @@ func run() -> void:
 					assembly.adapter.sync_pose()
 					await capture(player, label + "_relax")
 					assembly.adapter.finger_base_relaxation = 0.0
-	if captured != 24: failures += 1
+	# Capture the currently shipped implementation as a reference only; it is
+	# never used as a dependency of the rebuilt rig.
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
+	player.class_id = "sas"
+	player.team = "CT"
+	for finish in ["amphibious_ft", "5033_10078"]:
+		GameData.select_glove(finish)
+		for wid in ["ak47", "knife"]:
+			player._rebuild_viewmodel(wid)
+			if player._vm_model_root == null or not player._vm_model_root.has_meta("native_view_rig") or player._vm_anim == null:
+				push_error("Reference rig missing: " + finish + "/" + wid)
+				failures += 1
+				continue
+			var rig := player._vm_model_root.get_meta("native_view_rig") as NativeViewRig
+			for clip in ["idle", "inspect"]:
+				if not player._vm_anim.has_animation(clip): failures += 1; continue
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+				rig.sync_pose()
+				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
+	if captured != 32: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)

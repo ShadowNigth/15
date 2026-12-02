@@ -46,6 +46,11 @@ def main():
             file = ROOT / 'assets/polish' / p
             if file.exists(): shutil.copyfile(file, project / 'assets/polish' / p)
         if args.render_dir:
+            # Old rig and maps are used only for side-by-side QA reference.
+            for name in ('sport_native', 'moto_smoke_out'):
+                shutil.copyfile(ROOT / f'assets/models/native_view/{name}.glb', project / f'assets/models/native_view/{name}.glb')
+            for path in ('assets/textures/native_sport/amphibious_ft', 'assets/textures/moto_smoke_out'):
+                shutil.copytree(ROOT / path, project / path, ignore=shutil.ignore_patterns('*.import'))
             # Copy the same HD maps used by the player for these four weapons.
             catalog = json.loads((ROOT / 'data/archi_materials.json').read_text())['materials']
             names = set()

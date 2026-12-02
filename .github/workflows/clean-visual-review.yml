@@ -33,7 +33,7 @@ jobs:
             exit 0
           fi
           mkdir -p docs/clean_view_evidence
-          for image in sas_classic_ak47_idle sas_amphibious_ft_ak47_idle sas_amphibious_ft_knife_inspect sas_5033_10078_ak47_idle sas_5033_10078_knife_inspect leet_amphibious_ft_ak47_idle sas_amphibious_ft_ak47_idle_relax sas_amphibious_ft_knife_inspect_relax sas_5033_10078_ak47_idle_relax sas_5033_10078_knife_inspect_relax; do
+          for image in sas_classic_ak47_idle sas_amphibious_ft_ak47_idle sas_amphibious_ft_knife_inspect sas_5033_10078_ak47_idle sas_5033_10078_knife_inspect leet_amphibious_ft_ak47_idle sas_amphibious_ft_ak47_idle_relax sas_amphibious_ft_knife_inspect_relax sas_5033_10078_ak47_idle_relax sas_5033_10078_knife_inspect_relax sas_amphibious_ft_ak47_idle_legacy sas_amphibious_ft_knife_inspect_legacy sas_5033_10078_ak47_idle_legacy sas_5033_10078_knife_inspect_legacy; do
             cp "/tmp/clean-view-captures/${image}.png" "docs/clean_view_evidence/${image}.png"
           done
           printf '%s\n' 'Experimental unreviewed PlayerController captures. These images are diagnostic evidence, not approval of orientation, grip or visual quality.' > docs/clean_view_evidence/README.txt
