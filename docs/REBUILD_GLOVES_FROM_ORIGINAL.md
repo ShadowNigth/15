@@ -42,6 +42,13 @@ agente 5105 es heurístico; todavía hay que comprobar sus bordes visualmente.
 La auditoría de deformación se volvió a ejecutar sobre 220 casos: sin errores
 de cálculo, con peor razón p99 1,914× y elongación máxima 21,415 mm. Esos
 valores indican que todavía hay deformación y no acreditan agarre ni aspecto.
+La peor arista aparece en Sport, cuchillo/inspect al 50 %, entre vértices con
+pesos de dedos medio y anular. Se ensayó una relajación opcional del primer
+hueso de cada dedo, desactivada por defecto (`finger_base_relaxation = 0`):
+`CLEAN_FINGER_RELAX=0.5 python3 tools/test_clean_retarget.py` redujo el peor
+p99 a 1,841× y la elongación máxima a 13,066 mm en las mismas muestras. Puede
+alterar el agarre y el movimiento, por lo que no debe activarse sin comparar
+contacto y apariencia; estas cifras no prueban que sea una mejora visual.
 
 ## Acabados y montaje experimental
 

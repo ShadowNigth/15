@@ -4,6 +4,7 @@ var failures := 0
 var cases := 0
 var worst_p99 := 0.0
 var worst_mm := 0.0
+var worst_case := {}
 
 func find_animation(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer: return n
@@ -62,6 +63,7 @@ func run() -> void:
 			var adapter := CleanHandRetarget.new()
 			add_child(adapter)
 			adapter.target = find_rig(root)
+			adapter.finger_base_relaxation = float(OS.get_environment("CLEAN_FINGER_RELAX"))
 			var rig := find_rig(source)
 			if not adapter.add_source(rig, true):
 				failures += 1
@@ -83,14 +85,19 @@ func run() -> void:
 							var mat := mesh.mesh.surface_get_material(surface)
 							if mat == null or not String(mat.resource_name).begins_with("glove_"): continue
 							var arrays := mesh.mesh.surface_get_arrays(surface)
-							var values := measure(arrays[Mesh.ARRAY_VERTEX], cpu_skin(arrays, mesh.skin, rig), arrays[Mesh.ARRAY_INDEX])
+							var posed := cpu_skin(arrays, mesh.skin, rig)
+							var values := measure(arrays[Mesh.ARRAY_VERTEX], posed, arrays[Mesh.ARRAY_INDEX])
 							cases += 1
 							worst_p99 = maxf(worst_p99, values[0])
+							if values[1] > worst_mm:
+								worst_case = identify_edge(arrays, posed, mesh.skin)
+								worst_case["case"] = [model, weapon, clip, phase, String(mat.resource_name)]
 							worst_mm = maxf(worst_mm, values[1])
 							if not is_finite(values[0]) or not is_finite(values[1]): failures += 1
 			adapter.free(); source.free(); root.free()
 	if cases != 220: failures += 1
-	print("CLEAN DEFORMATION AUDIT: ", cases, " cases, ", failures, " errors; worst p99=", worst_p99, " max_mm=", worst_mm)
+	print("CLEAN WORST EDGE: ", worst_case)
+	print("CLEAN DEFORMATION AUDIT: ", cases, " cases, ", failures, " errors; worst p99=", worst_p99, " max_mm=", worst_mm, " finger_relax=", OS.get_environment("CLEAN_FINGER_RELAX"))
 	get_tree().quit(1 if failures else 0)
 
 func find_rig(n: Node) -> Skeleton3D:
@@ -99,3 +106,28 @@ func find_rig(n: Node) -> Skeleton3D:
 		var result := find_rig(child)
 		if result: return result
 	return null
+
+func identify_edge(arrays: Array, posed: PackedVector3Array, skin: Skin) -> Dictionary:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var stride := bones.size() / vertices.size()
+	var worst := -INF
+	var ids := Vector2i(-1, -1)
+	for i in range(0, indices.size(), 3):
+		for e in 3:
+			var a := indices[i + e]; var b := indices[i + (e + 1) % 3]
+			var rest := vertices[a].distance_to(vertices[b])
+			if rest < 0.001: continue
+			var stretch := posed[a].distance_to(posed[b]) - rest
+			if stretch > worst: worst = stretch; ids = Vector2i(a, b)
+	var influences := []
+	for vertex in [ids.x, ids.y]:
+		var item := []
+		for slot in stride:
+			var offset: int = int(vertex) * stride + slot
+			if weights[offset] > 0.00001:
+				item.append([String(skin.get_bind_name(bones[offset])), weights[offset]])
+		influences.append(item)
+	return {"vertices": ids, "influences": influences, "stretch_mm": worst * 1000.0}

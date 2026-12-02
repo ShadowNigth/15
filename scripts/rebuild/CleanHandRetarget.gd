@@ -3,6 +3,8 @@ extends Node3D
 ## Experimental retargeter from original rests; not integrated into gameplay.
 var target: Skeleton3D
 var sources: Array[Dictionary] = []
+## Optional research parameter; default retains original animation mapping.
+var finger_base_relaxation := 0.0
 
 static func target_name(source_name: String, swap_hands: bool = false) -> String:
 	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
@@ -93,6 +95,9 @@ func sync_pose() -> void:
 					var parent_pose: Transform3D = posed[parent]
 					var parent_rest := rig.get_bone_global_rest(parent)
 					var bone_rest := rig.get_bone_global_rest(driver.source)
+					if source.is_glove and name.contains("_0_") and finger_base_relaxation > 0.0:
+						var relaxed: Transform3D = parent_pose * parent_rest.affine_inverse() * bone_rest
+						result = result.interpolate_with(relaxed, clampf(finger_base_relaxation, 0.0, 1.0))
 					result.origin = parent_pose * (parent_rest.affine_inverse() * bone_rest.origin)
 			posed[driver.source] = result
 		if source.is_glove:

@@ -59,6 +59,8 @@ def main():
                 if not marker: raise RuntimeError('Missing coverage marker')
                 print(marker, flush=True)
                 output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanHandDeformationAudit.tscn'], 600)
+                edge = next((line for line in output.splitlines() if 'CLEAN WORST EDGE:' in line), '')
+                if edge: print(edge, flush=True)
                 marker = next((line for line in output.splitlines() if 'CLEAN DEFORMATION AUDIT:' in line), '')
                 if not marker: raise RuntimeError('Missing deformation audit marker')
                 print(marker, flush=True)
