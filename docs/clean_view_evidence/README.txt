@@ -1,1 +1,1 @@
-Experimental unreviewed PlayerController captures. These images are diagnostic evidence, not approval of orientation, grip or visual quality.
+Experimental PlayerController captures: default rig, relaxed-finger experiment, and previous-rig reference. Static evidence only; visual quality and grip are not approved.

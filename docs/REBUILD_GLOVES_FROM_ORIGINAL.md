@@ -108,3 +108,29 @@ verificar visualmente la selección de superficies; validar el juego completo
 y visor; revisar visualmente agarre, deformación y costuras; solo entonces retirar
 la implementación previa y preparar una única descarga editable. Conservar la
 orientación de guantes aprobada por el usuario, sin invertirla por suposición.
+
+## Primera revisión de capturas gráficas
+
+La acción `Experimental clean glove visual review` generó 32 imágenes con
+Godot 4.3 y OpenGL por software, utilizando `PlayerController` y su SubViewport
+real en un proyecto reducido. Las imágenes se corrigieron por el espejo 2D del
+contenedor para que correspondan a la presentación en pantalla. Las 14 muestras
+persistidas en `docs/clean_view_evidence/` incluyen el adaptador nuevo, el
+ensayo de relajación de dedos y una referencia de la implementación anterior.
+No son una partida ni cubren todas las animaciones, agentes o armas.
+
+En las capturas del AK con guantes personalizados nuevos, la mano de apoyo
+queda mayormente oculta detrás del arma y no se aprecian los dedos sujetando el
+guardamanos; debe investigarse la orientación/posición y el contacto, sin
+suponer que la orientación aprobada por el usuario debe invertirse. En la
+inspección del cuchillo la relajación experimental cambia el cierre de los
+dedos y reduce la deformación numérica, pero una imagen fija no demuestra que
+el agarre sea correcto durante el movimiento. Por ello sigue desactivada. La
+referencia anterior también presenta deformaciones visibles, de modo que no
+se debe adoptar ciegamente como implementación nueva.
+
+Las capturas se produjeron en un entorno reducido sin mapa. Falta revisar el
+visor gráficamente, comprobar movimiento y contacto en partida y resolver los
+problemas detectados antes de habilitar el reemplazo por defecto o retirar el
+código antiguo. Un resultado exitoso del workflow solo significa que las
+capturas se generaron, no que hayan superado la revisión visual.

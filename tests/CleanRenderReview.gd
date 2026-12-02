@@ -13,6 +13,16 @@ func capture(player: PlayerController, name: String) -> void:
 		push_error("Missing viewport image: " + name)
 		failures += 1
 		return
+	# Detect blank renders, not the correctness of the geometry or pose.
+	var visible_samples := 0
+	for y in range(0, image.get_height(), 16):
+		for x in range(0, image.get_width(), 16):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a > 0.05 and maxf(pixel.r, maxf(pixel.g, pixel.b)) > 0.05: visible_samples += 1
+	if visible_samples < 32:
+		push_error("Nearly blank viewport image: " + name)
+		failures += 1
+		return
 	# SubViewportContainer applies this mirror at presentation time. Captures must
 	# represent what the player sees, not the unmirrored viewport texture.
 	if player._vm_container.scale.x < 0.0: image.flip_x()
