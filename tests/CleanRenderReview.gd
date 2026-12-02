@@ -91,6 +91,9 @@ func run() -> void:
 						var changed := set_glove_cull_disabled(assembly)
 						await capture(player, label + "_double_sided")
 						for entry in changed: entry[0].cull_mode = entry[1]
+					if wid == "ak47" and clip == "idle":
+						await capture_hand_detail(player, assembly, label, "L")
+						await capture_hand_detail(player, assembly, label, "R")
 	# Capture the currently shipped implementation as a reference only; it is
 	# never used as a dependency of the rebuilt rig.
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
@@ -111,7 +114,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 44: failures += 1
+	if captured != 48: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
@@ -127,3 +130,30 @@ func set_glove_cull_disabled(assembly: CleanViewAssembly) -> Array:
 			result.append([material, material.cull_mode])
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return result
+
+func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, label: String, side: String) -> void:
+	# A separate diagnostic camera moves independently from the weapon; it is not
+	# a gameplay camera and does not alter any skeletons or the approved hand swap.
+	var target := assembly.adapter.target
+	var wrist := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("hand_" + side))
+	var middle := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("finger_middle_0_" + side))
+	if wrist < 0 or middle < 0:
+		push_error("Missing debug wrist or middle finger " + side)
+		failures += 1
+		return
+	var wrist_pos := target.global_transform * target.get_bone_global_pose(wrist).origin
+	var middle_pos := target.global_transform * target.get_bone_global_pose(middle).origin
+	var center := (wrist_pos + middle_pos) * 0.5
+	var camera := Camera3D.new()
+	camera.name = "DiagnosticHandCamera"
+	camera.cull_mask = 4
+	camera.near = 0.01
+	camera.far = 10.0
+	camera.fov = 45.0
+	player._vm_viewport.add_child(camera)
+	camera.global_position = center + Vector3(0.16, 0.08, 0.22)
+	camera.look_at(center, Vector3.UP)
+	camera.make_current()
+	await capture(player, label + "_detail_" + side.to_lower())
+	player._vm_camera.make_current()
+	camera.queue_free()
