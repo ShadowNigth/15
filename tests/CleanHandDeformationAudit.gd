@@ -64,6 +64,7 @@ func run() -> void:
 			add_child(adapter)
 			adapter.target = find_rig(root)
 			adapter.finger_base_relaxation = float(OS.get_environment("CLEAN_FINGER_RELAX"))
+			adapter.finger_contact_weight = float(OS.get_environment("CLEAN_FINGER_CONTACT"))
 			var rig := find_rig(source)
 			if not adapter.add_source(rig, true):
 				failures += 1
@@ -97,7 +98,7 @@ func run() -> void:
 			adapter.free(); source.free(); root.free()
 	if cases != 220: failures += 1
 	print("CLEAN WORST EDGE: ", worst_case)
-	print("CLEAN DEFORMATION AUDIT: ", cases, " cases, ", failures, " errors; worst p99=", worst_p99, " max_mm=", worst_mm, " finger_relax=", OS.get_environment("CLEAN_FINGER_RELAX"))
+	print("CLEAN DEFORMATION AUDIT: ", cases, " cases, ", failures, " errors; worst p99=", worst_p99, " max_mm=", worst_mm, " finger_relax=", OS.get_environment("CLEAN_FINGER_RELAX"), " contact_fit=", OS.get_environment("CLEAN_FINGER_CONTACT"))
 	get_tree().quit(1 if failures else 0)
 
 func find_rig(n: Node) -> Skeleton3D:

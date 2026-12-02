@@ -134,3 +134,18 @@ visor gráficamente, comprobar movimiento y contacto en partida y resolver los
 problemas detectados antes de habilitar el reemplazo por defecto o retirar el
 código antiguo. Un resultado exitoso del workflow solo significa que las
 capturas se generaron, no que hayan superado la revisión visual.
+
+## Ensayo de seguimiento de articulaciones
+
+Se añadió un ajuste experimental de dedos mediante rotaciones iterativas de
+huesos (`finger_contact_weight`), **desactivado por defecto**. Apunta las
+articulaciones distales a las trayectorias de la animación existente; no mide
+contacto real con la superficie del arma. En 1.100 comparaciones con valor
+0,5, 786 distancias a esas trayectorias bajaron y ninguna subió; el percentil
+95 pasó de 92,93 mm a 32,24 mm y se conservaron las longitudes de los dos
+segmentos en 2.200 verificaciones. Sin embargo, en las 220 muestras de malla
+el peor p99 de estiramiento subió de 1,914× a 2,475× y la elongación máxima de
+21,415 mm a 25,232 mm. Por tanto **no debe activarse como solución**: mejorar
+la distancia a los huesos de destino no garantiza un buen agarre ni una malla
+sin deformaciones. Se capturan variantes con el ajuste y con doble cara para
+comparación, sin cambiar la orientación de manos aceptada por el usuario.

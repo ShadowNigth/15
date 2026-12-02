@@ -39,7 +39,7 @@ def main():
                 (project / folder).mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
             for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
-            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn'):
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn','tests/CleanFingerTargetAudit.gd','tests/CleanFingerTargetAudit.tscn'):
                 shutil.copyfile(ROOT / p, project / p)
             if args.materials:
                 (project / 'data').mkdir()
@@ -77,6 +77,10 @@ def main():
                 output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanAllClipsAudit.tscn'], 600)
                 marker = next((line for line in output.splitlines() if 'CLEAN ALL CLIPS AUDIT:' in line), '')
                 if not marker: raise RuntimeError('Missing all-clips audit marker')
+                print(marker, flush=True)
+                output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanFingerTargetAudit.tscn'], 600)
+                marker = next((line for line in output.splitlines() if 'CLEAN FINGER TARGETS:' in line), '')
+                if not marker: raise RuntimeError('Missing finger target audit marker')
                 print(marker, flush=True)
             if args.materials:
                 for test, label in [('CleanGloveMaterialsTest', 'CLEAN MATERIALS TEST:'), ('CleanViewAssemblyTest', 'CLEAN ASSEMBLY TEST:'), ('CleanViewSelectionTest', 'CLEAN SELECTION TEST:'), ('CleanViewRuntimeTest', 'CLEAN RUNTIME BRIDGE:')]:

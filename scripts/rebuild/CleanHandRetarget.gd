@@ -5,6 +5,8 @@ var target: Skeleton3D
 var sources: Array[Dictionary] = []
 ## Optional research parameter; default retains original animation mapping.
 var finger_base_relaxation := 0.0
+## Separate experimental CCD fit. Disabled unless explicitly set by a test.
+var finger_contact_weight := 0.0
 
 static func target_name(source_name: String, swap_hands: bool = false) -> String:
 	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
@@ -86,8 +88,10 @@ func sync_pose() -> void:
 		var rig: Skeleton3D = source.rig
 		var space := rig.global_transform.affine_inverse() * target.global_transform
 		var posed := {}
+		var animated_goals := {}
 		for driver in source.drivers:
 			var result: Transform3D = space * target.get_bone_global_pose(driver.target) * driver.correction
+			animated_goals[driver.source] = result.origin
 			var name := String(rig.get_bone_name(driver.source))
 			if name.begins_with("finger_"):
 				var parent := rig.get_bone_parent(driver.source)
@@ -101,6 +105,8 @@ func sync_pose() -> void:
 					result.origin = parent_pose * (parent_rest.affine_inverse() * bone_rest.origin)
 			posed[driver.source] = result
 		if source.is_glove:
+			if finger_contact_weight > 0.0:
+				_fit_finger_targets(rig, posed, animated_goals, clampf(finger_contact_weight, 0.0, 1.0))
 			for side in ["L", "R"]:
 				var hand := rig.find_bone("hand_" + side)
 				if not posed.has(hand): continue
@@ -112,3 +118,39 @@ func sync_pose() -> void:
 		for bone in posed:
 			rig.set_bone_global_pose_override(bone, posed[bone], 1.0, true)
 		rig.force_update_all_bone_transforms()
+
+func _fit_finger_targets(rig: Skeleton3D, poses: Dictionary, goals: Dictionary, strength: float) -> void:
+	# Two joint-coordinate descent passes move the original finger joints toward
+	# the existing clip's bone trajectories. Only rigid bone rotations change;
+	# no reflection, mesh edits, reweighting, or old rig tables are involved.
+	# This is a research option, not an assertion of weapon-surface contact.
+	for side in ["L", "R"]:
+		for finger in ["thumb", "index", "middle", "ring", "pinky"]:
+			var a := rig.find_bone("finger_" + finger + "_0_" + side)
+			var b := rig.find_bone("finger_" + finger + "_1_" + side)
+			var c := rig.find_bone("finger_" + finger + "_2_" + side)
+			if not poses.has(a) or not poses.has(b) or not poses.has(c) or not goals.has(c): continue
+			var p0: Transform3D = poses[a]
+			var p1: Transform3D = poses[b]
+			var p2: Transform3D = poses[c]
+			var goal: Vector3 = goals[c]
+			for iteration in 2:
+				for joint in [1, 0]:
+					var pivot: Vector3 = p1.origin if joint == 1 else p0.origin
+					var actual := p2.origin - pivot
+					var desired := goal - pivot
+					if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
+					var rotation := Quaternion(actual.normalized(), desired.normalized())
+					rotation = Quaternion.IDENTITY.slerp(rotation, strength)
+					var turn := Basis(rotation)
+					if joint == 0:
+						p0.basis = turn * p0.basis
+						p1.origin = pivot + turn * (p1.origin - pivot)
+						p1.basis = turn * p1.basis
+					else:
+						p1.basis = turn * p1.basis
+					p2.origin = pivot + turn * (p2.origin - pivot)
+					p2.basis = turn * p2.basis
+			poses[a] = p0
+			poses[b] = p1
+			poses[c] = p2

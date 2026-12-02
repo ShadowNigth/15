@@ -82,6 +82,15 @@ func run() -> void:
 					assembly.adapter.sync_pose()
 					await capture(player, label + "_relax")
 					assembly.adapter.finger_base_relaxation = 0.0
+					assembly.adapter.finger_contact_weight = 0.5
+					assembly.adapter.sync_pose()
+					await capture(player, label + "_fit")
+					assembly.adapter.finger_contact_weight = 0.0
+					assembly.adapter.sync_pose()
+					if (wid == "ak47" and clip == "idle") or (wid == "knife" and clip == "inspect"):
+						var changed := set_glove_cull_disabled(assembly)
+						await capture(player, label + "_double_sided")
+						for entry in changed: entry[0].cull_mode = entry[1]
 	# Capture the currently shipped implementation as a reference only; it is
 	# never used as a dependency of the rebuilt rig.
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
@@ -102,6 +111,19 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 32: failures += 1
+	if captured != 44: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
+
+func set_glove_cull_disabled(assembly: CleanViewAssembly) -> Array:
+	var result := []
+	var instances: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(assembly, instances)
+	for instance in instances:
+		if String(instance.get_meta("clean_part", "")) != "glove" or instance.mesh == null: continue
+		for surface in instance.mesh.get_surface_count():
+			var material := instance.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material == null: continue
+			result.append([material, material.cull_mode])
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return result
