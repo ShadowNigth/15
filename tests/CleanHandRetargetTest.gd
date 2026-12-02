@@ -48,6 +48,22 @@ func run() -> void:
 					var target_frame := CleanHandRetarget.hand_frame(target, false, target_side)
 					expect(calibration.basis.determinant() > 0.000001, "calibration must not reflect")
 					expect((calibration * source_frame.origin).distance_to(target_frame.origin) < 0.00001, "wrist mapped to expected side")
+				if swap:
+					var flipped := CleanHandRetarget.new()
+					add_child(flipped)
+					flipped.target = target
+					flipped.flip_glove_palm_back = true
+					expect(flipped.add_source(original, true), "flipped calibration")
+					if not flipped.sources.is_empty():
+						for side in ["L", "R"]:
+							var frame := CleanHandRetarget.hand_frame(original, true, side)
+							var normal: Transform3D = adapter.sources[0].calibration[side] * frame
+							var turned: Transform3D = flipped.sources[0].calibration[side] * frame
+							expect(normal.origin.distance_to(turned.origin) < 0.00001, "palm flip moved wrist")
+							expect(normal.basis.y.normalized().dot(turned.basis.y.normalized()) > 0.999, "palm flip changed finger axis")
+							expect(normal.basis.z.normalized().dot(turned.basis.z.normalized()) < -0.999, "palm flip did not reverse normal")
+							expect(turned.basis.determinant() > 0.000001, "palm flip reflected geometry")
+					flipped.free()
 				var animation := find_animation(target_root)
 				expect(animation != null, "missing weapon animation " + weapon)
 				if animation:

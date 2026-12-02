@@ -76,6 +76,8 @@ static func install(root: Node3D, glove_model: String, agent_model: String, fini
 	assembly.adapter = CleanHandRetarget.new()
 	assembly.add_child(assembly.adapter)
 	assembly.adapter.target = rig
+	# Explicit diagnostic opt-in; not a gameplay default or a visual approval.
+	assembly.adapter.flip_glove_palm_back = OS.get_environment("CLEAN_EXPERIMENTAL_PALM_FLIP") == "1"
 	if not assembly.prepare("agent", agent_model, finish, catalog, default_hands) or (not default_hands and not assembly.prepare("glove", glove_model, finish, catalog)):
 		assembly.free()
 		return null

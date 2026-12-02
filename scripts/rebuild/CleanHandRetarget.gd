@@ -12,6 +12,9 @@ var finger_contact_weight := 0.0
 var finger_use_weapon_joint_goals := false
 ## Diagnostic direction matching; disabled in the runtime by default.
 var finger_direction_weight := 0.0
+## Diagnostic half-turn about the hand's longitudinal axis. Off by default;
+## changing this requires rebuilding the source calibration.
+var flip_glove_palm_back := false
 
 static func target_name(source_name: String, swap_hands: bool = false) -> String:
 	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
@@ -68,7 +71,8 @@ func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool 
 		var dst_span := target.get_bone_global_rest(dst_middle).origin.distance_to(dst.origin)
 		if src_span < 0.0001 or dst_span < 0.0001: return false
 		var scale := dst_span / src_span
-		calibration[side] = dst * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), Vector3.ZERO) * src.affine_inverse()
+		var half_turn := Basis(Vector3.UP, PI) if swap_hands and flip_glove_palm_back else Basis.IDENTITY
+		calibration[side] = dst * Transform3D(half_turn.scaled(Vector3.ONE * scale), Vector3.ZERO) * src.affine_inverse()
 	var drivers: Array[Dictionary] = []
 	for i in rig.get_bone_count():
 		var name := String(rig.get_bone_name(i))
