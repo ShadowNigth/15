@@ -1,0 +1,168 @@
+{
+  "source": "https://github.com/3kh0/cs2go",
+  "revision": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
+  "finishes": [
+    {
+      "id": "amphibious_bs",
+      "source_paint": "5030_10045",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "amphibious_ft",
+      "source_paint": "5030_10045",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "amphibious_ww",
+      "source_paint": "5030_10045",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "arid_bs",
+      "source_paint": "5030_10019",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "arid_ft",
+      "source_paint": "5030_10019",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "arid_mw",
+      "source_paint": "5030_10019",
+      "wear": 0.12,
+      "seed": 1
+    },
+    {
+      "id": "arid_ww",
+      "source_paint": "5030_10019",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "bronze_morph_bs",
+      "source_paint": "5030_10046",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "bronze_morph_ft",
+      "source_paint": "5030_10046",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "bronze_morph_mw",
+      "source_paint": "5030_10046",
+      "wear": 0.12,
+      "seed": 1
+    },
+    {
+      "id": "bronze_morph_ww",
+      "source_paint": "5030_10046",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "hedge_maze_bs",
+      "source_paint": "5030_10038",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "hedge_maze_ft",
+      "source_paint": "5030_10038",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "hedge_maze_ww",
+      "source_paint": "5030_10038",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "omega_bs",
+      "source_paint": "5030_10047",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "omega_ft",
+      "source_paint": "5030_10047",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "omega_mw",
+      "source_paint": "5030_10047",
+      "wear": 0.12,
+      "seed": 1
+    },
+    {
+      "id": "omega_ww",
+      "source_paint": "5030_10047",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "pandora_s_box_bs",
+      "source_paint": "5030_10037",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "pandora_s_box_ft",
+      "source_paint": "5030_10037",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "superconductor_bs",
+      "source_paint": "5030_10018",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "superconductor_ft",
+      "source_paint": "5030_10018",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "superconductor_ww",
+      "source_paint": "5030_10018",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "vice_bs",
+      "source_paint": "5030_10048",
+      "wear": 0.8,
+      "seed": 1
+    },
+    {
+      "id": "vice_ft",
+      "source_paint": "5030_10048",
+      "wear": 0.25,
+      "seed": 1
+    },
+    {
+      "id": "vice_ww",
+      "source_paint": "5030_10048",
+      "wear": 0.4,
+      "seed": 1
+    },
+    {
+      "id": "5033_10078",
+      "source_paint": "5033_10078",
+      "wear": 0.07,
+      "seed": 1
+    }
+  ]
+}

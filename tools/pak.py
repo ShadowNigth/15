@@ -63,6 +63,7 @@ ARCHIVES = [
     ("textures_world", ["textures/world/", "textures/sky/", "textures/graffiti/"]),
     ("textures_weapons", ["textures/archi/", "textures/weapon_skins/", "textures/cs2_catalog/", "textures/cs2go/"]),
     ("textures_gloves", ["textures/native_sport/", "textures/sport_gloves/", "textures/moto_smoke_out"]),
+    ("textures_clean_gloves", ["textures/clean_gloves/"]),
     ("textures_misc", ["textures/"]),
     ("sounds_weapons", ["sounds/weapons/"]),
     ("sounds_native", ["sounds/native/"]),

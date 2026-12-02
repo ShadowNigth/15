@@ -27,7 +27,7 @@ atributos, índices, orden y nombres de huesos y matrices inverse bind con los
 originales decodificados. Resultado: nueve modelos y 28 primitivas idénticas.
 Los nueve modelos reconstruidos están también en
 `packs/models_clean_arms_000.pak`; `python3 tools/pak.py verify --deep -j 2`
-comprobó la recuperación bit a bit de los 6247 archivos empaquetados.
+comprobó la recuperación bit a bit de los 6409 archivos empaquetados.
 
 `CleanHandRetarget.gd` se ha recreado a partir de los restos de la implementación
 experimental anterior: calcula transformaciones desde los reposos originales,
@@ -39,11 +39,35 @@ todas las animaciones. La prueba de selección de
 superficies y cobertura de huesos pasó 188.820 comprobaciones sin fallos para
 esas cuatro armas y nueve modelos originales. El recorte de antebrazo del
 agente 5105 es heurístico; todavía hay que comprobar sus bordes visualmente.
-Esto no acredita agarre, materiales, deformación ni aspecto visual. No se ha repetido la auditoría de deformación
-ni se han recuperado los acabados o el ensamblador experimentales perdidos.
+La auditoría de deformación se volvió a ejecutar sobre 220 casos: sin errores
+de cálculo, con peor razón p99 1,914× y elongación máxima 21,415 mm. Esos
+valores indican que todavía hay deformación y no acreditan agarre ni aspecto.
 
-Pendiente: reconstruir y empaquetar todos los acabados; auditar deformación,
-selección de superficies de manga y animaciones; implementar y probar montaje,
-visor y juego; revisar visualmente el agarre y costuras; solo entonces retirar
+## Acabados y montaje experimental
+
+Se reconstruyeron los 27 acabados con los paints y shaders originales de la
+revisión fijada. Los 162 mapas se registran en `data/clean_glove_materials.json`
+con SHA-256 y se almacenan en tres archivos `packs/textures_clean_gloves_*.pak`.
+Con `python3 tools/pak.py unpack -j 2` se restauran; ejecutar
+`python3 tests/check_clean_glove_materials.py` verifica los 27 acabados y 162
+mapas. Para reproducir el horneado desde las fuentes:
+
+```sh
+npm ci --prefix tools/source/cosmetics
+python3 -m venv .cache/clean-paint-venv
+.cache/clean-paint-venv/bin/pip install numpy Pillow
+.cache/clean-paint-venv/bin/python tools/source/rebuild_clean_glove_finishes.py
+python3 tools/test_clean_retarget.py --materials
+```
+
+El constructor de materiales y `CleanViewAssembly.gd` son independientes del
+runtime activo. La prueba aislada `--materials` aprobó 73 comprobaciones de
+materiales y 364 de montaje/fallo seguro con cuatro armas, siete agentes y dos
+guantes. No valida la opción predeterminada, visor, juego, imágenes, contacto ni
+costuras; no sustituye una prueba gráfica real.
+
+Pendiente: completar montaje para la opción predeterminada y todos los acabados;
+probar todas las animaciones y selección de superficies; integrar y validar juego
+y visor; revisar visualmente agarre, deformación y costuras; solo entonces retirar
 la implementación previa y preparar una única descarga editable. Conservar la
 orientación de guantes aprobada por el usuario, sin invertirla por suposición.

@@ -14,11 +14,12 @@ Restore the editable `assets/` tree with `python tools/pak.py unpack`.
 | `textures_world_NNN.pak` | 1 | 2458 | 24.1 MB | 23.2 MB | `textures/graffiti` (3), `textures/sky` (109), `textures/world` (2346) |
 | `textures_weapons_NNN.pak` | 5 | 851 | 229.7 MB | 227.9 MB | `textures/archi` (273), `textures/cs2_catalog` (182), `textures/cs2go` (68), `textures/weapon_skins` (328) |
 | `textures_gloves_NNN.pak` | 2 | 429 | 78.4 MB | 78.3 MB | `textures/moto_smoke_out` (6), `textures/moto_smoke_out_swapped` (7), `textures/native_sport` (156), `textures/sport_gloves` (260) |
+| `textures_clean_gloves_NNN.pak` | 3 | 162 | 101.2 MB | 101.2 MB | `textures/clean_gloves` (162) |
 | `sounds_weapons_NNN.pak` | 1 | 748 | 69.9 MB | 27.6 MB | `sounds/weapons` (748) |
 | `sounds_native_NNN.pak` | 1 | 649 | 17.5 MB | 11.2 MB | `sounds/native` (649) |
 | `sounds_world_NNN.pak` | 1 | 225 | 11.5 MB | 4.8 MB | `sounds/ambience` (57), `sounds/buttons` (1), `sounds/de_torn` (11), `sounds/doors` (2), `sounds/hostage` (5), `sounds/items` (5), `sounds/misc` (5), `sounds/plats` (9), `sounds/player` (79), `sounds/radio` (43), `sounds/storm` (1), `sounds/ui` (7) |
 | `ui_NNN.pak` | 1 | 429 | 12.9 MB | 12.8 MB | `polish` (55), `sprites` (226), `ui/knives` (23), `ui/native` (8), `ui/overviews` (15), `ui/shell` (40), `ui/teams` (2), `ui/vgui` (60) |
-| **Total** | **20** | **6247** | **1.1 GB** | **600.8 MB** | |
+| **Total** | **23** | **6409** | **1.2 GB** | **701.9 MB** | |
 
 An archive may be smaller than its share of the content: a piece that is
 identical to one already stored by an earlier archive (for example the arm

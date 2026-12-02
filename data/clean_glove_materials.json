@@ -1,0 +1,889 @@
+{
+  "source": "https://github.com/3kh0/cs2go",
+  "revision": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
+  "source_hashes": {
+    "apps/game/src/skin-baker.ts": "a1c0068c529ab4d1eaffb40afc5f8051abfeb1680ec6313f42343b4fc47801ee",
+    "apps/game/src/skin-paint.ts": "db23abe5ca3c7367a562d0b84eff9042d2b91c0e34abeee3c66ed9fcfce5409c",
+    "packages/assets/public/skins/gloves/paints/5030_10018.json": "c17b662fbf46c7fb415c338565488c42ab86cefb9c097b7057094de5254eacfa",
+    "packages/assets/public/skins/gloves/paints/5030_10019.json": "38b4e68fdf266a76b23d4e6eb2f422d0f135c06d5209a9291271990241c1aaa4",
+    "packages/assets/public/skins/gloves/paints/5030_10037.json": "874dcc5dcf6fbe39f9897924edec5a9416bdd8f37050190fd42a218da8a46aea",
+    "packages/assets/public/skins/gloves/paints/5030_10038.json": "b1d9729103eddc4308ce2f96d6cf9c65fd525c70c680c39f17318aae3968e8cf",
+    "packages/assets/public/skins/gloves/paints/5030_10045.json": "b316b9e8e0c369a4f4632cc8b558f08580d9d4c566b8ffb8e3bee1f4927d8c3f",
+    "packages/assets/public/skins/gloves/paints/5030_10046.json": "8e13ee24321f2bc2859ae6a28af4d40af9eadf3a02b1ca4a1778daed8fdf5561",
+    "packages/assets/public/skins/gloves/paints/5030_10047.json": "952c4a1d28447220a4a03d708e1e6aacd160fd50e12d71041e9b790f24b435ca",
+    "packages/assets/public/skins/gloves/paints/5030_10048.json": "c2e61eec14ca2923d0fa6f3255b1e7ac2099f2ce2f859fc0ec0e730e98d11036",
+    "packages/assets/public/skins/gloves/paints/5033_10078.json": "f08d3371b03e364d095f9d0b56ee2f5d21c5267b4a06e6d5cafff22fd59c4e59",
+    "packages/assets/public/skins/gloves/shaders/95a003051bd45177.wgsl": "4551ffd05b6e2f3aaf20b25d0fc9c5132281b876a0fade74b7bebff0b53d4bd4",
+    "packages/assets/public/skins/gloves/shaders/c3beec33cdb98a4c.wgsl": "ba6f4bd48465c25475a1065b3e9ea4ed8e2368c6f25f87ca19f2959cde595386",
+    "packages/assets/public/skins/gloves/textures/02fc50ae117f2978.rgba.gz": "e6c078446f79d12b2b2a360e44c920aa6e2bf364fc6a5da920daca002f7be3cb",
+    "packages/assets/public/skins/gloves/textures/03010589cbc8403c.rgba.gz": "fd5d476c4e9d4b93dff206143993f450cd3f529c6633b25e1c1a696687a5dc32",
+    "packages/assets/public/skins/gloves/textures/03fd6511032e5077.rgba.gz": "edf242cd897e0e5ca6100fbaa2bdce9ee00ce6678248453dc173f14cadad56e2",
+    "packages/assets/public/skins/gloves/textures/08d9b34b01917d2d.rgba.gz": "7cc6a8f1da2f9c5d54d0f1488ead89f1e49cd5ae109faa830a8671815f090e67",
+    "packages/assets/public/skins/gloves/textures/09255d7f2d85b91e.rgba.gz": "c098578ffa2690e330f978be51f34028a3dcb03dabfee871f092d8c34ccb8e10",
+    "packages/assets/public/skins/gloves/textures/0ab7087da60ad69f.rgba.gz": "8e994c275329f7bd7b2b5ad0660793604111af1a82e0b36aaa7f318ff4d7055c",
+    "packages/assets/public/skins/gloves/textures/14dd6d31bb54c1f5.rgba.gz": "4d393b75daf0535129bde8873c8fe02115a246ca939c9f275f6e184f75c0046d",
+    "packages/assets/public/skins/gloves/textures/17092e2bcb9b8c91.rgba.gz": "b12c4979329ff5e2a51e61c96ca9b31b7aa8e24c8840d55e67105235495dfece",
+    "packages/assets/public/skins/gloves/textures/20b07baa2e0d930f.rgba.gz": "192b2ea393edf0cffce6efa327aabc780d4fcb00ad16ebb40fde0392cc4d01b5",
+    "packages/assets/public/skins/gloves/textures/223737a28a8472ea.rgba.gz": "cbf512592a8de01e2b6458e24cfcc24986052b025803f5a28f03d9894b82ebce",
+    "packages/assets/public/skins/gloves/textures/2652a01095887063.rgba.gz": "2c46d00aaff22666ec77b87ccae392e079c8972ad07405e8a57f80c1892e2dab",
+    "packages/assets/public/skins/gloves/textures/27b86e5afa8bcfae.rgba.gz": "c38a3888e4637048e2b3e4361e6e95180eb4346c75f9d329f875e639cb05ba06",
+    "packages/assets/public/skins/gloves/textures/2b1317fec1946843.rgba.gz": "245033672d1e457014d8111152636bf731cefe94ae4b806abbdea422e90ecb5e",
+    "packages/assets/public/skins/gloves/textures/30e4fa05c5708ce0.rgba.gz": "132a2ee75dd07209a50022fd4b15483b60542a00ba02e04d982a950dfa9dfb40",
+    "packages/assets/public/skins/gloves/textures/45d60a9fc8a19604.rgba.gz": "aea85a63d7ad0a60f4f33f42c774b1a082b5090898efeda099dffd5e92d595f3",
+    "packages/assets/public/skins/gloves/textures/4c38e945ebca9b94.rgba.gz": "fce3a7a538cdc56c1795cf6e45f2eae7269e5beed434697c9fe8f55af21908bf",
+    "packages/assets/public/skins/gloves/textures/4f4211dec8b70e4f.rgba.gz": "fe3b60235fc24255f0b881cd5e8cc79ae28e23c7ed98bea2d26728acccd815dc",
+    "packages/assets/public/skins/gloves/textures/5939852c23303ee8.rgba.gz": "91bda35a050a0077eb5a920118d0d907d533a6787e1f37c17b6a95f1ef77fdaf",
+    "packages/assets/public/skins/gloves/textures/594c2129ca8fc8de.rgba.gz": "823d6e052add9b8a167651a0890c700fd84a4a0756ee2042714a013819b8f3cd",
+    "packages/assets/public/skins/gloves/textures/5b9a7f0039432340.rgba.gz": "5a7e1fdd46adca0bb7cc3bf8a313967a608cbb52e14166cfdcb66c4b152ec556",
+    "packages/assets/public/skins/gloves/textures/5bd47bac5a2745ad.rgba.gz": "e6de43df6dbdb54ff4cf59545ed80292ad1dbef11313ba102fefeaf179437c67",
+    "packages/assets/public/skins/gloves/textures/5d683d0a191fcc0c.rgba.gz": "75fe2c4b60f84a76bb3aced8ca118a6ea18f3ee724b5ea28b9fd06aeb154039c",
+    "packages/assets/public/skins/gloves/textures/6c6ac8a4886e8062.rgba.gz": "2650bf0b85906322f3a76afe1d09bebb64422181d10cc56b377523d70f9cf657",
+    "packages/assets/public/skins/gloves/textures/6d3a05d70329089d.rgba.gz": "b92075afe99e04fef6742b8fdf107405df6066179cdf2b8779a64bd175f59cf0",
+    "packages/assets/public/skins/gloves/textures/7d557283e2b585c0.rgba.gz": "e51f9e1997c657e7e2027efc97f2f36b6475ae50f5d4f472b174e6799281e051",
+    "packages/assets/public/skins/gloves/textures/80a86d00438b3309.rgba.gz": "1bb1a54eab483cbf0640b95c9a82eb7a96b755f0f409d654d916f88af0dc0a8e",
+    "packages/assets/public/skins/gloves/textures/850b5f9c429d161f.rgba.gz": "35d97db2a4b9382282ebe552ffdda0c94ca3ce0cfc53cd523b8af03f90a89267",
+    "packages/assets/public/skins/gloves/textures/854037c18a927f76.rgba.gz": "a8f62e0406a0fdcc865a98f778c2c24b2c7b074628a8481654deaad564518b53",
+    "packages/assets/public/skins/gloves/textures/8ab8a4d2de5127c9.rgba.gz": "40d3d6f88174c2f3241801a93dc710fc6ce061a2e13c2af45b7d20c08672a682",
+    "packages/assets/public/skins/gloves/textures/95043d1ba600130a.rgba.gz": "7d23f70f23b181c7db8c0111bfcfa47581917f84f3637bce800d0c91d9a368e4",
+    "packages/assets/public/skins/gloves/textures/9623d303df6b443f.rgba.gz": "6a422ebc5edb72c8ebc1b5aaf1b716443d07e60dcf443edab67175cde57099d4",
+    "packages/assets/public/skins/gloves/textures/9bb13ef0f5ce211e.rgba.gz": "41a8a56a7a7d62335033ac095882e0490cb8fafc396b78fbc5f4f430e0971bbc",
+    "packages/assets/public/skins/gloves/textures/9c7d4cd1c676a99f.rgba.gz": "1e5da11acbbe39e4214c63f2c198c24e8fd8455c6c1743920052c426800114f7",
+    "packages/assets/public/skins/gloves/textures/9cce02c874e858d4.rgba.gz": "262b367d35c3dd0d52af83c30adac7efff43d7427977612bded36b5995fac46d",
+    "packages/assets/public/skins/gloves/textures/9e26fc8e0ca805cd.rgba.gz": "c4e386097adcc2094176e86fef65388524f5ca669d1c49eebf67278a870d7e82",
+    "packages/assets/public/skins/gloves/textures/aaa32848bff80ce8.rgba.gz": "79aeb850eea3690f5c2e7b3d77c9349fd3e61bbb6d37fa6d32629ffb9a00d16d",
+    "packages/assets/public/skins/gloves/textures/afce97b4dcb1d79a.rgba.gz": "228170ab43c6b2d9b32f489546f67bf521252c469ca34c648da6236cbbde1ab7",
+    "packages/assets/public/skins/gloves/textures/b5894e924d6f0e3a.rgba.gz": "b8c9ed7d4441ea7c4efcb0a2c9a44b5ae3f3fe4ce51c885c1b91c27104181ec5",
+    "packages/assets/public/skins/gloves/textures/b6937409aa6eb06f.rgba.gz": "cddee8ab9de944ee0a3c73c47be3d92aa2638f4c8c3760831a6061a7142ff5c3",
+    "packages/assets/public/skins/gloves/textures/b7f4325e26cfdaaf.rgba.gz": "fd6efb10448deea627d9d0de49f18fbbcdbc52721e574ae929c1449888ccd972",
+    "packages/assets/public/skins/gloves/textures/c682f752638aebbe.rgba.gz": "ff3e49f1e441c4a11e86be905d5f0dba69921a6f2960842dcb4215bb3105a512",
+    "packages/assets/public/skins/gloves/textures/c6e70b74bf171c01.rgba.gz": "58167d71b307c0d2ae8ea5301faf91d362e92860e9846af15f86be7d55f2f8d7",
+    "packages/assets/public/skins/gloves/textures/ca6dcb94705f240d.rgba.gz": "5b9953e4b4c09ce9090aa54fd99c264c88e7ffcf16cb69f0e4bc89b5e438f83a",
+    "packages/assets/public/skins/gloves/textures/d11cbfe42fd7726e.rgba.gz": "daf5e91bdc8404f4f73d2ebafe7567fde4780ad7b34cc7e721df7850158913d5",
+    "packages/assets/public/skins/gloves/textures/d1a2177713d1876d.rgba.gz": "8de56285253359ef354d364b628d915a7fcb707319dcf01be11f0c85d010f4f9",
+    "packages/assets/public/skins/gloves/textures/d1cc268ad3f2cdbe.rgba.gz": "018078c6910dbfffdd840dd9e3f915d8aa05354cb302e7ee0827a29eef343ec9",
+    "packages/assets/public/skins/gloves/textures/d4895828012a5523.rgba.gz": "f0888c182a796b25cd1746501499862439f4520270c64ef3eb31c3274523e5a1",
+    "packages/assets/public/skins/gloves/textures/e72f06cb807d72ca.rgba.gz": "8d6ff142f4c40dc6e28b3fc5a4450fe20219f511143132ab90873fe1227422c0",
+    "packages/assets/public/skins/gloves/textures/eabf5ec44f101a0b.rgba.gz": "f88a27ff1dd9bb217aa46257ef41d9dbb981b53c21035fe5fd2224c9bea1f9c4",
+    "packages/assets/public/skins/gloves/textures/eda600e5b85c959e.rgba.gz": "09b957fbd902a509511b48d585127fdef38a340d8106a1f25fcb8c4e66baedc6",
+    "packages/assets/public/skins/gloves/textures/ee72dd33692393bf.rgba.gz": "0af7ea0948273cad1eaf9186a580b8e462f9be581b4a29b82fd32ab75fb9f18c",
+    "packages/assets/public/skins/gloves/textures/f11ee473a978fa33.rgba.gz": "e8602a063db0cec307f0c4021fbb33fcaaa981c40d7628fbb43ce561df9065a7",
+    "packages/assets/public/skins/gloves/textures/f5214aae58534bf2.rgba.gz": "4e86c31b1ca859b13b804d0d54455ec10ffab3b9bad58e804740e835c6118db5",
+    "packages/assets/public/skins/gloves/textures/f69326c4a432a86b.rgba.gz": "aa4953ef8c44953615cb8f25ac9ba2fac5fdc6010bbfff735547217e48d34fb1",
+    "packages/assets/public/skins/gloves/textures/f883c5514d6ac2e3.rgba.gz": "134899ac59f8d1972a8f6b8f784c38ecdcc118d117521b8ec77fe382fac084bf",
+    "packages/assets/public/skins/gloves/textures/fbee2770fc1efddb.rgba.gz": "7dff276430fc1d4fcce294bd2d9c6fed1fdd1c5f769202456593dad84cdb149a",
+    "packages/assets/public/skins/textures/22c693ffac722d28.rgba.gz": "f74e91f2f05d10bd798fc552b98d7943b31c70606e09e2834172a04f362defc5",
+    "packages/assets/public/skins/textures/27d360780d0ab9bc.rgba.gz": "d94035f03624260bf3f7f387536073f60f7a4059cd124aa62f08f2e4cb61cf08"
+  },
+  "finishes": {
+    "amphibious_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_left.webp",
+          "sha256": "6fd5f4ca89fd7c5d91d5a1911ab8f7be715e056c0168a7937c8e7a5bd45ec0d7"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_left_normal.webp",
+          "sha256": "b3d49e2cf5cb543b68cf1a697a88de02e7f9452783188880f36df80a227b8d83"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_left_orm.webp",
+          "sha256": "982d260a354bcb6698760cd29191c3533ff68b0a90dc71843e16a96059eb48ad"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_right.webp",
+          "sha256": "2ef8bbcf78419bb3474e973f7ace5f3813d1fd3a9333e691657a79a640dcd534"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_right_normal.webp",
+          "sha256": "6d612e8c0b1139ea0752f2d8f6cc8bc5d63ca314eee2b26266f9cfddb4e731cb"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_bs/glove_sporty_right_orm.webp",
+          "sha256": "9f2789fa161c3f923e11a2656a0e432d2b9fba5167de211ee0c85f23075bb049"
+        }
+      }
+    },
+    "amphibious_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_left.webp",
+          "sha256": "b1f4ea5346f5ab4dfba16d00537427ccebfe5a483fc8508df0192a14d7cee5f6"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_left_normal.webp",
+          "sha256": "cffab9913a157f525cbc6617c46e1b7727d76d2f5a4f940212e8d0db7696c78b"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_left_orm.webp",
+          "sha256": "30c4ff32158fb93ce8dfd31d9f7c32f885ee70b5609fc39d3a61a60de9ba8085"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_right.webp",
+          "sha256": "d6f4935332e4893541eb0c161dc3cf302d24f0f20820cb62ad1d2a5ff4547cd1"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_right_normal.webp",
+          "sha256": "998685822cf44448999a644897080157a760871c778e77478782aacb99b90a95"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ft/glove_sporty_right_orm.webp",
+          "sha256": "c5bc436a3958edfbd9ab4696f7fe86e9d8d9acf8e28cd271dd23975acfdcaaa7"
+        }
+      }
+    },
+    "amphibious_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_left.webp",
+          "sha256": "0c3ae29da68e74e61f02d724cb2a21774106e0461db0faf76502536336a1da30"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_left_normal.webp",
+          "sha256": "66568e8ad8d18fc0b6e5e020b2e5b2089794c6375cfcae452eecc375bd15343d"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_left_orm.webp",
+          "sha256": "70106b8a166194f3ebf75ac177b56d547f988b4f4dbdd1a8bce85f4f984c1680"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_right.webp",
+          "sha256": "256d44487c5e217f6c8b2b8d06e35b49ff1ddb6d386b359ed4527f8a80a3bff2"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_right_normal.webp",
+          "sha256": "b55d8fbbdc7aec19ce98c94b514285db0555da2dc7e94e46adbb812fe9f3c3f2"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/amphibious_ww/glove_sporty_right_orm.webp",
+          "sha256": "0eedf68fb5458b32b8bd19a39e0bf093a4c986470f17badf2a6daf8c571f356b"
+        }
+      }
+    },
+    "arid_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_left.webp",
+          "sha256": "272639e5413130f0423709b890308c0850b493f359436c21cea32eabbd616967"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_left_normal.webp",
+          "sha256": "2e497b5b9a4f20a58c48cb6020214a5179dedc0fbd11af80c517815e484e17a2"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_left_orm.webp",
+          "sha256": "4aa9b346c1e6f40dfb106ac241bc0ef4c544a6ff975848413e1195550b3e9a47"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_right.webp",
+          "sha256": "8204c937e5bcb24b6aea18d29d436ee0afd685b2eb2a1e94da60bfb7bdc0e636"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_right_normal.webp",
+          "sha256": "eb6f32b5ba344b488ca3846e8eb244355b3a7dc22ed394a98703e68366d4a1a1"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_bs/glove_sporty_right_orm.webp",
+          "sha256": "adc133db38d17020393039443a24d3730f19539bc581ceb914dcca8f99291f99"
+        }
+      }
+    },
+    "arid_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_left.webp",
+          "sha256": "695bfd1b31ac72078ba506c83a1324ae73921c008c9546a237684206af40e180"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_left_normal.webp",
+          "sha256": "e694e7e2eddd412fb3f50e8e9adb2fccf165c571faf5f936b1ca8e59e8112b1f"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_left_orm.webp",
+          "sha256": "fccadd74db490a8a514c034d8077b6b28bf7641d097276e44c2e3a7e34427368"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_right.webp",
+          "sha256": "f074a0835246f3d00435ca3bb245a6df74b4b232954554037e507d1fe9a0e270"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_right_normal.webp",
+          "sha256": "dc84bea51a312bca43cb6f91aea33167e2bbace4e8a6bceb08ad11a6c908c4fc"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_ft/glove_sporty_right_orm.webp",
+          "sha256": "b156b56ac92f698aa5525d5737588d2e15fd5e840350b1eeee643c1f72a4a758"
+        }
+      }
+    },
+    "arid_mw": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_left.webp",
+          "sha256": "4e56ecc01fdda4f182e85ab70b1d975bc777308bc3ae9030e60e2171e04527b4"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_left_normal.webp",
+          "sha256": "a75d471ee7a186667eb2d6f84a5002a30fc14bbbacf57e4cffeaa0b484fe2e42"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_left_orm.webp",
+          "sha256": "1a81dc923dbbed0b15b1fbed1277650cad9e8bf50f1d4760d1e36c4085413e62"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_right.webp",
+          "sha256": "cb120046d1c63decd7730d98f12fa851d71ab6f2b4f4657e157b576d77053b38"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_right_normal.webp",
+          "sha256": "05cd13a72731cdc961619dcbea775cd10179a9e7ddcfadf9cfe271e6874955bd"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_mw/glove_sporty_right_orm.webp",
+          "sha256": "6bba3d3cd4003f6506aa358fe2379663f4015f4ebab67b9cf3848af4269fd5a3"
+        }
+      }
+    },
+    "arid_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_left.webp",
+          "sha256": "33027986c9c9d9a0f6718a4989eeb2999246bf683847fb37351dc7d9b4512ca1"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_left_normal.webp",
+          "sha256": "b05c417d1a75c0511656051ff3938642ea39de8205762329676dd96c17ec51bb"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_left_orm.webp",
+          "sha256": "f7ea43ce0c2ffcc2df86bc18101f427a59ef87ad9f38a16e02bdccf84a7837b8"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_right.webp",
+          "sha256": "62ac4a3aeb1d46f7ea95389f03e711898cf3373ab614d08b2b8061b42861ae1c"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_right_normal.webp",
+          "sha256": "7b0a50d00d660c005b8a47975f110b81b3db1f339669ad86234d36a1b09652eb"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/arid_ww/glove_sporty_right_orm.webp",
+          "sha256": "323754b0ecf682d756418c7acafac2ac75e445f44eeb8279e4bc8331c1489a64"
+        }
+      }
+    },
+    "bronze_morph_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_left.webp",
+          "sha256": "15f241812f89ca1c378742406ddddeb9098d759df15e662c42920a553943f6f9"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_left_normal.webp",
+          "sha256": "cc7e9719d213534f54d47aabc76099517aa97b4a2ca5dc22c547af2d2bb47ca3"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_left_orm.webp",
+          "sha256": "b6b48ca34578e91f3987cedc8c33d523a9d2e09f8f30e1ba15e21bd18a630010"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_right.webp",
+          "sha256": "e2126bc247c64a4662a3223fe017580416ab44b1d76cb8ea42d3bb78eadf6d3f"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_right_normal.webp",
+          "sha256": "454c880987aedbe4d052f0965ae68da600c12287a86a03f4dad02eea051230c6"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_bs/glove_sporty_right_orm.webp",
+          "sha256": "72768e6a8c375f3af76e0b050a8d60f91be5bfb09b3e0c7c95984360c1c85f4e"
+        }
+      }
+    },
+    "bronze_morph_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_left.webp",
+          "sha256": "8b93fec8e96083a130bf891b8ecb5612fa367662f806bbde2020719ccfeaa4d4"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_left_normal.webp",
+          "sha256": "0b0b3a9eb84d2c4217f4491f714fe14829f49985b5b70f2ac45fd586008860f1"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_left_orm.webp",
+          "sha256": "5f54f5183580758122d2754e9c1b894f74a5b2c16f72c6d8cc710aac2552e397"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_right.webp",
+          "sha256": "70cbfbf9b7417c47c042ac0657351de2c7f378a28e5bf425a20368c36d1c2732"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_right_normal.webp",
+          "sha256": "3dbda5b8d4a771ecc48502b9a9aa5c2d106a108e706da947d50b179b6710e12d"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ft/glove_sporty_right_orm.webp",
+          "sha256": "1b1cb5282769139d46c8c1a42116e194be07734ac2ca8a0818cb7eec54a018a8"
+        }
+      }
+    },
+    "bronze_morph_mw": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_left.webp",
+          "sha256": "cdc61e222c6e93e30916ade5c4bf358ee456bdfbed9802a4d24fec8a9581cf86"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_left_normal.webp",
+          "sha256": "e5a47100a68f9f8dfd274805c901f71914396183c594fcdcce014dbbd5d6aa76"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_left_orm.webp",
+          "sha256": "ba260b3b3c5d781be0e1f5a5cc9a438eaf029abc292fa035956534516b290a74"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_right.webp",
+          "sha256": "38d3cbebb9eb2c11d8e7484f9a3d34bc534974aaff5e3a74c0f7633e5ce7aad9"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_right_normal.webp",
+          "sha256": "8c22ba8bd97aebe7f03006aba16d0fc137d79c44ea9972586ae1109591a8847f"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_mw/glove_sporty_right_orm.webp",
+          "sha256": "71f9e93123cabf55a87f2898dd5d55f75393d3404bd2883ae73b348acf75bd6a"
+        }
+      }
+    },
+    "bronze_morph_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_left.webp",
+          "sha256": "7bc88e4c8ab0c10d1bf2794403a2bad9d003f4e1a2027ec36fa7ea2b98650bfd"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_left_normal.webp",
+          "sha256": "571df3855ba51cf769efcfd7daf3b07fafbce20e8b37db7e519e5d849f2bd142"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_left_orm.webp",
+          "sha256": "2124bfab235e4ab7272572dfccf60c391ea1cf8df4acf48cb1799af617ac6215"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_right.webp",
+          "sha256": "53af899e7b56c9d8c5ac9818c52bb8e5ab2a31425dd3155e20cbfa03f3dd0d9e"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_right_normal.webp",
+          "sha256": "871d317a015ae558141118fbf8b95e13c0b203aac7251247ca935a3a6d4cc26c"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/bronze_morph_ww/glove_sporty_right_orm.webp",
+          "sha256": "84a8ee25ddb8693d4a4fdccd5c8a7e0efec7be63c233e7ec554b35551ac31401"
+        }
+      }
+    },
+    "hedge_maze_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_left.webp",
+          "sha256": "bf4144d2fbec5f7386239a0a0570947af28bc4d8138361b32c2fd3f549105423"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_left_normal.webp",
+          "sha256": "6201a86ef3efc4f9716fe78389c1ec83bcce7920200e3987989b3371a9bf4e60"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_left_orm.webp",
+          "sha256": "bf2d986d408bd54d5be9608c52aaa2fcc4549f0a984a32a5923a5eccc6035898"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_right.webp",
+          "sha256": "ebdbfde4044b190be9f876d714af8308f10378edd70e41870aa3eb53bea245c9"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_right_normal.webp",
+          "sha256": "a9530996cc8a3a16c993239193b2575adffe51a1fc74bb23c8aead2a02c2e5eb"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_bs/glove_sporty_right_orm.webp",
+          "sha256": "9e336f11f92ce97e26ee9b883a168a45e62f58d00a35de79bfbf774f0b19a821"
+        }
+      }
+    },
+    "hedge_maze_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_left.webp",
+          "sha256": "db423f188f816dbdeeaac59436300be2fbabcd42ee415a595308dd8747fe8164"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_left_normal.webp",
+          "sha256": "1e8799aed261221f40400109b9d323bfd6fa860dd60f354f6be37611d67146af"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_left_orm.webp",
+          "sha256": "e2d377231c2c3b9ea0cfb4b295050065504fb482371d891d35c7c3e33a47a615"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_right.webp",
+          "sha256": "d8296b2a569f38433b411b6de110cd9257866d0c55233abc34d50e5936824a87"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_right_normal.webp",
+          "sha256": "8a626bde33e47c6afb4891986f1364f67a6d5c9c97cf7508e23b95a6bbe8e3e9"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ft/glove_sporty_right_orm.webp",
+          "sha256": "6a5034ca949e321444768491fecd2cd766897d96cdb53ab6a2375ffd01f6553f"
+        }
+      }
+    },
+    "hedge_maze_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_left.webp",
+          "sha256": "e7c34e0a89c947d551159796734d851a29e20a3b6f62ebf1d08af6ace6b44284"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_left_normal.webp",
+          "sha256": "4146aa68cd2df6eaa7a7ab9456d4f77031f79288884b45b1e536659b4a7eed22"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_left_orm.webp",
+          "sha256": "7ae56a542159bf408a76e88e0e07706a26df976faf8526a34338328ea44694c9"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_right.webp",
+          "sha256": "2f63fcb1fa181cba27eaab578b4543afb3620f4d56de3a5ad68b8cd5d469526b"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_right_normal.webp",
+          "sha256": "c36e2d920ab38c9ebf3551c089a9f89be85e3df0001598479697426a3779f3bd"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/hedge_maze_ww/glove_sporty_right_orm.webp",
+          "sha256": "88ce3e29d0ccb3a1a4126dafe1d112838daa0e66475b32b85295554c76aa8f55"
+        }
+      }
+    },
+    "omega_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_left.webp",
+          "sha256": "8fb84a558ee4a8adad7591b33559f9db79fe9550e5a0acc2baeadd220d5e5fec"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_left_normal.webp",
+          "sha256": "0c2e6621e6d82410039e262ed21dc7d13066fac14b93974b318fcb129b8de7d3"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_left_orm.webp",
+          "sha256": "84bba8fcbbe7547613be8e465aad1deff41e25b00d0ec2dc5cdff56084f16237"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_right.webp",
+          "sha256": "f3c6cc786ae3bbd4caf7a9eae050aa996e4074812a5ebf5a295759a348c45bbf"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_right_normal.webp",
+          "sha256": "9809588de4187a13f85c9e144cc1f085632358d8305ae717fb5499588be08f18"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_bs/glove_sporty_right_orm.webp",
+          "sha256": "630c0a00cf37b3bdabfc31fa7a12547a4f71107a3308f04ef18178c7cfa9d268"
+        }
+      }
+    },
+    "omega_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_left.webp",
+          "sha256": "f98ba988d740b14f11743dbab81996f480b8983e7f2d50b5c958d4fb03a73002"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_left_normal.webp",
+          "sha256": "236c334f92400b9c98c0a02c164a46f6fee4d713c574ea1530081c92aed7a7e3"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_left_orm.webp",
+          "sha256": "69e11bba3812df3b17fae9d73fd1a86eda98bde57713444f66fbbeeb64df88ad"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_right.webp",
+          "sha256": "85354c6234772a74ddf640cf6dfdb3ec92b1abb35a0dfbca14d51ec6fce8cc00"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_right_normal.webp",
+          "sha256": "e00d3e5a01693ab3c2a6b4b3a83b3d6e3a2f14a523b634e602c221c6fded3e79"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_ft/glove_sporty_right_orm.webp",
+          "sha256": "13941acc072c8d04548f417cb74ad2a6975ad77aa27fa9036502709491e69d0e"
+        }
+      }
+    },
+    "omega_mw": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_left.webp",
+          "sha256": "c693996aa49f5857ce46a8b9f153f33abc4b0104daf00f2e4a4b6f5306cbf82d"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_left_normal.webp",
+          "sha256": "037648a909d34f4e5f2beb451990b1a5822d8cf742176b9822f96f60c1be8cdd"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_left_orm.webp",
+          "sha256": "33e7a5007e8a54076bc65cc1abcedc74787597a754a12112eef27e5b806e7516"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_right.webp",
+          "sha256": "176f704a52a5a8fb37f38ea569007680293d3ca5ff33ebbe49235ca751708359"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_right_normal.webp",
+          "sha256": "ae41603e451a7958cf4cea9de92d2c74eb5dd5a735158ad4f62c381a6f3f121e"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_mw/glove_sporty_right_orm.webp",
+          "sha256": "6c33bd1401941042399c6c5b765dc1fe4c49b809c8cb94c3de1c990198b7e9f4"
+        }
+      }
+    },
+    "omega_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_left.webp",
+          "sha256": "b02e62013db85004b5a8cb0006b277f09fdfc675590c43cd3571d8d61239fdab"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_left_normal.webp",
+          "sha256": "34c51c69b1857d1ebeaca54c2a78f67d24f14ea5fe5a2314007faecb00ba5ef9"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_left_orm.webp",
+          "sha256": "8cbf880d89d2299c91a54018a8d013667716373ffe45dd5cccdfb79087e0b942"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_right.webp",
+          "sha256": "6ec1bf1631d517d1582d11ba8456eb36bf4f2590f21d3c0023da083c1515bd5c"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_right_normal.webp",
+          "sha256": "42d292af8e13e0492d467d33b7a8c2aa83f5a774707dabd16a3ebca761d8fa6b"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/omega_ww/glove_sporty_right_orm.webp",
+          "sha256": "c9de40ea681e1e229fc9de6a361ebb8d2083f824eb28a5b69cbbe8279516f2a3"
+        }
+      }
+    },
+    "pandora_s_box_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_left.webp",
+          "sha256": "842080856735c006e2cd1371c59d2cebe6d246d71a40a2faf956f894c337228c"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_left_normal.webp",
+          "sha256": "1c80a1ead5548602e1c5bb802c94bb68fcc33d39e9f3302a1f9886fe16e84007"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_left_orm.webp",
+          "sha256": "28562383f983642beb4dd9a7e23b5557f4c1238d4ee39e159e76c70b59a95cd3"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_right.webp",
+          "sha256": "50375e6ef9f478f62e739ef72057778a774b2321dee3d89c62a26ace48fddd4e"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_right_normal.webp",
+          "sha256": "2559106de84e1ebe07d4c5e7d00a8ac3ae9b39e6faae055e8dc85e2b0f7c88b5"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_bs/glove_sporty_right_orm.webp",
+          "sha256": "51f9e1e2c598c7761aa569fccba98a571292377c8fa670f15d7433e32cc37a85"
+        }
+      }
+    },
+    "pandora_s_box_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_left.webp",
+          "sha256": "101461f4c3ade62fc4b52b7679c39e6229705791861cffc451a5c6e91a1c05b0"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_left_normal.webp",
+          "sha256": "0b0c273b01551304bb368f3c816e4f73b67e813c9e066caa62e6a1d143fc66d8"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_left_orm.webp",
+          "sha256": "ecefe86fb7a97eaa260e1801efbdf62260490a741a598f14ce185ab5e9616370"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_right.webp",
+          "sha256": "15b29a25b8baf8bc19be4f4b1d6a238c4ccf46e3967e8c20f82229bdb25515b7"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_right_normal.webp",
+          "sha256": "669ad0063355991a425a5f103332a78ffd05b97dfb9ed1c0f9cfd4d2199c19d6"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/pandora_s_box_ft/glove_sporty_right_orm.webp",
+          "sha256": "6296b8687eb9850bd97fc571920a0fa0de5d3b1c65056fc97e215a3d0f944cb3"
+        }
+      }
+    },
+    "superconductor_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_left.webp",
+          "sha256": "8fc5d1a97091d63bc616e87ead3ff6f04e2072fdc719fbc14812c951f623824b"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_left_normal.webp",
+          "sha256": "31203ac73d26367050ecafdcf2bb2f8fe582f88a224563c362d9f5b5dfc2b94e"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_left_orm.webp",
+          "sha256": "b0b71a67fc64e55899b584f99da01e865162d18435feeb10249276c57e8b8b7b"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_right.webp",
+          "sha256": "25b50fca5fb2e21368e3b91e02385ef19baacd6cfe16393da0bb634480edab9b"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_right_normal.webp",
+          "sha256": "f96d80906673362b23abb688baba69dad2086e2b181bb9d7622ca1598ee9a6ee"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_bs/glove_sporty_right_orm.webp",
+          "sha256": "9c6857885a010b2cec603a7dc01d0bd6dd2234b4acb94ce56ad27dd3fdf35c39"
+        }
+      }
+    },
+    "superconductor_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_left.webp",
+          "sha256": "4f5cbe343aedfa296615160d43888b36c4da51f5ac09f9803ee868ecd404523b"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_left_normal.webp",
+          "sha256": "6c0b4e8c66292e7b6a7580387203ad704f50fc867040850621f6cfa312a461dc"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_left_orm.webp",
+          "sha256": "ca0c5a0c5ab26bbac400151161c226ff1d2de798819e8e948500fcabb41fdb3c"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_right.webp",
+          "sha256": "082c8b705b1ed830504ea05daea0163a5cc476840ca1c0593af6de5ebf2a3aff"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_right_normal.webp",
+          "sha256": "c5f431e3106e905315619427f30f479a8377fd09984667c3d6ed923a6134aaac"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ft/glove_sporty_right_orm.webp",
+          "sha256": "5260e71d833bd80d78287802efefa93547c33368dd22a8b1126dbb959940fb7b"
+        }
+      }
+    },
+    "superconductor_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_left.webp",
+          "sha256": "a34f269eda26405734b012e60ab09c0f27552acf56ca77535f048775fdbcdc2a"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_left_normal.webp",
+          "sha256": "9914209aa916e30e3d0c901cd1e655dccab5e282d97d9adc0ef83e0ecef85e2a"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_left_orm.webp",
+          "sha256": "19001e95f0003e0e780f3a450cb07af3eae51c44b3254ad3496f8b9ae8f1dcdf"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_right.webp",
+          "sha256": "ca742aa838da1c771c13d673b65e8f70e383e2193c43c46549ad91158d2f25ac"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_right_normal.webp",
+          "sha256": "88864b05c77796d869be2298fb9b5c602bff69f471ff1ea8a6f8a2fcc930750b"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/superconductor_ww/glove_sporty_right_orm.webp",
+          "sha256": "26b8b6beedda04edcb4c1b273d091829662822ab311d0e40c5075ebc440262b9"
+        }
+      }
+    },
+    "vice_bs": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_left.webp",
+          "sha256": "6a18ce073eac24ef368ea4d746d88c674719c106c100dce3d48bca5e20d5be4f"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_left_normal.webp",
+          "sha256": "01986e4c089a9463923e98d2b78fa55450085361550e771d7c09231347fa0847"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_left_orm.webp",
+          "sha256": "1766734573ce007bb073a0b7fa908c012db534b3ca8bda52d6e31525ea0be457"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_right.webp",
+          "sha256": "696cae1158c1aace9cff1d7114510a630a4ed0b9f67675e24b36ef2582ae67a0"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_right_normal.webp",
+          "sha256": "32368b5d396bd82af840f9ca9fd0da32f6b82fd301baedecf155b203c31a975b"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_bs/glove_sporty_right_orm.webp",
+          "sha256": "f2ae9493e027d4e115e21ec5a9566877028ca66df33be4d2933004332db60129"
+        }
+      }
+    },
+    "vice_ft": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_left.webp",
+          "sha256": "d2559c307199b545681859d8c90c9dbf2cab0f66dd807905096356384a16c98c"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_left_normal.webp",
+          "sha256": "f0bd1ac0917a32287518e7031495dfa0d15ee8500b7e57c37aa0f2c103f4f0cb"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_left_orm.webp",
+          "sha256": "2df2ef66d07f6c52fabfffab151487c546a5f6cc23b1daad8521fc6146f7d3e4"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_right.webp",
+          "sha256": "671f844bd66ff4710458b666fee0fe186b2a1d1c26d01b504eb2b8768abcc925"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_right_normal.webp",
+          "sha256": "52d4c1bf80ea14cb84f4717827d5ec2f8baaad83e456d247fda79a0acdb0e2d9"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_ft/glove_sporty_right_orm.webp",
+          "sha256": "8b35343a763d37a0912a5c85ed9be207ce54a02af5d4d91026555e995535c6bc"
+        }
+      }
+    },
+    "vice_ww": {
+      "glove_sporty_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_left.webp",
+          "sha256": "0a99b263c8a03bba73f1a9b8d2a34c822ffd6319dca4595fe74b86f88f2b9ec3"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_left_normal.webp",
+          "sha256": "ab3d9db9a08a0ddeb3872c40c8d215188fd048a30efab7db565c57d57e462efa"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_left_orm.webp",
+          "sha256": "b1bdccf661d784e6daaad415c220fd82f43825f8b82cf1b5f265edd2da0f19c9"
+        }
+      },
+      "glove_sporty_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_right.webp",
+          "sha256": "ab39b10a09b47c56d17fb01d6e5fb33e64965db4454e00568d1bc73bbca4ef4d"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_right_normal.webp",
+          "sha256": "2ae88b95bacc3e26761e455f07bd4faa1b2f94828200839f100488a4017a5a12"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/vice_ww/glove_sporty_right_orm.webp",
+          "sha256": "d93b5e8f1e49d3d654cf9057029413edfb41f2ef0f21c3f509938ba30fcfb803"
+        }
+      }
+    },
+    "5033_10078": {
+      "glove_motorcycle_left": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_left.webp",
+          "sha256": "00af5c877adf39392aaab99500c46c47500b5ffe5c387836c44cc7f0fcf28ddd"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_left_normal.webp",
+          "sha256": "146b372614c9378cb02b3458398466b136adb510ce21c8176a1de3308333c572"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_left_orm.webp",
+          "sha256": "1fba50c532857441445d7e94f9900a57692397ce7fdf3e412e6ba9d424538221"
+        }
+      },
+      "glove_motorcycle_right": {
+        "albedo": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_right.webp",
+          "sha256": "2bc133cc1cb0c5d030c42a66b50e7c15588a59c73159de2c250dde2da2ec61f4"
+        },
+        "normal": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_right_normal.webp",
+          "sha256": "d1ea7df99dc3ccad1cbc4fb71669c2d357c52dd77dacb6e5dab9215d9715d846"
+        },
+        "orm": {
+          "path": "res://assets/textures/clean_gloves/5033_10078/glove_motorcycle_right_orm.webp",
+          "sha256": "d21d340e6561f6a6d2fd9864feac6fe329fc9302ad8b2cb71d84608e547daa4c"
+        }
+      }
+    }
+  }
+}
