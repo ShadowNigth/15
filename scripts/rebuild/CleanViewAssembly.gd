@@ -55,7 +55,11 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 		instance.set_meta("clean_part", kind)
 	if count == 0 or rigs.is_empty(): return false
 	for rig in rigs:
-		if not adapter.add_source(rig, kind == "glove"): return false
+		var is_glove := kind == "glove"
+		# Default to anatomical sides. Old swapped placement is available only
+		# for diagnostic comparisons, not as the rebuilt runtime default.
+		var swap := is_glove and OS.get_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS") == "1"
+		if not adapter.add_source(rig, swap, true, is_glove): return false
 	return true
 
 static func install_selection(root: Node3D, role: String, finish: String, agents: Dictionary, finishes: Dictionary, materials: Dictionary) -> CleanViewAssembly:

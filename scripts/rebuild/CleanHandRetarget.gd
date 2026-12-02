@@ -57,8 +57,9 @@ static func hand_frame(rig: Skeleton3D, source: bool, side: String) -> Transform
 	x = (x - y * x.dot(y)).normalized()
 	return Transform3D(Basis(x, y, x.cross(y)), positions[0])
 
-func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool = true) -> bool:
+func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool = true, glove_without_swap: bool = false) -> bool:
 	if not is_instance_valid(target) or not is_instance_valid(rig): return false
+	var is_glove := (swap_hands or glove_without_swap) and stabilize_cuff
 	var calibration := {}
 	for side in ["L", "R"]:
 		var target_side: String = ("R" if side == "L" else "L") if swap_hands else side
@@ -71,7 +72,7 @@ func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool 
 		var dst_span := target.get_bone_global_rest(dst_middle).origin.distance_to(dst.origin)
 		if src_span < 0.0001 or dst_span < 0.0001: return false
 		var scale := dst_span / src_span
-		var half_turn := Basis(Vector3.UP, PI) if swap_hands and flip_glove_palm_back else Basis.IDENTITY
+		var half_turn := Basis(Vector3.UP, PI) if is_glove and flip_glove_palm_back else Basis.IDENTITY
 		calibration[side] = dst * Transform3D(half_turn.scaled(Vector3.ONE * scale), Vector3.ZERO) * src.affine_inverse()
 	var drivers: Array[Dictionary] = []
 	for i in rig.get_bone_count():
@@ -87,7 +88,7 @@ func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool 
 		var correction: Transform3D = target.get_bone_global_rest(target_index).affine_inverse() * calibration[side] * source_rest
 		drivers.append({"source": i, "target": target_index, "correction": correction})
 	if drivers.is_empty(): return false
-	sources.append({"rig": rig, "drivers": drivers, "calibration": calibration, "is_glove": swap_hands and stabilize_cuff})
+	sources.append({"rig": rig, "drivers": drivers, "calibration": calibration, "is_glove": is_glove, "swap_hands": swap_hands})
 	return true
 
 func sync_pose() -> void:
@@ -115,7 +116,7 @@ func sync_pose() -> void:
 			posed[driver.source] = result
 		if source.is_glove:
 			if finger_direction_weight > 0.0:
-				_fit_finger_directions(rig, posed, space, clampf(finger_direction_weight, 0.0, 1.0))
+				_fit_finger_directions(rig, posed, space, clampf(finger_direction_weight, 0.0, 1.0), source.swap_hands)
 			if finger_contact_weight > 0.0:
 				_fit_finger_targets(rig, posed, animated_goals, clampf(finger_contact_weight, 0.0, 1.0))
 			for side in ["L", "R"]:
@@ -166,7 +167,7 @@ func _fit_finger_targets(rig: Skeleton3D, poses: Dictionary, goals: Dictionary, 
 			poses[b] = p1
 			poses[c] = p2
 
-func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform3D, strength: float) -> void:
+func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform3D, strength: float, swap_hands: bool) -> void:
 	# Match segment directions, not joint positions: each chain retains its
 	# original lengths and source knuckle locations. No reflection is applied.
 	for side in ["L", "R"]:
@@ -176,7 +177,7 @@ func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform
 			for segment in 3:
 				var name := "finger_%s_%s_%s" % [finger, segment, side]
 				ids.append(rig.find_bone(name))
-				target_ids.append(target_bone(target, target_name(name, true)))
+				target_ids.append(target_bone(target, target_name(name, swap_hands)))
 			if ids.any(func(i): return i < 0 or not poses.has(i)) or target_ids.any(func(i): return i < 0): continue
 			var chain: Array[Transform3D] = [poses[ids[0]], poses[ids[1]], poses[ids[2]]]
 			for segment in 2:

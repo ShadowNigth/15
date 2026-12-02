@@ -26,6 +26,16 @@ func run() -> void:
 				expect(installed != null, "install failed " + weapon + "/" + agent + "/" + option[1])
 				if installed != null:
 					expect(installed.adapter.sources.size() == (1 if option[1] == "classic" else 2), "missing source rig")
+					for source in installed.adapter.sources:
+						if not source.is_glove: continue
+						expect(not source.swap_hands, "glove hands unexpectedly exchanged")
+						for side in ["L", "R"]:
+							var index: int = source.rig.find_bone("hand_" + side)
+							var expected := CleanHandRetarget.target_bone(installed.adapter.target, CleanHandRetarget.target_name("hand_" + side))
+							var found := false
+							for driver in source.drivers:
+								if driver.source == index and driver.target == expected: found = true
+							expect(index >= 0 and expected >= 0 and found, "wrong-side wrist mapping " + side)
 					expect(CleanViewAssembly.install(root, option[0], agent, option[1], catalog) == null, "repeated installation must fail closed")
 					var all: Array[MeshInstance3D] = []
 					CleanViewAssembly.meshes(root, all)
