@@ -198,3 +198,12 @@ fallos). La auditoría de 220 poses dio p99 máximo 1,951 frente a 1,914 sin
 ajuste, y elongación máxima 19,64 mm frente a 21,42 mm. Estos indicadores no
 prueban agarre, continuidad anatómica ni ausencia de intersecciones: la
 variante requiere inspección visual y no se activa en el juego.
+
+La revisión gráfica de la variante por segmentos (run 46970867811, 68
+capturas) muestra dedos desalineados y separados del guardamanos del AK y un
+agarre del cuchillo aún incorrecto. Aunque conserva las longitudes y mejora el
+error angular, no se considera una corrección y sigue desactivada. El mero
+parecido de direcciones entre esqueletos no controla la posición de los
+nudillos ni garantiza contacto con superficies; hará falta una adaptación de
+mano y dedos que considere la geometría del arma y las limitaciones de la
+malla, con evaluación en animaciones completas.
