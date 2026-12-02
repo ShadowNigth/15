@@ -177,3 +177,12 @@ como objetivos y mantiene intercambio literal sin reflejos. En 1.100 casos el
 error p95 se redujo de 137,78 a 49,22 mm; pero la deformación p99 de malla
 empeoró de 1,914 a 2,112 (elongación máxima 22,77 mm). No es prueba de
 contacto, ni solución aceptada: requiere revisión gráfica y mejor adaptación.
+
+La revisión gráfica posterior (run 46967918570, 60 capturas) confirma que la
+variante con objetivos directos sí modifica el agarre de AK, pero en primer
+plano los dedos se doblan de manera exagerada y no rodean correctamente el
+guardamanos; en la inspección del cuchillo tampoco se verifica un agarre
+natural. Por ello continúa desactivada. Las imágenes `_weaponfit` y
+`_weaponfit_detail_l/r` son diagnósticas, no evidencia de corrección. Aún se
+necesita una correspondencia anatómica entre ambos esqueletos que respete el
+intercambio literal aprobado, con prueba de contacto y deformación por arma.
