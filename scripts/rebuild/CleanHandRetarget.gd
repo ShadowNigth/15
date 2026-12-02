@@ -10,6 +10,8 @@ var finger_contact_weight := 0.0
 ## Diagnostic only: fit joints directly to the weapon rig rather than to the
 ## source-rest-corrected trajectories. The latter preserve an open source rest.
 var finger_use_weapon_joint_goals := false
+## Diagnostic direction matching; disabled in the runtime by default.
+var finger_direction_weight := 0.0
 
 static func target_name(source_name: String, swap_hands: bool = false) -> String:
 	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
@@ -108,6 +110,8 @@ func sync_pose() -> void:
 					result.origin = parent_pose * (parent_rest.affine_inverse() * bone_rest.origin)
 			posed[driver.source] = result
 		if source.is_glove:
+			if finger_direction_weight > 0.0:
+				_fit_finger_directions(rig, posed, space, clampf(finger_direction_weight, 0.0, 1.0))
 			if finger_contact_weight > 0.0:
 				_fit_finger_targets(rig, posed, animated_goals, clampf(finger_contact_weight, 0.0, 1.0))
 			for side in ["L", "R"]:
@@ -157,3 +161,29 @@ func _fit_finger_targets(rig: Skeleton3D, poses: Dictionary, goals: Dictionary, 
 			poses[a] = p0
 			poses[b] = p1
 			poses[c] = p2
+
+func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform3D, strength: float) -> void:
+	# Match segment directions, not joint positions: each chain retains its
+	# original lengths and source knuckle locations. No reflection is applied.
+	for side in ["L", "R"]:
+		for finger in ["thumb", "index", "middle", "ring", "pinky"]:
+			var ids: Array[int] = []
+			var target_ids: Array[int] = []
+			for segment in 3:
+				var name := "finger_%s_%s_%s" % [finger, segment, side]
+				ids.append(rig.find_bone(name))
+				target_ids.append(target_bone(target, target_name(name, true)))
+			if ids.any(func(i): return i < 0 or not poses.has(i)) or target_ids.any(func(i): return i < 0): continue
+			var chain: Array[Transform3D] = [poses[ids[0]], poses[ids[1]], poses[ids[2]]]
+			for segment in 2:
+				var pivot: Vector3 = chain[segment].origin
+				var actual: Vector3 = chain[segment + 1].origin - pivot
+				var from := (space * target.get_bone_global_pose(target_ids[segment])).origin
+				var to := (space * target.get_bone_global_pose(target_ids[segment + 1])).origin
+				var desired := to - from
+				if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
+				var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(actual.normalized(), desired.normalized()), strength))
+				for j in range(segment, 3):
+					chain[j].origin = pivot + turn * (chain[j].origin - pivot)
+					chain[j].basis = turn * chain[j].basis
+			for segment in 3: poses[ids[segment]] = chain[segment]

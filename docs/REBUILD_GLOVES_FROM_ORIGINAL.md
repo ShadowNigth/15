@@ -186,3 +186,15 @@ natural. Por ello continúa desactivada. Las imágenes `_weaponfit` y
 `_weaponfit_detail_l/r` son diagnósticas, no evidencia de corrección. Aún se
 necesita una correspondencia anatómica entre ambos esqueletos que respete el
 intercambio literal aprobado, con prueba de contacto y deformación por arma.
+
+### Prueba alternativa de dirección de segmentos
+
+`finger_direction_weight` está desactivado por defecto. En vez de dirigir las
+articulaciones a posiciones absolutas, gira cada segmento hacia la dirección
+correspondiente del arma, sin alterar las longitudes ni reflejar los modelos.
+Con peso 0,5, en 2.200 muestras de AK, Glock, AWP y cuchillo, el error angular
+medio bajó de 85,86° a 36,67°, conservando las longitudes (4.401 checks, cero
+fallos). La auditoría de 220 poses dio p99 máximo 1,951 frente a 1,914 sin
+ajuste, y elongación máxima 19,64 mm frente a 21,42 mm. Estos indicadores no
+prueban agarre, continuidad anatómica ni ausencia de intersecciones: la
+variante requiere inspección visual y no se activa en el juego.
