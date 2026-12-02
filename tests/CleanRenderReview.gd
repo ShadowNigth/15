@@ -61,7 +61,17 @@ func run() -> void:
 				player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * float(pose[1]), true)
 				assembly.adapter.sync_pose()
-				await capture(player, "%s_%s_%s_%s" % [spec[0], spec[2], wid, clip])
-	if captured != 16: failures += 1
+				var label := "%s_%s_%s_%s" % [spec[0], spec[2], wid, clip]
+				assembly.adapter.finger_base_relaxation = 0.0
+				assembly.adapter.sync_pose()
+				await capture(player, label)
+				# An optional diagnostic, not enabled in the game: compare its
+				# numerical improvement against actual grip and appearance.
+				if spec[0] == "sas" and spec[2] != "classic":
+					assembly.adapter.finger_base_relaxation = 0.5
+					assembly.adapter.sync_pose()
+					await capture(player, label + "_relax")
+					assembly.adapter.finger_base_relaxation = 0.0
+	if captured != 24: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
