@@ -1,6 +1,12 @@
 name: Experimental clean glove visual review
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/clean-visual-review.yml'
+      - 'tests/CleanRenderReview.gd'
+      - 'tests/CleanRenderReview.tscn'
+      - 'tools/test_clean_player_integration.py'
 permissions:
   contents: read
 jobs:
