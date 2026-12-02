@@ -1,0 +1,67 @@
+extends Node3D
+## Visual diagnostic from the real PlayerController/SubViewport. Images are
+## evidence for human review, never an automated assertion that grips are good.
+var failures := 0
+var captured := 0
+var directory := ""
+func _ready() -> void: run.call_deferred()
+func capture(player: PlayerController, name: String) -> void:
+	for frame in 3: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := player._vm_viewport.get_texture().get_image()
+	if image == null or image.is_empty():
+		push_error("Missing viewport image: " + name)
+		failures += 1
+		return
+	# SubViewportContainer applies this mirror at presentation time. Captures must
+	# represent what the player sees, not the unmirrored viewport texture.
+	if player._vm_container.scale.x < 0.0: image.flip_x()
+	if image.save_png(directory.path_join(name + ".png")) != OK:
+		push_error("Unable to save image: " + name)
+		failures += 1
+		return
+	captured += 1
+	print("CLEAN CAPTURE ", name, " ", image.get_size())
+func run() -> void:
+	directory = OS.get_environment("CLEAN_CAPTURE_DIR")
+	if directory.is_empty():
+		push_error("CLEAN_CAPTURE_DIR is required")
+		get_tree().quit(1)
+		return
+	DirAccess.make_dir_recursive_absolute(directory)
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+	GameData.right_hand = true
+	RoundManager.set_process(false)
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_process(false)
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	player.weapon_ctrl.set_process(false)
+	for spec in [["sas", "CT", "classic"], ["sas", "CT", "amphibious_ft"], ["sas", "CT", "5033_10078"], ["leet", "T", "amphibious_ft"]]:
+		player.class_id = spec[0]
+		player.team = spec[1]
+		if not GameData.select_glove(spec[2]):
+			failures += 1
+			continue
+		for wid in ["ak47", "knife"]:
+			player._rebuild_viewmodel(wid)
+			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly") or player._vm_anim == null:
+				push_error("Clean rig/animation missing: " + str(spec) + "/" + wid)
+				failures += 1
+				continue
+			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+			for pose in [["idle", 0.5], ["inspect", 0.5]]:
+				var clip: String = pose[0]
+				if not player._vm_anim.has_animation(clip):
+					push_error("Missing clip " + wid + "/" + clip)
+					failures += 1
+					continue
+				player._vm_anim.play(clip)
+				player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * float(pose[1]), true)
+				assembly.adapter.sync_pose()
+				await capture(player, "%s_%s_%s_%s" % [spec[0], spec[2], wid, clip])
+	if captured != 16: failures += 1
+	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)

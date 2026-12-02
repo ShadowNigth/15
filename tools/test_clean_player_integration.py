@@ -5,6 +5,9 @@ Not a visual test. Requires unpacked packs and Godot 4.3; avoids importing all
 maps and models together, which can exceed available memory.
 """
 import argparse
+import json
+import os
+import struct
 import shutil
 import subprocess
 import tempfile
@@ -24,6 +27,7 @@ def run(command, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--godot', default=str(ROOT / 'tools/godot/godot'))
+    parser.add_argument('--render-dir', help='also capture real graphical frames to this directory (requires display)')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='clean-real-player-') as temp:
         project = Path(temp)
@@ -36,11 +40,35 @@ def main():
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))
-        for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'project.godot', 'icon.png'):
+        for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'project.godot', 'icon.png'):
             shutil.copyfile(ROOT / p, project / p)
         for p in ('muzzle_fire.png',):
             file = ROOT / 'assets/polish' / p
             if file.exists(): shutil.copyfile(file, project / 'assets/polish' / p)
+        if args.render_dir:
+            # Copy the same HD maps used by the player for these four weapons.
+            catalog = json.loads((ROOT / 'data/archi_materials.json').read_text())['materials']
+            names = set()
+            for name in ('v_ak47', 'v_glock18', 'v_awp', 'v_knife'):
+                with (ROOT / f'assets/models/weapons/{name}.glb').open('rb') as file:
+                    file.read(12)
+                    length, _ = struct.unpack('<II', file.read(8))
+                    gltf = json.loads(file.read(length))
+                names.update(m.get('name', '').lower() for m in gltf.get('materials', []))
+            def copy_paths(item):
+                if isinstance(item, dict):
+                    for value in item.values(): copy_paths(value)
+                elif isinstance(item, list):
+                    for value in item: copy_paths(value)
+                elif isinstance(item, str) and item.startswith('res://assets/'):
+                    rel = Path(item.removeprefix('res://'))
+                    if '..' in rel.parts: raise ValueError(f'Invalid texture path {rel}')
+                    source = ROOT / rel
+                    if source.is_file():
+                        dest = project / rel
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(source, dest)
+            for name in names: copy_paths(catalog.get(name, {}))
         run([args.godot, '--headless', '--editor', '--path', str(project), '--import'], 600)
         output = run([args.godot, '--headless', '--path', str(project), 'res://tests/CleanPlayerIntegrationTest.tscn'], 600)
         marker = next((line for line in output.splitlines() if 'CLEAN PLAYER INTEGRATION:' in line), '')
@@ -50,7 +78,18 @@ def main():
         marker = next((line for line in output.splitlines() if 'CLEAN VIEWER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing viewer result:\n' + output[-16000:])
         print(marker)
-        print('PASS PlayerController and MainMenu wiring only; this does not validate visuals or complete gameplay.')
+        if args.render_dir:
+            destination = Path(args.render_dir).resolve()
+            destination.mkdir(parents=True, exist_ok=True)
+            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination))
+            command = [args.godot, '--path', str(project), '--audio-driver', 'Dummy', '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--resolution', '960x540', 'res://tests/CleanRenderReview.tscn']
+            result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600, env=env)
+            if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
+                raise RuntimeError(f'Graphical capture failed ({result.returncode}):\n{result.stdout[-16000:]}')
+            marker = next((line for line in result.stdout.splitlines() if 'CLEAN RENDER CAPTURE:' in line), '')
+            if not marker: raise RuntimeError('Missing capture marker:\n' + result.stdout[-16000:])
+            print(marker)
+        print('PASS PlayerController and MainMenu wiring only; visual review and full gameplay still required.')
 
 
 if __name__ == '__main__': main()
