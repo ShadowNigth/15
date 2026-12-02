@@ -160,3 +160,20 @@ tampoco demuestra un agarre correcto. Esto es un fallo real del retarget,
 no simplemente un problema de caras traseras. El ajuste CCD anterior continúa
 experimental: acercar huesos a sus objetivos por sí solo no prueba contacto y
 empeoró métricas de deformación. No se ha alterado la orientación aprobada.
+
+### Investigación: pose de reposo del arma
+
+La auditoría `CleanAnimationPoseAudit` encontró que las articulaciones de los
+cuatro rifles/pistola muestreados tienen rotación local idéntica al reposo en
+`idle` (AK, Glock y AWP), mientras `inspect` y `reload` sí las cambian. El
+retarget anterior preserva el reposo abierto del guante en esa situación, en
+vez de recuperar la forma de agarre incorporada en el reposo del arma. Esto
+explica por qué el CCD anterior, cuyos objetivos conservaban ese reposo del
+nuevo guante, no corregía el agarre en idle.
+
+Existe ahora una variante diagnóstica desactivada
+`finger_use_weapon_joint_goals`: usa posiciones de articulaciones del arma
+como objetivos y mantiene intercambio literal sin reflejos. En 1.100 casos el
+error p95 se redujo de 137,78 a 49,22 mm; pero la deformación p99 de malla
+empeoró de 1,914 a 2,112 (elongación máxima 22,77 mm). No es prueba de
+contacto, ni solución aceptada: requiere revisión gráfica y mejor adaptación.

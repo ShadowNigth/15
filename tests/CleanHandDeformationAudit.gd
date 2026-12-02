@@ -65,6 +65,7 @@ func run() -> void:
 			adapter.target = find_rig(root)
 			adapter.finger_base_relaxation = float(OS.get_environment("CLEAN_FINGER_RELAX"))
 			adapter.finger_contact_weight = float(OS.get_environment("CLEAN_FINGER_CONTACT"))
+			adapter.finger_use_weapon_joint_goals = OS.get_environment("CLEAN_WEAPON_JOINT_GOALS") == "1"
 			var rig := find_rig(source)
 			if not adapter.add_source(rig, true):
 				failures += 1

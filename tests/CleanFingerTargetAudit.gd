@@ -38,6 +38,7 @@ func run() -> void:
 				expect(false, "could not map " + model + "/" + weapon)
 				adapter.free(); source.free(); root.free(); continue
 			var drivers := {}
+			adapter.finger_use_weapon_joint_goals = OS.get_environment("CLEAN_WEAPON_JOINT_GOALS") == "1"
 			for driver in adapter.sources[0].drivers: drivers[int(driver.source)] = driver
 			var player := find_animation(root)
 			for clip in ["idle", "inspect", "reload"]:
@@ -58,7 +59,8 @@ func run() -> void:
 							var p2 := rig.get_bone_global_pose(ids[2]).origin
 							var driver: Dictionary = drivers[ids[2]]
 							var space := rig.global_transform.affine_inverse() * adapter.target.global_transform
-							var goal: Vector3 = (space * adapter.target.get_bone_global_pose(driver.target) * driver.correction).origin
+							var weapon_pose := space * adapter.target.get_bone_global_pose(driver.target)
+							var goal: Vector3 = weapon_pose.origin if adapter.finger_use_weapon_joint_goals else (weapon_pose * driver.correction).origin
 							baseline[ids[2]] = {"ids": ids, "goal": goal, "distance": p2.distance_to(goal), "len0": p0.distance_to(p1), "len1": p1.distance_to(p2)}
 					adapter.finger_contact_weight = 0.5
 					adapter.sync_pose()

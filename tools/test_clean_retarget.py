@@ -39,7 +39,7 @@ def main():
                 (project / folder).mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
             for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
-            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn','tests/CleanFingerTargetAudit.gd','tests/CleanFingerTargetAudit.tscn'):
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn','tests/CleanFingerTargetAudit.gd','tests/CleanFingerTargetAudit.tscn','tests/CleanAnimationPoseAudit.gd','tests/CleanAnimationPoseAudit.tscn'):
                 shutil.copyfile(ROOT / p, project / p)
             if args.materials:
                 (project / 'data').mkdir()
@@ -59,6 +59,9 @@ def main():
             if not marker: raise RuntimeError('Missing test marker')
             print([p.stem for p in batch], marker, flush=True)
             if not args.all:
+                output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanAnimationPoseAudit.tscn'], 600)
+                for line in output.splitlines():
+                    if 'CLEAN ANIM ROTATIONS:' in line: print(line, flush=True)
                 coverage = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanSkinCoverageAudit.tscn'], 600)
                 marker = next((line for line in coverage.splitlines() if 'CLEAN SKIN COVERAGE:' in line), '')
                 if not marker: raise RuntimeError('Missing coverage marker')

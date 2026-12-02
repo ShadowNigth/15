@@ -7,6 +7,9 @@ var sources: Array[Dictionary] = []
 var finger_base_relaxation := 0.0
 ## Separate experimental CCD fit. Disabled unless explicitly set by a test.
 var finger_contact_weight := 0.0
+## Diagnostic only: fit joints directly to the weapon rig rather than to the
+## source-rest-corrected trajectories. The latter preserve an open source rest.
+var finger_use_weapon_joint_goals := false
 
 static func target_name(source_name: String, swap_hands: bool = false) -> String:
 	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
@@ -91,7 +94,7 @@ func sync_pose() -> void:
 		var animated_goals := {}
 		for driver in source.drivers:
 			var result: Transform3D = space * target.get_bone_global_pose(driver.target) * driver.correction
-			animated_goals[driver.source] = result.origin
+			animated_goals[driver.source] = (space * target.get_bone_global_pose(driver.target)).origin if finger_use_weapon_joint_goals else result.origin
 			var name := String(rig.get_bone_name(driver.source))
 			if name.begins_with("finger_"):
 				var parent := rig.get_bone_parent(driver.source)

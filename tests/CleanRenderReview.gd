@@ -91,6 +91,16 @@ func run() -> void:
 						var changed := set_glove_cull_disabled(assembly)
 						await capture(player, label + "_double_sided")
 						for entry in changed: entry[0].cull_mode = entry[1]
+						assembly.adapter.finger_use_weapon_joint_goals = true
+						assembly.adapter.finger_contact_weight = 0.5
+						assembly.adapter.sync_pose()
+						await capture(player, label + "_weaponfit")
+						if wid == "ak47":
+							await capture_hand_detail(player, assembly, label + "_weaponfit", "L")
+							await capture_hand_detail(player, assembly, label + "_weaponfit", "R")
+						assembly.adapter.finger_use_weapon_joint_goals = false
+						assembly.adapter.finger_contact_weight = 0.0
+						assembly.adapter.sync_pose()
 					if wid == "ak47" and clip == "idle":
 						await capture_hand_detail(player, assembly, label, "L")
 						await capture_hand_detail(player, assembly, label, "R")
@@ -120,7 +130,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 52: failures += 1
+	if captured != 60: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
