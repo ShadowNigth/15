@@ -207,3 +207,21 @@ parecido de direcciones entre esqueletos no controla la posición de los
 nudillos ni garantiza contacto con superficies; hará falta una adaptación de
 mano y dedos que considere la geometría del arma y las limitaciones de la
 malla, con evaluación en animaciones completas.
+
+### Corrección solicitada de palma y dorso (experimental)
+
+El usuario señaló que en el primer plano `*_direction_detail_l` el diseño del
+dorso estaba del lado de la palma. La evaluación anterior que daba esa
+orientación por correcta queda invalidada. Se implementó una media vuelta
+alrededor del eje longitudinal de la mano, manteniendo el intercambio literal
+y sin reflejar geometría: `CLEAN_EXPERIMENTAL_PALM_FLIP=1` con la reconstrucción
+experimental activa, y reconstruyendo el viewmodel. Sin esa variable no cambia
+el resultado por defecto. Las pruebas verifican normal invertida, muñeca fija,
+eje longitudinal conservado y determinante positivo, no anatomía ni agarre.
+
+Las 76 capturas del run 46992873458 muestran que la zona con el diseño pasa al
+lado contrario. No obstante, en AK aparecen dedos sin agarre y penetración de
+la malla en el arma; en cuchillo la mano tampoco sujeta el mango. La media
+vuelta es un prototipo de diagnóstico, no una solución aceptada ni apta para
+activar por defecto. Falta corregir anatomía/agarre y comprobar ambos lados,
+todos los modelos, animaciones y visor antes de retirar la implementación vieja.
