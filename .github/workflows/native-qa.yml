@@ -53,6 +53,13 @@ jobs:
           sudo install -m 755 /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
 
+      - name: Experimental clean-view isolated integration
+        timeout-minutes: 12
+        run: |
+          python3 tests/check_clean_glove_materials.py
+          python3 tools/test_clean_retarget.py --materials --godot godot
+          python3 tools/test_clean_player_integration.py --godot godot
+
       - name: Import project resources and global script classes
         id: native_import
         timeout-minutes: 10

@@ -824,7 +824,7 @@ func _populate_viewer_animations() -> void:
 func _style_viewer_meshes(n: Node, mode: String = "char", native_arms: bool = false, native_gun: bool = false) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
-		if mi.has_meta("native_view_cosmetic"):
+		if mi.has_meta("native_view_cosmetic") or mi.has_meta("clean_source"):
 			return
 		if mi.mesh:
 			for s in range(mi.mesh.get_surface_count()):
@@ -1206,6 +1206,9 @@ func _relax_agent(root: Node3D) -> void:
 
 
 func _frame_inspection(root: Node3D) -> void:
+	if root.has_meta("clean_view_assembly"):
+		var clean := root.get_meta("clean_view_assembly") as CleanViewAssembly
+		if is_instance_valid(clean): clean.adapter.sync_pose()
 	var native := root.get_meta("native_view_rig") as NativeViewRig if root.has_meta("native_view_rig") else null
 	if is_instance_valid(native):
 		native.sync_pose()
@@ -1308,7 +1311,10 @@ func _load_viewer_gloves() -> void:
 		return
 	var inst := scene.instantiate() as Node3D
 	_viewer_pivot.add_child(inst)
-	SportGloves.apply(inst, "v_knife")
+	var clean_installed := CleanViewRuntime.install(inst, ModernAgentPose.role(GameData.view_agent_team, GameData.view_agent_class), GameData.selected_glove_id)
+	if not clean_installed:
+		if CleanViewRuntime.enabled(): push_warning("Experimental clean glove viewer failed; retaining current viewer")
+		SportGloves.apply(inst, "v_knife")
 	_style_viewer_meshes(inst, "vm")
 	_viewer_anim = _find_anim_recursive(inst)
 	if _viewer_anim:
@@ -1324,6 +1330,9 @@ func _load_viewer_gloves() -> void:
 		for surface in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(surface)
 			var glove := mesh.has_meta("sport_gloves") or mesh.has_meta("native_view_cosmetic") or (mat != null and mat.resource_name.to_lower().contains("glove"))
+			if clean_installed:
+				var part := String(mesh.get_meta("clean_part", ""))
+				glove = part == "glove" or (GameData.selected_glove_id == "classic" and part == "agent" and String(mesh.name).begins_with("agent_hands_"))
 			if glove:
 				filtered.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.mesh.surface_get_arrays(surface))
 				filtered.surface_set_material(filtered.get_surface_count() - 1, mat)

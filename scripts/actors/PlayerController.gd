@@ -732,8 +732,11 @@ func _rebuild_viewmodel(wid: String) -> void:
 	var mirror := (not GameData.right_hand) if native_knife else GameData.right_hand
 	_vm_container.scale = Vector2(-1.0 if mirror else 1.0, 1.0)
 	viewmodel_holder.add_child(inst)
-	SportGloves.apply(inst, v_name)
-	AgentViewArms.apply(inst, v_name, team, class_id)
+	var experimental_clean := CleanViewRuntime.install(inst, ModernAgentPose.role(team, class_id), GameData.selected_glove_id)
+	if not experimental_clean:
+		if CleanViewRuntime.enabled(): push_warning("Experimental clean view failed; retaining current view rig for " + v_name)
+		SportGloves.apply(inst, v_name)
+		AgentViewArms.apply(inst, v_name, team, class_id)
 	_prepare_viewmodel_materials(inst, native_knife)
 	if wid == "c4":
 		_c4_display = C4Display.install(inst)
@@ -945,7 +948,7 @@ func _prepare_viewmodel_materials(n: Node, native_arms: bool = false) -> void:
 		var mi := n as MeshInstance3D
 		mi.layers = 4  # Visual Layer 3: rendered exclusively by _vm_camera!
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mi.has_meta("native_view_cosmetic"):
+		if mi.has_meta("native_view_cosmetic") or mi.has_meta("clean_source"):
 			return
 		if mi.mesh:
 			for s in range(mi.mesh.get_surface_count()):

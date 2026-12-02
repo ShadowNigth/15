@@ -1,6 +1,6 @@
 class_name CleanViewAssembly
 extends Node3D
-## Experimental assembly; not installed in production or the viewer.
+## Experimental assembly; enabled in game and viewer only by explicit opt-in.
 ## It prepares both source parts before replacing any weapon hand surface.
 var adapter: CleanHandRetarget
 
@@ -52,6 +52,7 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 		instance.layers = 4
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		instance.set_meta("clean_source", true)
+		instance.set_meta("clean_part", kind)
 	if count == 0 or rigs.is_empty(): return false
 	for rig in rigs:
 		if not adapter.add_source(rig, kind == "glove"): return false

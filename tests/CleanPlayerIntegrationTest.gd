@@ -1,0 +1,58 @@
+extends Node3D
+## Real PlayerController wiring in a stripped headless project; not a visual test.
+var checks := 0
+var failures := 0
+func expect(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+func _ready() -> void: run.call_deferred()
+func run() -> void:
+	RoundManager.set_process(false)
+	var previous := OS.get_environment(CleanViewRuntime.ENVIRONMENT_FLAG)
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_process(false)
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	player.weapon_ctrl.set_process(false)
+	player.team = "CT"
+	player.class_id = "sas"
+	for finish in ["classic", "amphibious_ft", "5033_10078"]:
+		expect(GameData.select_glove(finish), "missing selection " + finish)
+		for wid in ["ak47", "glock18", "awp", "knife"]:
+			OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+			player._rebuild_viewmodel(wid)
+			var root := player._vm_model_root
+			expect(root != null, "missing viewmodel " + wid)
+			if root == null: continue
+			expect(root.has_meta("clean_view_assembly"), "experimental rig not installed " + wid + "/" + finish)
+			if not root.has_meta("clean_view_assembly"): continue
+			var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+			expect(assembly != null and is_instance_valid(assembly.adapter), "missing assembly")
+			expect(player._vm_anim != null, "missing existing animation")
+			if player._vm_anim != null and player._vm_anim.has_animation("idle"):
+				player._vm_anim.play("idle")
+				player._vm_anim.seek(player._vm_anim.get_animation("idle").length * 0.5, true)
+				assembly.adapter.sync_pose()
+			for source in assembly.adapter.sources:
+				for driver in source.drivers:
+					var pose: Transform3D = source.rig.get_bone_global_pose(driver.source)
+					expect(pose.origin.is_finite(), "invalid posed source")
+	# Disabled or invalid selections must retain the previous runtime.
+	GameData.select_glove("classic")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
+	player._rebuild_viewmodel("ak47")
+	expect(not player._vm_model_root.has_meta("clean_view_assembly"), "disabled path unexpectedly installed clean rig")
+	expect(player._vm_model_root.has_meta("native_view_rig"), "disabled path lost current rig")
+	GameData.selected_glove_id = "not_a_real_finish"
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+	player._rebuild_viewmodel("ak47")
+	expect(not player._vm_model_root.has_meta("clean_view_assembly"), "invalid selection installed clean rig")
+	expect(player._vm_model_root.has_meta("native_view_rig"), "invalid selection failed to retain current rig")
+	GameData.select_glove("classic")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, previous)
+	player.free()
+	print("CLEAN PLAYER INTEGRATION: ", checks, " checks; ", failures, " failures")
+	get_tree().quit(1 if failures else 0)

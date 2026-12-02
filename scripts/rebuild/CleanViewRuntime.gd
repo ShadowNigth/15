@@ -1,0 +1,28 @@
+class_name CleanViewRuntime
+extends RefCounted
+## Explicit opt-in only; the production rig remains the default until visual QA.
+const ENVIRONMENT_FLAG := "CS15_CLEAN_VIEW_EXPERIMENTAL"
+static var _catalogs: Dictionary = {}
+
+static func enabled() -> bool:
+	return OS.get_environment(ENVIRONMENT_FLAG) == "1"
+
+static func _read_dictionary(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return value if value is Dictionary else {}
+
+static func install(root: Node3D, role: String, finish_id: String) -> bool:
+	if not enabled() or root == null: return false
+	if _catalogs.is_empty():
+		_catalogs = {
+			"agents": _read_dictionary("res://data/clean_view_agents.json"),
+			"finishes": _read_dictionary("res://data/clean_glove_finishes.json"),
+			"materials": _read_dictionary("res://data/clean_glove_materials.json")
+		}
+	var agents: Dictionary = _catalogs.agents
+	var finishes: Dictionary = _catalogs.finishes
+	var materials: Dictionary = _catalogs.materials
+	if agents.is_empty() or finishes.is_empty() or materials.is_empty(): return false
+	if agents.get("source_revision", "") != finishes.get("revision", "") or finishes.get("revision", "") != materials.get("revision", ""): return false
+	return CleanViewAssembly.install_selection(root, role, finish_id, agents, finishes, materials) != null

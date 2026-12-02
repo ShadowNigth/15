@@ -1,7 +1,8 @@
 # Reconstrucción de guantes y mangas: trabajo en curso
 
-**No está terminada ni integrada en el juego o visor.** La implementación
-anterior sigue activa; no presentar este estado como versión de entrega.
+**No está terminada ni validada visualmente.** El juego y el visor usan por
+defecto la implementación anterior; existe una integración experimental
+explícitamente optativa. No presentar este estado como versión de entrega.
 
 Los archivos experimentales no publicados de una sesión anterior no estaban
 presentes al iniciar este entorno. Se recuperó el último commit publicado de
@@ -35,8 +36,9 @@ intercambia literalmente las manos de guantes sin reflejar y estabiliza los
 huesos del puño. La prueba aislada actual pasó 11.877 comprobaciones
 estructurales con AK, Glock, AWP y cuchillo. `--all` también terminó sin fallos
 en los 65 viewmodels (192.954 comprobaciones para idle/inspect); no evalúa
-todas las animaciones. La prueba de selección de
-superficies y cobertura de huesos pasó 188.820 comprobaciones sin fallos para
+todos los clips de todas las armas. La auditoría de todos los clips de AK,
+Glock, AWP y cuchillo pasó 612 combinaciones de modelo/clip y 98.776
+comprobaciones. La prueba de selección de superficies y cobertura de huesos pasó 188.820 comprobaciones sin fallos para
 esas cuatro armas y nueve modelos originales. El recorte de antebrazo del
 agente 5105 es heurístico; todavía hay que comprobar sus bordes visualmente.
 La auditoría de deformación se volvió a ejecutar sobre 220 casos: sin errores
@@ -67,19 +69,42 @@ python3 -m venv .cache/clean-paint-venv
 python3 tools/test_clean_retarget.py --materials
 ```
 
-El constructor de materiales y `CleanViewAssembly.gd` son independientes del
-runtime activo. La prueba aislada `--materials` aprobó 73 comprobaciones de materiales,
+El constructor de materiales y `CleanViewAssembly.gd` no reemplazan el
+runtime activo por defecto. La prueba aislada `--materials` aprobó 73 comprobaciones de materiales,
 630 de montaje/fallo seguro con cuatro armas, siete agentes y dos guantes más
 la opción predeterminada, y 1.524 de correspondencia entre las selecciones y
 sus fuentes. La cobertura numérica de la geometría predeterminada pasó 614.060
 comprobaciones. `--all-finishes` también ensambla los 27 acabados en esas cuatro
 armas con el agente SAS y verificó 1.188 condiciones, incluidos los tres mapas
 de cada mano. El recorte de 5105 para manos predeterminadas es heurístico y no
-está validado visualmente. Ninguna de estas pruebas acredita visor, juego,
-imágenes, contacto ni costuras; no sustituye una prueba gráfica real.
+está validado visualmente. Ninguna de estas pruebas acredita imágenes, contacto
+ni costuras; no sustituye una prueba gráfica real.
+
+## Puente optativo para el juego y el visor
+
+El puente experimental se activa únicamente iniciando Godot con la variable
+`CS15_CLEAN_VIEW_EXPERIMENTAL=1`. Tras desempaquetar los recursos, por ejemplo:
+
+```sh
+CS15_CLEAN_VIEW_EXPERIMENTAL=1 tools/godot/godot --path .
+```
+
+Sin esa variable sigue la implementación anterior. Si la selección, los
+catálogos o los recursos faltan, la instalación experimental falla antes de
+modificar la malla y el juego conserva el montaje anterior. Los modelos nuevos
+no pasan por el estilizado antiguo de materiales. El visor utiliza el mismo
+puente para inspeccionar los guantes o manos predeterminadas; todavía necesita
+revisión visual en un entorno gráfico real.
+
+`python3 tools/test_clean_player_integration.py` importa un proyecto reducido con
+los scripts reales del juego y prueba el `PlayerController` y `MainMenu` reales
+con la opción activada, desactivada y una selección inválida. Última ejecución:
+1.127 comprobaciones del controlador y 56 del visor sin fallos (las cifras no
+cuentan imágenes y pueden aumentar al añadir pruebas). La sesión de pruebas fue
+headless, no demuestra que el juego completo arranque ni que el visor se vea bien.
 
 Pendiente: probar el montaje con todas las combinaciones y animaciones y
-verificar visualmente la selección de superficies; integrar y validar juego
+verificar visualmente la selección de superficies; validar el juego completo
 y visor; revisar visualmente agarre, deformación y costuras; solo entonces retirar
 la implementación previa y preparar una única descarga editable. Conservar la
 orientación de guantes aprobada por el usuario, sin invertirla por suposición.

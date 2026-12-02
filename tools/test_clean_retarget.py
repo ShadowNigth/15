@@ -39,7 +39,7 @@ def main():
                 (project / folder).mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
             for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
-            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn'):
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn'):
                 shutil.copyfile(ROOT / p, project / p)
             if args.materials:
                 (project / 'data').mkdir()
@@ -49,7 +49,7 @@ def main():
                 finish_ids = [o['id'] for o in json.loads((ROOT / 'data/clean_glove_finishes.json').read_text())['finishes']] if args.all_finishes else ('amphibious_ft', 'superconductor_ft', 'vice_ft', '5033_10078')
                 for finish in finish_ids:
                     shutil.copytree(ROOT / 'assets/textures/clean_gloves' / finish, project / 'assets/textures/clean_gloves' / finish, ignore=shutil.ignore_patterns('*.import'))
-                for p in ('scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'scripts/rebuild/CleanViewSelection.gd', 'tests/CleanViewSelectionTest.gd', 'tests/CleanViewSelectionTest.tscn', 'tests/CleanAllFinishesAssemblyTest.gd', 'tests/CleanAllFinishesAssemblyTest.tscn', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
+                for p in ('scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'scripts/rebuild/CleanViewSelection.gd', 'scripts/rebuild/CleanViewRuntime.gd', 'tests/CleanViewRuntimeTest.gd', 'tests/CleanViewRuntimeTest.tscn', 'tests/CleanViewSelectionTest.gd', 'tests/CleanViewSelectionTest.tscn', 'tests/CleanAllFinishesAssemblyTest.gd', 'tests/CleanAllFinishesAssemblyTest.tscn', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
                     shutil.copyfile(ROOT / p, project / p)
             (project / 'tests/weapons.json').write_text(json.dumps([p.stem for p in batch]))
             (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
@@ -74,8 +74,12 @@ def main():
                 marker = next((line for line in output.splitlines() if 'CLEAN DEFORMATION AUDIT:' in line), '')
                 if not marker: raise RuntimeError('Missing deformation audit marker')
                 print(marker, flush=True)
+                output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanAllClipsAudit.tscn'], 600)
+                marker = next((line for line in output.splitlines() if 'CLEAN ALL CLIPS AUDIT:' in line), '')
+                if not marker: raise RuntimeError('Missing all-clips audit marker')
+                print(marker, flush=True)
             if args.materials:
-                for test, label in [('CleanGloveMaterialsTest', 'CLEAN MATERIALS TEST:'), ('CleanViewAssemblyTest', 'CLEAN ASSEMBLY TEST:'), ('CleanViewSelectionTest', 'CLEAN SELECTION TEST:')]:
+                for test, label in [('CleanGloveMaterialsTest', 'CLEAN MATERIALS TEST:'), ('CleanViewAssemblyTest', 'CLEAN ASSEMBLY TEST:'), ('CleanViewSelectionTest', 'CLEAN SELECTION TEST:'), ('CleanViewRuntimeTest', 'CLEAN RUNTIME BRIDGE:')]:
                     output = invoke([args.godot, '--headless', '--path', str(project), f'res://tests/{test}.tscn'], 600)
                     marker = next((line for line in output.splitlines() if label in line), '')
                     if not marker: raise RuntimeError(f'Missing {label} marker')
