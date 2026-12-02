@@ -1,0 +1,109 @@
+class_name CleanHandRetarget
+extends Node3D
+## Experimental retargeter from original rests; not integrated into gameplay.
+var target: Skeleton3D
+var sources: Array[Dictionary] = []
+
+static func target_name(source_name: String, swap_hands: bool = false) -> String:
+	var side := "L" if source_name.ends_with("_L") or source_name.contains("_L_") else ("R" if source_name.ends_with("_R") or source_name.contains("_R_") else "")
+	if side.is_empty(): return ""
+	if swap_hands: side = "R" if side == "L" else "L"
+	var part := ""
+	if source_name.begins_with("hand_") or source_name.begins_with("attachHand_"):
+		part = "Hand"
+	elif source_name.begins_with("arm_lower_"):
+		part = "Forearm"
+	elif source_name.begins_with("arm_upper_") or source_name.begins_with("clavicle_"):
+		part = "UpperArm"
+	elif source_name.begins_with("finger_"):
+		var fields := source_name.split("_")
+		if fields.size() < 4: return ""
+		var fingers := ["thumb", "index", "middle", "ring", "pinky"]
+		var index := fingers.find(fields[1])
+		if index < 0: return ""
+		if fields[2] == "meta": return "v_weapon.Bip01_" + side + "_Hand"
+		if not fields[2].is_valid_int(): return ""
+		var segment := int(fields[2])
+		if segment < 0 or segment > 2: return ""
+		part = "Finger" + str(index) + (str(segment) if segment > 0 else "")
+	if part.is_empty(): return ""
+	return "v_weapon.Bip01_" + side + "_" + part
+
+static func target_bone(rig: Skeleton3D, name: String) -> int:
+	var index := rig.find_bone(name)
+	return index if index >= 0 else rig.find_bone(name.replace(".", "_"))
+
+static func hand_frame(rig: Skeleton3D, source: bool, side: String) -> Transform3D:
+	var names := ["hand_" + side, "finger_middle_0_" + side, "finger_index_0_" + side, "finger_pinky_0_" + side]
+	var positions: Array[Vector3] = []
+	for name in names:
+		var bone := rig.find_bone(name) if source else target_bone(rig, target_name(name))
+		if bone < 0: return Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO)
+		positions.append(rig.get_bone_global_rest(bone).origin)
+	var y := (positions[1] - positions[0]).normalized()
+	var x := positions[2] - positions[3]
+	x = (x - y * x.dot(y)).normalized()
+	return Transform3D(Basis(x, y, x.cross(y)), positions[0])
+
+func add_source(rig: Skeleton3D, swap_hands: bool = false, stabilize_cuff: bool = true) -> bool:
+	if not is_instance_valid(target) or not is_instance_valid(rig): return false
+	var calibration := {}
+	for side in ["L", "R"]:
+		var target_side: String = ("R" if side == "L" else "L") if swap_hands else side
+		var src := hand_frame(rig, true, side)
+		var dst := hand_frame(target, false, target_side)
+		if absf(src.basis.determinant()) < 0.001 or absf(dst.basis.determinant()) < 0.001: return false
+		var src_middle := rig.find_bone("finger_middle_0_" + side)
+		var dst_middle := target_bone(target, target_name("finger_middle_0_" + target_side))
+		var src_span := rig.get_bone_global_rest(src_middle).origin.distance_to(src.origin)
+		var dst_span := target.get_bone_global_rest(dst_middle).origin.distance_to(dst.origin)
+		if src_span < 0.0001 or dst_span < 0.0001: return false
+		var scale := dst_span / src_span
+		calibration[side] = dst * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), Vector3.ZERO) * src.affine_inverse()
+	var drivers: Array[Dictionary] = []
+	for i in rig.get_bone_count():
+		var name := String(rig.get_bone_name(i))
+		var to_name := target_name(name, swap_hands)
+		if to_name.is_empty(): continue
+		var target_index := target_bone(target, to_name)
+		var side := "L" if name.ends_with("_L") or name.contains("_L_") else "R"
+		if target_index < 0 and (name.begins_with("arm_upper_") or name.begins_with("clavicle_")):
+			target_index = target_bone(target, target_name("arm_lower_" + side, swap_hands))
+		if target_index < 0: continue
+		var source_rest := rig.get_bone_global_rest(i)
+		var correction: Transform3D = target.get_bone_global_rest(target_index).affine_inverse() * calibration[side] * source_rest
+		drivers.append({"source": i, "target": target_index, "correction": correction})
+	if drivers.is_empty(): return false
+	sources.append({"rig": rig, "drivers": drivers, "calibration": calibration, "is_glove": swap_hands and stabilize_cuff})
+	return true
+
+func sync_pose() -> void:
+	if not is_instance_valid(target): return
+	target.force_update_all_bone_transforms()
+	for source in sources:
+		var rig: Skeleton3D = source.rig
+		var space := rig.global_transform.affine_inverse() * target.global_transform
+		var posed := {}
+		for driver in source.drivers:
+			var result: Transform3D = space * target.get_bone_global_pose(driver.target) * driver.correction
+			var name := String(rig.get_bone_name(driver.source))
+			if name.begins_with("finger_"):
+				var parent := rig.get_bone_parent(driver.source)
+				if posed.has(parent):
+					var parent_pose: Transform3D = posed[parent]
+					var parent_rest := rig.get_bone_global_rest(parent)
+					var bone_rest := rig.get_bone_global_rest(driver.source)
+					result.origin = parent_pose * (parent_rest.affine_inverse() * bone_rest.origin)
+			posed[driver.source] = result
+		if source.is_glove:
+			for side in ["L", "R"]:
+				var hand := rig.find_bone("hand_" + side)
+				if not posed.has(hand): continue
+				var wrist: Transform3D = posed[hand]
+				var inverse_rest := rig.get_bone_global_rest(hand).affine_inverse()
+				for bone in posed:
+					if String(rig.get_bone_name(bone)).begins_with("arm_lower_" + side):
+						posed[bone] = wrist * inverse_rest * rig.get_bone_global_rest(bone)
+		for bone in posed:
+			rig.set_bone_global_pose_override(bone, posed[bone], 1.0, true)
+		rig.force_update_all_bone_transforms()

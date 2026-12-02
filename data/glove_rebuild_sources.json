@@ -1,0 +1,60 @@
+{
+  "source": "https://github.com/3kh0/cs2go",
+  "revision": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
+  "models": [
+    {
+      "kind": "glove",
+      "id": "5030",
+      "path": "packages/assets/public/models/gloves/5030.glb",
+      "sha256": "73ecf0dcb5b5a3066e7573bb46fddcf07826def54d88d46911783b0a4761e299"
+    },
+    {
+      "kind": "glove",
+      "id": "5033",
+      "path": "packages/assets/public/models/gloves/5033.glb",
+      "sha256": "2f3982e42b0d12fe98eb10ef4ec57efc26e3a80a53000f8a69b551d8adc56689"
+    },
+    {
+      "kind": "agent",
+      "id": "5105",
+      "path": "packages/assets/public/models/gloves/agents/5105.glb",
+      "sha256": "53592507c3c086a8983e94453287313bcbf2504e3fbcf9e6b7c0e1e12c47a927"
+    },
+    {
+      "kind": "agent",
+      "id": "5200",
+      "path": "packages/assets/public/models/gloves/agents/5200.glb",
+      "sha256": "c3b949fba5e9b5eac951ae37fdd717db8cef6a3844eba9187b714184d480e963"
+    },
+    {
+      "kind": "agent",
+      "id": "5308",
+      "path": "packages/assets/public/models/gloves/agents/5308.glb",
+      "sha256": "eef93a8b761e7b3db8565460ddc4aa853b14aa00793e78a998167ef8b969ea6f"
+    },
+    {
+      "kind": "agent",
+      "id": "5401",
+      "path": "packages/assets/public/models/gloves/agents/5401.glb",
+      "sha256": "1a0d7c1aee6f5f102534091651f9e9b8b33a6972a01a2c2ec55cd9f559205c9f"
+    },
+    {
+      "kind": "agent",
+      "id": "5500",
+      "path": "packages/assets/public/models/gloves/agents/5500.glb",
+      "sha256": "6631ccdacb10d9cb8de6ec0082ad10e26718d18ec7c59972a113cdf15af73015"
+    },
+    {
+      "kind": "agent",
+      "id": "5600",
+      "path": "packages/assets/public/models/gloves/agents/5600.glb",
+      "sha256": "82f9adc04e718666f3752fa9ef2c3b8e1622cc32c7861629fee9cc95edf89ab5"
+    },
+    {
+      "kind": "agent",
+      "id": "5601",
+      "path": "packages/assets/public/models/gloves/agents/5601.glb",
+      "sha256": "463f8545b5dcf0d87e22891f6c91f939499dc3a6ccb5a858bd03e6abfb36b9e6"
+    }
+  ]
+}

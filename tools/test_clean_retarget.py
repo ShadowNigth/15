@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Isolated structural audit; not proof of rendering, contact or integration."""
+import argparse
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def invoke(cmd, timeout):
+    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+    if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
+        raise RuntimeError(f'Failed: {cmd}\n{result.stdout[-12000:]}')
+    return result.stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--all', action='store_true', help='test all viewmodels in small batches')
+    parser.add_argument('--batch-size', type=int, default=6)
+    parser.add_argument('--godot', default=str(ROOT / 'tools/godot/godot'))
+    args = parser.parse_args()
+    if args.batch_size < 1: parser.error('batch size must be positive')
+    models = sorted((ROOT / 'assets/models/weapons').glob('v_*.glb')) if args.all else [ROOT / f'assets/models/weapons/{x}.glb' for x in ('v_ak47','v_glock18','v_awp','v_knife')]
+    if not models or any(not p.is_file() for p in models): raise FileNotFoundError('unpack assets first')
+    for start in range(0, len(models), args.batch_size):
+        batch = models[start:start+args.batch_size]
+        with tempfile.TemporaryDirectory(prefix='clean-retarget-') as temp:
+            project = Path(temp)
+            for folder in ('scripts/rebuild','tests','assets/models/weapons','assets/models/clean_arms'):
+                (project / folder).mkdir(parents=True, exist_ok=True)
+            shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
+            for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn'):
+                shutil.copyfile(ROOT / p, project / p)
+            (project / 'tests/weapons.json').write_text(json.dumps([p.stem for p in batch]))
+            (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+            invoke([args.godot, '--headless', '--editor', '--path', str(project), '--import'], 600)
+            result = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanHandRetargetTest.tscn'], 600)
+            marker = next((line for line in result.splitlines() if 'CLEAN RETARGET TEST:' in line), '')
+            if not marker: raise RuntimeError('Missing test marker')
+            print([p.stem for p in batch], marker, flush=True)
+    print(f'PASS {len(models)} viewmodels; structural test only, visual validation still needed')
+
+
+if __name__ == '__main__': main()

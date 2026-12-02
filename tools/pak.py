@@ -57,6 +57,7 @@ ARCHIVES = [
     ("models_weapons", ["models/weapons/", "models/props/", "models/native/"]),
     ("models_held", ["models/held/"]),
     ("models_arms", ["models/native_view/", "models/agent_arms/", "models/sport_gloves/"]),
+    ("models_clean_arms", ["models/clean_arms/"]),
     ("models_players", ["models/players/", "models/modern/"]),
     ("models_misc", ["models/"]),
     ("textures_world", ["textures/world/", "textures/sky/", "textures/graffiti/"]),
