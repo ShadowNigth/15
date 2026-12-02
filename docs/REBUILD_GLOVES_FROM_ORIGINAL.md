@@ -149,3 +149,14 @@ el peor p99 de estiramiento subió de 1,914× a 2,475× y la elongación máxima
 la distancia a los huesos de destino no garantiza un buen agarre ni una malla
 sin deformaciones. Se capturan variantes con el ajuste y con doble cara para
 comparación, sin cambiar la orientación de manos aceptada por el usuario.
+
+### Primer plano diagnóstico del AK
+
+Las cámaras adicionales alrededor de ambas muñecas (`*_ak47_idle_detail_l/r.png`,
+run 46962757582) muestran que las manos están abiertas junto al arma en la pose
+predeterminada: desde el encuadre de juego la mano de apoyo está oculta, pero
+el primer plano revela que sus dedos no rodean el guardamanos. La otra mano
+tampoco demuestra un agarre correcto. Esto es un fallo real del retarget,
+no simplemente un problema de caras traseras. El ajuste CCD anterior continúa
+experimental: acercar huesos a sus objetivos por sí solo no prueba contacto y
+empeoró métricas de deformación. No se ha alterado la orientación aprobada.

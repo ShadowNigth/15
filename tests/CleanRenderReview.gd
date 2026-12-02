@@ -94,6 +94,12 @@ func run() -> void:
 					if wid == "ak47" and clip == "idle":
 						await capture_hand_detail(player, assembly, label, "L")
 						await capture_hand_detail(player, assembly, label, "R")
+						assembly.adapter.finger_contact_weight = 0.5
+						assembly.adapter.sync_pose()
+						await capture_hand_detail(player, assembly, label + "_fit", "L")
+						await capture_hand_detail(player, assembly, label + "_fit", "R")
+						assembly.adapter.finger_contact_weight = 0.0
+						assembly.adapter.sync_pose()
 	# Capture the currently shipped implementation as a reference only; it is
 	# never used as a dependency of the rebuilt rig.
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
@@ -114,7 +120,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 48: failures += 1
+	if captured != 52: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
