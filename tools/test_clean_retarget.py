@@ -33,7 +33,7 @@ def main():
                 (project / folder).mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
             for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
-            for p in ('scripts/rebuild/CleanHandRetarget.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn'):
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn'):
                 shutil.copyfile(ROOT / p, project / p)
             (project / 'tests/weapons.json').write_text(json.dumps([p.stem for p in batch]))
             (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
@@ -42,6 +42,11 @@ def main():
             marker = next((line for line in result.splitlines() if 'CLEAN RETARGET TEST:' in line), '')
             if not marker: raise RuntimeError('Missing test marker')
             print([p.stem for p in batch], marker, flush=True)
+            if not args.all:
+                coverage = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanSkinCoverageAudit.tscn'], 600)
+                marker = next((line for line in coverage.splitlines() if 'CLEAN SKIN COVERAGE:' in line), '')
+                if not marker: raise RuntimeError('Missing coverage marker')
+                print(marker, flush=True)
     print(f'PASS {len(models)} viewmodels; structural test only, visual validation still needed')
 
 

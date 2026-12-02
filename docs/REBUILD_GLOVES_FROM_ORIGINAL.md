@@ -33,8 +33,11 @@ comprobó la recuperación bit a bit de los 6247 archivos empaquetados.
 experimental anterior: calcula transformaciones desde los reposos originales,
 intercambia literalmente las manos de guantes sin reflejar y estabiliza los
 huesos del puño. La prueba aislada actual pasó 11.877 comprobaciones
-estructurales con AK, Glock, AWP y cuchillo. No acredita agarre, materiales,
-deformación ni aspecto visual. No se ha repetido la auditoría de deformación
+estructurales con AK, Glock, AWP y cuchillo. La prueba de selección de
+superficies y cobertura de huesos pasó 188.820 comprobaciones sin fallos para
+esas cuatro armas y nueve modelos originales. El recorte de antebrazo del
+agente 5105 es heurístico; todavía hay que comprobar sus bordes visualmente.
+Esto no acredita agarre, materiales, deformación ni aspecto visual. No se ha repetido la auditoría de deformación
 ni se han recuperado los acabados o el ensamblador experimentales perdidos.
 
 Pendiente: reconstruir y empaquetar todos los acabados; auditar deformación,
