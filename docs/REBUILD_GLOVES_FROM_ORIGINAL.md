@@ -225,3 +225,22 @@ la malla en el arma; en cuchillo la mano tampoco sujeta el mango. La media
 vuelta es un prototipo de diagnóstico, no una solución aceptada ni apta para
 activar por defecto. Falta corregir anatomía/agarre y comprobar ambos lados,
 todos los modelos, animaciones y visor antes de retirar la implementación vieja.
+
+### Corrección de lados solicitada por el usuario
+
+El usuario indicó que las manos izquierda y derecha estaban intercambiadas.
+La reconstrucción experimental ahora asigna mano y dedos izquierdos al lado
+izquierdo del esqueleto del arma, y derechos al derecho; la comparación antigua
+intercambiada se conserva solo mediante `CLEAN_EXPERIMENTAL_SWAP_HANDS=1`.
+Esta corrección cambia la selección por defecto dentro del montaje experimental,
+pero no activa ese montaje en el juego normal. La media vuelta de palma/dorso
+sigue desactivada por defecto. La prueba de montaje comprueba explícitamente
+ambos huesos de muñeca (798 verificaciones; cero fallos); las pruebas de jugador
+y visor headless pasaron 1.127 y 56 verificaciones respectivamente.
+
+Las capturas `_samehand` del run 46997158671 muestran ambas manos en la nueva
+asignación. La mano de apoyo del AK sigue abierta y no agarra el guardamanos;
+el cuchillo tampoco tiene un agarre correcto. Falta verificar la anatomía de
+palma/dorso en todos los ángulos y resolver agarre y deformación. Las anteriores
+métricas del ajuste CCD/dirección se obtuvieron con manos intercambiadas y no
+deben interpretarse como validación de esta nueva asignación.
