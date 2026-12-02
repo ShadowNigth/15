@@ -15,6 +15,7 @@ func meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 	for child in node.get_children(): meshes(child, out)
 func _ready() -> void: run.call_deferred()
 func run() -> void:
+	var default_hands := OS.get_environment("CLEAN_DEFAULT_HANDS") == "1"
 	for model in ["glove/5030", "glove/5033", "agent/5105", "agent/5200", "agent/5308", "agent/5401", "agent/5500", "agent/5600", "agent/5601"]:
 		for weapon in ["v_ak47", "v_glock18", "v_awp", "v_knife"]:
 			var root := (load("res://assets/models/weapons/" + weapon + ".glb") as PackedScene).instantiate() as Node3D
@@ -38,7 +39,7 @@ func run() -> void:
 			var selected := 0
 			for instance in nodes:
 				for surface in instance.mesh.get_surface_count():
-					var arrays := CleanSurfaceSelection.select(instance, surface, "glove" if glove else "agent", String(model).get_file())
+					var arrays := CleanSurfaceSelection.select(instance, surface, "glove" if glove else "agent", String(model).get_file(), default_hands and not glove)
 					if arrays.is_empty(): continue
 					selected += 1
 					var original := instance.mesh.surface_get_arrays(surface)
@@ -46,11 +47,11 @@ func run() -> void:
 						expect(arrays[slot] == original[slot], "source attributes changed")
 					var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 					var old_indices: PackedInt32Array = original[Mesh.ARRAY_INDEX]
-					if model == "agent/5105":
+					if model == "agent/5105" and String(instance.mesh.surface_get_material(surface).resource_name).begins_with("bare_arm_"):
 						var cursor := 0
 						for i in range(0, old_indices.size(), 3):
 							if cursor + 2 < indices.size() and indices[cursor] == old_indices[i] and indices[cursor + 1] == old_indices[i + 1] and indices[cursor + 2] == old_indices[i + 2]: cursor += 3
-						expect(cursor == indices.size() and indices.size() < old_indices.size(), "invalid selected triangle sequence")
+						expect(cursor == indices.size() and (default_hands or indices.size() < old_indices.size()), "invalid selected triangle sequence")
 					else: expect(indices == old_indices, "changed original triangles")
 					var used := {}
 					for index in indices: used[index] = true
@@ -67,7 +68,7 @@ func run() -> void:
 							var bone_name := String(instance.skin.get_bind_name(bind))
 							var bone := rig.find_bone(bone_name) if not bone_name.is_empty() else instance.skin.get_bind_bone(bind)
 							expect(driven.has(bone), "unmapped weighted bone " + model + "/" + weapon + "/" + bone_name)
-			expect(selected >= (2 if glove else 1), "missing selected geometry " + model)
+			expect(selected >= (2 if glove or default_hands else 1), "missing selected geometry " + model)
 			adapter.free(); source.free(); root.free()
-	print("CLEAN SKIN COVERAGE: ", checks, " checks; ", failures, " failures")
+	print("CLEAN SKIN COVERAGE: ", checks, " checks; ", failures, " failures; default_hands=", default_hands)
 	get_tree().quit(1 if failures else 0)

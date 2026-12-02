@@ -12,7 +12,7 @@ func run() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/clean_glove_materials.json"))
 	for weapon in ["v_ak47", "v_glock18", "v_awp", "v_knife"]:
 		for agent in ["5105", "5200", "5308", "5401", "5500", "5600", "5601"]:
-			for option in [["5030", "amphibious_ft"], ["5033", "5033_10078"]]:
+			for option in [["5030", "amphibious_ft"], ["5033", "5033_10078"], ["", "classic"]]:
 				var root := (load("res://assets/models/weapons/" + weapon + ".glb") as PackedScene).instantiate() as Node3D
 				add_child(root)
 				var before: Array[MeshInstance3D] = []
@@ -25,12 +25,13 @@ func run() -> void:
 				var installed := CleanViewAssembly.install(root, option[0], agent, option[1], catalog)
 				expect(installed != null, "install failed " + weapon + "/" + agent + "/" + option[1])
 				if installed != null:
-					expect(installed.adapter.sources.size() == 2, "missing source rig")
+					expect(installed.adapter.sources.size() == (1 if option[1] == "classic" else 2), "missing source rig")
+					expect(CleanViewAssembly.install(root, option[0], agent, option[1], catalog) == null, "repeated installation must fail closed")
 					var all: Array[MeshInstance3D] = []
 					CleanViewAssembly.meshes(root, all)
 					var selected := 0
 					for mesh in all:
-						if mesh.has_meta("clean_source") and mesh.visible: selected += 1
+						if mesh.has_meta("clean_source") and mesh.visible: selected += mesh.mesh.get_surface_count()
 						if installed.is_ancestor_of(mesh) or mesh.mesh == null: continue
 						for i in mesh.mesh.get_surface_count():
 							var material := mesh.get_active_material(i)

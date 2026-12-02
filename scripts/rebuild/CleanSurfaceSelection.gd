@@ -3,7 +3,7 @@ extends RefCounted
 ## Experimental first-person selection. Arrays and weights remain original.
 ## Leet's bare arm contains torso, so use only triangles whose three vertices
 ## have >50% arm weights; visual continuity is not yet established.
-static func select(mesh: MeshInstance3D, surface: int, kind: String, model_id: String) -> Array:
+static func select(mesh: MeshInstance3D, surface: int, kind: String, model_id: String, include_default_hands: bool = false) -> Array:
 	if mesh.mesh == null or mesh.skin == null: return []
 	var material := mesh.mesh.surface_get_material(surface)
 	if material == null: return []
@@ -13,8 +13,10 @@ static func select(mesh: MeshInstance3D, surface: int, kind: String, model_id: S
 		return mesh.mesh.surface_get_arrays(surface) if name.begins_with("glove_") else []
 	if kind != "agent": return []
 	if model_id != "5105":
-		return mesh.mesh.surface_get_arrays(surface) if mesh_name.begins_with("agent_sleeves_") else []
-	if not mesh_name.begins_with("agent_hands_") or not name.begins_with("bare_arm_"): return []
+		return mesh.mesh.surface_get_arrays(surface) if mesh_name.begins_with("agent_sleeves_") or (include_default_hands and mesh_name.begins_with("agent_hands_")) else []
+	if not mesh_name.begins_with("agent_hands_"): return []
+	if include_default_hands and name.begins_with("glove_"): return mesh.mesh.surface_get_arrays(surface)
+	if not name.begins_with("bare_arm_"): return []
 	var rig := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
 	if rig == null: return []
 	var arrays := mesh.mesh.surface_get_arrays(surface)
@@ -37,7 +39,8 @@ static func select(mesh: MeshInstance3D, surface: int, kind: String, model_id: S
 				var bone := mesh.skin.get_bind_bone(bind)
 				if bone < 0 or bone >= rig.get_bone_count(): return []
 				bone_name = String(rig.get_bone_name(bone))
-			if bone_name.begins_with("arm_"): arm_weight[v] += weights[offset]
+			if bone_name.begins_with("arm_") or (include_default_hands and (bone_name.begins_with("hand_") or bone_name.begins_with("finger_") or bone_name.begins_with("attachHand_"))):
+				arm_weight[v] += weights[offset]
 	var kept := PackedInt32Array()
 	for i in range(0, index.size(), 3):
 		var a := index[i]; var b := index[i + 1]; var c := index[i + 2]

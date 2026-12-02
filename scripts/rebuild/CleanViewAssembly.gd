@@ -18,7 +18,7 @@ static func find_rig(node: Node) -> Skeleton3D:
 func _process(_delta: float) -> void:
 	if is_instance_valid(adapter): adapter.sync_pose()
 
-func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary) -> bool:
+func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary, default_hands: bool = false) -> bool:
 	var path := "res://assets/models/clean_arms/" + kind + "/" + model_id + ".glb"
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
@@ -33,7 +33,7 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 		if instance.mesh == null or instance.skin == null: return false
 		var filtered := ArrayMesh.new()
 		for i in instance.mesh.get_surface_count():
-			var arrays := CleanSurfaceSelection.select(instance, i, kind, model_id)
+			var arrays := CleanSurfaceSelection.select(instance, i, kind, model_id, default_hands)
 			if arrays.is_empty(): continue
 			var original := instance.mesh.surface_get_material(i) as BaseMaterial3D
 			if original == null: return false
@@ -57,7 +57,15 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 		if not adapter.add_source(rig, kind == "glove"): return false
 	return true
 
+static func install_selection(root: Node3D, role: String, finish: String, agents: Dictionary, finishes: Dictionary, materials: Dictionary) -> CleanViewAssembly:
+	var selection := CleanViewSelection.resolve(role, finish, agents, finishes)
+	if selection.has("error"): return null
+	return install(root, selection.glove_model, selection.agent_model, selection.finish, materials)
+
 static func install(root: Node3D, glove_model: String, agent_model: String, finish: String, catalog: Dictionary) -> CleanViewAssembly:
+	if root == null or root.has_meta("clean_view_assembly"): return null
+	var default_hands := finish == "classic" and glove_model.is_empty()
+	if finish == "classic" and not default_hands: return null
 	var rig := find_rig(root)
 	if rig == null: return null
 	var assembly := CleanViewAssembly.new()
@@ -67,7 +75,7 @@ static func install(root: Node3D, glove_model: String, agent_model: String, fini
 	assembly.adapter = CleanHandRetarget.new()
 	assembly.add_child(assembly.adapter)
 	assembly.adapter.target = rig
-	if not assembly.prepare("agent", agent_model, finish, catalog) or not assembly.prepare("glove", glove_model, finish, catalog):
+	if not assembly.prepare("agent", agent_model, finish, catalog, default_hands) or (not default_hands and not assembly.prepare("glove", glove_model, finish, catalog)):
 		assembly.free()
 		return null
 	var old_meshes: Array[MeshInstance3D] = []
@@ -95,5 +103,6 @@ static func install(root: Node3D, glove_model: String, agent_model: String, fini
 		for i in instance.mesh.get_surface_count(): instance.set_surface_override_material(i, null)
 		instance.mesh = pair[1]
 		instance.visible = instance.mesh.get_surface_count() > 0
+	root.set_meta("clean_view_assembly", assembly)
 	assembly.adapter.sync_pose()
 	return assembly

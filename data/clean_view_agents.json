@@ -1,0 +1,13 @@
+{
+  "source_revision": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
+  "agents": {
+    "sas": "5600",
+    "phoenix": "5200",
+    "st6": "5401",
+    "dragomir": "5500",
+    "sas_officer": "5601",
+    "fbi": "5308",
+    "leet": "5105",
+    "phoenix_a": "5200"
+  }
+}

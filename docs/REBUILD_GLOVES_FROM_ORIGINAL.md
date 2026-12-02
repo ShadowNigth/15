@@ -68,13 +68,18 @@ python3 tools/test_clean_retarget.py --materials
 ```
 
 El constructor de materiales y `CleanViewAssembly.gd` son independientes del
-runtime activo. La prueba aislada `--materials` aprobó 73 comprobaciones de
-materiales y 364 de montaje/fallo seguro con cuatro armas, siete agentes y dos
-guantes. No valida la opción predeterminada, visor, juego, imágenes, contacto ni
-costuras; no sustituye una prueba gráfica real.
+runtime activo. La prueba aislada `--materials` aprobó 73 comprobaciones de materiales,
+630 de montaje/fallo seguro con cuatro armas, siete agentes y dos guantes más
+la opción predeterminada, y 1.524 de correspondencia entre las selecciones y
+sus fuentes. La cobertura numérica de la geometría predeterminada pasó 614.060
+comprobaciones. `--all-finishes` también ensambla los 27 acabados en esas cuatro
+armas con el agente SAS y verificó 1.188 condiciones, incluidos los tres mapas
+de cada mano. El recorte de 5105 para manos predeterminadas es heurístico y no
+está validado visualmente. Ninguna de estas pruebas acredita visor, juego,
+imágenes, contacto ni costuras; no sustituye una prueba gráfica real.
 
-Pendiente: completar montaje para la opción predeterminada y todos los acabados;
-probar todas las animaciones y selección de superficies; integrar y validar juego
+Pendiente: probar el montaje con todas las combinaciones y animaciones y
+verificar visualmente la selección de superficies; integrar y validar juego
 y visor; revisar visualmente agarre, deformación y costuras; solo entonces retirar
 la implementación previa y preparar una única descarga editable. Conservar la
 orientación de guantes aprobada por el usuario, sin invertirla por suposición.

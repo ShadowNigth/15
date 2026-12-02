@@ -2,6 +2,7 @@
 """Isolated structural audit; not proof of rendering, contact or integration."""
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -9,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def invoke(cmd, timeout):
-    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout)
+def invoke(cmd, timeout, env=None):
+    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, env=env)
     if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
         raise RuntimeError(f'Failed: {cmd}\n{result.stdout[-12000:]}')
     return result.stdout
@@ -21,8 +22,10 @@ def main():
     parser.add_argument('--all', action='store_true', help='test all viewmodels in small batches')
     parser.add_argument('--batch-size', type=int, default=6)
     parser.add_argument('--materials', action='store_true', help='also test fresh material and assembly samples')
+    parser.add_argument('--all-finishes', action='store_true', help='test all fresh finishes; implies --materials')
     parser.add_argument('--godot', default=str(ROOT / 'tools/godot/godot'))
     args = parser.parse_args()
+    if args.all_finishes: args.materials = True
     if args.batch_size < 1: parser.error('batch size must be positive')
     if args.all and args.materials: parser.error('--materials requires the default four viewmodels')
     if args.materials and args.batch_size < 4: parser.error('--materials requires batch size >= 4')
@@ -41,10 +44,12 @@ def main():
             if args.materials:
                 (project / 'data').mkdir()
                 (project / 'assets/textures/clean_gloves').mkdir(parents=True)
-                shutil.copyfile(ROOT / 'data/clean_glove_materials.json', project / 'data/clean_glove_materials.json')
-                for finish in ('amphibious_ft', 'superconductor_ft', 'vice_ft', '5033_10078'):
+                for filename in ('clean_glove_materials.json', 'clean_glove_finishes.json', 'clean_view_agents.json', 'sport_gloves.json'):
+                    shutil.copyfile(ROOT / 'data' / filename, project / 'data' / filename)
+                finish_ids = [o['id'] for o in json.loads((ROOT / 'data/clean_glove_finishes.json').read_text())['finishes']] if args.all_finishes else ('amphibious_ft', 'superconductor_ft', 'vice_ft', '5033_10078')
+                for finish in finish_ids:
                     shutil.copytree(ROOT / 'assets/textures/clean_gloves' / finish, project / 'assets/textures/clean_gloves' / finish, ignore=shutil.ignore_patterns('*.import'))
-                for p in ('scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
+                for p in ('scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'scripts/rebuild/CleanViewSelection.gd', 'tests/CleanViewSelectionTest.gd', 'tests/CleanViewSelectionTest.tscn', 'tests/CleanAllFinishesAssemblyTest.gd', 'tests/CleanAllFinishesAssemblyTest.tscn', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
                     shutil.copyfile(ROOT / p, project / p)
             (project / 'tests/weapons.json').write_text(json.dumps([p.stem for p in batch]))
             (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
@@ -58,6 +63,11 @@ def main():
                 marker = next((line for line in coverage.splitlines() if 'CLEAN SKIN COVERAGE:' in line), '')
                 if not marker: raise RuntimeError('Missing coverage marker')
                 print(marker, flush=True)
+                env = dict(os.environ, CLEAN_DEFAULT_HANDS='1')
+                default_coverage = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanSkinCoverageAudit.tscn'], 600, env)
+                marker = next((line for line in default_coverage.splitlines() if 'CLEAN SKIN COVERAGE:' in line), '')
+                if not marker: raise RuntimeError('Missing default-hands coverage marker')
+                print(marker, flush=True)
                 output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanHandDeformationAudit.tscn'], 600)
                 edge = next((line for line in output.splitlines() if 'CLEAN WORST EDGE:' in line), '')
                 if edge: print(edge, flush=True)
@@ -65,10 +75,15 @@ def main():
                 if not marker: raise RuntimeError('Missing deformation audit marker')
                 print(marker, flush=True)
             if args.materials:
-                for test, label in [('CleanGloveMaterialsTest', 'CLEAN MATERIALS TEST:'), ('CleanViewAssemblyTest', 'CLEAN ASSEMBLY TEST:')]:
+                for test, label in [('CleanGloveMaterialsTest', 'CLEAN MATERIALS TEST:'), ('CleanViewAssemblyTest', 'CLEAN ASSEMBLY TEST:'), ('CleanViewSelectionTest', 'CLEAN SELECTION TEST:')]:
                     output = invoke([args.godot, '--headless', '--path', str(project), f'res://tests/{test}.tscn'], 600)
                     marker = next((line for line in output.splitlines() if label in line), '')
                     if not marker: raise RuntimeError(f'Missing {label} marker')
+                    print(marker, flush=True)
+                if args.all_finishes:
+                    output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanAllFinishesAssemblyTest.tscn'], 600)
+                    marker = next((line for line in output.splitlines() if 'CLEAN ALL FINISHES ASSEMBLY:' in line), '')
+                    if not marker: raise RuntimeError('Missing all-finishes assembly marker')
                     print(marker, flush=True)
     print(f'PASS {len(models)} viewmodels; structural test only, visual validation still needed')
 
