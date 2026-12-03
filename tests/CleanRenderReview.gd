@@ -242,6 +242,17 @@ func run() -> void:
 							await capture(player, label + "_regionalprobe")
 							await capture_hand_detail(player, assembly, label + "_regionalprobe", "L")
 							await capture_hand_detail(player, assembly, label + "_regionalprobe", "R")
+						if wid == "knife":
+							assembly.adapter.sync_pose()
+							var left := player._vm_camera.global_basis.x * (1.0 if player._vm_container.scale.x < 0.0 else -1.0)
+							var directional: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, wid, false, false, left)
+							if directional.has("error") or directional.get("samples", 0) != 4:
+								push_error("Knife leftward probe failed: " + str(directional))
+								failures += 1
+							else:
+								print("KNIFE LEFTWARD PROBE ", directional)
+								await capture(player, label + "_leftwardprobe")
+								await capture_hand_detail(player, assembly, label + "_leftwardprobe", "R")
 						assembly.set_process(true)
 						assembly.adapter.sync_pose()
 	GameData.right_hand = true
@@ -265,7 +276,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 154: failures += 1
+	if captured != 156: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

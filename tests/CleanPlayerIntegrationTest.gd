@@ -83,6 +83,13 @@ func run() -> void:
 		expect(not regional.has("error") and regional.get("samples", 0) == 5, "regional fit must evaluate all five fingers")
 		if not regional.has("error") and regional.get("samples", 0) > 0:
 			expect(regional.after_mm <= regional.before_mm + 0.01, "regional fit moved farther from fixed goals")
+		assembly.adapter.sync_pose()
+		var left := player._vm_camera.global_basis.x * (1.0 if player._vm_container.scale.x < 0.0 else -1.0)
+		var directional: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, false, left)
+		print("KNIFE LEFTWARD PROBE RESULT ", directional)
+		expect(not directional.has("error") and directional.get("samples", 0) == 4, "knife directional fit must evaluate four fingers")
+		if directional.get("samples", 0) > 0:
+			expect(directional.after_mm < directional.before_mm, "knife fingers did not move toward screen left")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")
