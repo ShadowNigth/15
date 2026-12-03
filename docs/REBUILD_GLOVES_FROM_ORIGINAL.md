@@ -326,3 +326,28 @@ es sin signo (no detecta penetración), y hay poses donde una mano no debe estar
 agarrando. No usar estas cifras como criterio de aceptación ni afirmar que el
 contacto está resuelto; sirven para evaluar una futura adaptación a superficies
 y detectar que acercar huesos no basta.
+
+### Prototipo puntual sobre superficie y capturas nuevas
+
+Se incorporó `tests/CleanSurfaceGripProbe.gd`, un experimento **solo para
+pruebas**, que en un fotograma toma un vértice distal de cada dedo y gira
+huesos con pasos de hasta 12° hacia el triángulo visible más cercano del arma.
+No forma parte del montaje de juego ni se aplica durante una animación. En una
+prueba headless del cuchillo, los cinco puntos pasaron de 604,96 mm a 330,19 mm
+como suma de distancias (no son medidas por dedo ni prueba de agarre). La
+integración del jugador pasó 1.137 verificaciones y el visor 56, sin fallos.
+
+El run 47200314622 generó 142 capturas, incluyendo `_surfaceprobe`: en el AK
+los dedos se aproximan al guardamanos, pero no está demostrado que lo rodeen
+sin atravesarlo; en el cuchillo algunos dedos permanecen separados o doblados
+de forma no natural. La prueba usa el triángulo de arma más cercano, que puede
+no pertenecer al mango, distancia sin signo y una sola muestra por dedo; no
+previene interpenetración, no verifica deformación ni continuidad temporal.
+No es una solución ni debe activarse como tal.
+
+Durante la integración se corrigió la auditoría para ignorar mallas ocultas y
+partes de agentes/guantes al construir la superficie del arma. Por esa razón,
+las mediciones anteriores en esta sección no son estrictamente comparables con
+las de esta versión. La nueva medición aislada con asignación sin intercambio y
+sin ajuste produjo 60 muestras, mediana 62,52 mm y p95 149,59 mm. Se trata de
+un indicador diagnóstico, no de un umbral de calidad o contacto físico.
