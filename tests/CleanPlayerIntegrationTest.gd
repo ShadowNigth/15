@@ -77,6 +77,12 @@ func run() -> void:
 		expect(not guided.has("error") and guided.get("samples", 0) > 0, "guided surface probe missing samples")
 		if not guided.has("error") and guided.get("samples", 0) > 0:
 			expect(guided.after_mm <= guided.before_mm + 0.01, "guided fit moved farther from its fixed goals")
+		assembly.adapter.sync_pose()
+		var regional: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, true)
+		print("REGIONAL SURFACE PROBE RESULT ", regional)
+		expect(not regional.has("error") and regional.get("samples", 0) == 5, "regional fit must evaluate all five fingers")
+		if not regional.has("error") and regional.get("samples", 0) > 0:
+			expect(regional.after_mm <= regional.before_mm + 0.01, "regional fit moved farther from fixed goals")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")

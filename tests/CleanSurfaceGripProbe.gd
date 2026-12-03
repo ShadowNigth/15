@@ -38,7 +38,7 @@ static func closest_surface(point: Vector3, triangles: Array, audit: Node) -> Ve
 			nearest = surface
 	return nearest
 
-static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false) -> Dictionary:
+static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false) -> Dictionary:
 	var audit := SurfaceAudit.new()
 	var triangles: Array = audit.weapon_triangles(root)
 	var samples: Array = audit.glove_samples(assembly)
@@ -62,15 +62,28 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 		if weapon == "knife" and target_side != "R": continue
 		var fields := name.split("_")
 		if fields.size() != 4: continue
+		var eligible := triangles
+		if restrict_to_wrist_region:
+			# Diagnostic local region only: triangles intersecting a sphere around
+			# the animated target wrist. This is not a semantic grip mask.
+			var wrist_id := CleanHandRetarget.target_bone(assembly.adapter.target, CleanHandRetarget.target_name("hand_" + source_side, source_info.swap_hands))
+			if wrist_id < 0: continue
+			var center := assembly.adapter.target.global_transform * assembly.adapter.target.get_bone_global_pose(wrist_id).origin
+			eligible = []
+			for tri in triangles:
+				var lo: Vector3 = tri[3]; var hi: Vector3 = tri[4]
+				var box := Vector3(clampf(center.x, lo.x, hi.x), clampf(center.y, lo.y, hi.y), clampf(center.z, lo.z, hi.z))
+				if center.distance_squared_to(box) <= 0.09 * 0.09: eligible.append(tri)
+			if eligible.is_empty(): continue
 		var p0 := point_position(sample)
-		var goal := closest_surface(p0, triangles, audit)
+		var goal := closest_surface(p0, eligible, audit)
 		if guide_by_animation:
 			# Select a stable surface near the existing weapon animation, rather
 			# than jumping between arbitrary triangles as the finger moves.
 			var target_id := CleanHandRetarget.target_bone(assembly.adapter.target, CleanHandRetarget.target_name(name, source_info.swap_hands))
 			if target_id < 0: continue
 			var target_point := assembly.adapter.target.global_transform * assembly.adapter.target.get_bone_global_pose(target_id).origin
-			goal = closest_surface(target_point, triangles, audit)
+			goal = closest_surface(target_point, eligible, audit)
 		if not p0.is_finite() or not goal.is_finite():
 			continue
 		var before := p0.distance_to(goal)
@@ -82,7 +95,7 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 				var id := rig.find_bone("finger_%s_%s_%s" % [fields[1], segment, source_side])
 				if id < 0: continue
 				var point := point_position(sample)
-				if not guide_by_animation: goal = closest_surface(point, triangles, audit)
+				if not guide_by_animation and not restrict_to_wrist_region: goal = closest_surface(point, eligible, audit)
 				if not goal.is_finite(): continue
 				var pose := rig.get_bone_global_pose(id)
 				var pivot := rig.global_transform * pose.origin
@@ -105,7 +118,7 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 				rig.force_update_all_bone_transforms()
 				changed += 1
 		var final_point := point_position(sample)
-		var final_goal := goal if guide_by_animation else closest_surface(final_point, triangles, audit)
+		var final_goal := goal if guide_by_animation or restrict_to_wrist_region else closest_surface(final_point, eligible, audit)
 		after_sum += final_point.distance_to(final_goal)
 	audit.free()
 	return {"samples": count, "rotations": changed, "before_mm": before_sum * 1000.0, "after_mm": after_sum * 1000.0}

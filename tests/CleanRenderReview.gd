@@ -232,6 +232,16 @@ func run() -> void:
 							await capture(player, label + "_guidedprobe")
 							await capture_hand_detail(player, assembly, label + "_guidedprobe", "L")
 							await capture_hand_detail(player, assembly, label + "_guidedprobe", "R")
+						assembly.adapter.sync_pose()
+						var regional: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, wid, false, true)
+						if regional.has("error") or regional.get("samples", 0) == 0:
+							push_error("Regional surface probe failed: " + str(regional))
+							failures += 1
+						else:
+							print("REGIONAL SURFACE FIT PROBE ", wid, " ", regional)
+							await capture(player, label + "_regionalprobe")
+							await capture_hand_detail(player, assembly, label + "_regionalprobe", "L")
+							await capture_hand_detail(player, assembly, label + "_regionalprobe", "R")
 						assembly.set_process(true)
 						assembly.adapter.sync_pose()
 	GameData.right_hand = true
@@ -255,7 +265,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 148: failures += 1
+	if captured != 154: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
