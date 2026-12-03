@@ -369,3 +369,20 @@ malla, y los objetivos pueden estar en una parte inadecuada del arma. No se
 considera un agarre correcto y sigue desactivado. Falta diseñar y validar una
 solución con regiones de agarre por arma, restricciones anatómicas, medición
 de penetración y pruebas a lo largo de todas las animaciones.
+
+### Prueba de región local de agarre
+
+Se ensayó una región geométrica que limita los triángulos candidatos a 90 mm
+de la muñeca animada y mantiene fijo el objetivo de cada dedo. Es una esfera
+heurística, no una identificación semántica del mango o guardamanos, y está
+limitada a un fotograma de prueba. En el cuchillo la suma de distancias de
+cinco muestras a sus objetivos bajó de 686,21 a 521,71 mm; 1.141 checks de
+integración y 56 del visor no detectaron errores de ejecución. Esos números
+no miden interpenetración ni prueban un agarre correcto.
+
+Las 154 capturas del run 47214993700 muestran que el experimento aún deja dedos
+separados y produce posiciones poco naturales en cuchillo y AK. Se descarta
+como solución para el juego y sigue fuera de runtime. Para avanzar se requiere
+identificar regiones de agarre reales por arma y validar volumen de contacto,
+límites anatómicos y continuidad en todas las animaciones; el resultado previo
+no permite garantizar ausencia de intersecciones.
