@@ -62,7 +62,21 @@ func run() -> void:
 							var space := rig.global_transform.affine_inverse() * adapter.target.global_transform
 							var weapon_pose := space * adapter.target.get_bone_global_pose(driver.target)
 							var goal: Vector3 = weapon_pose.origin if adapter.finger_use_weapon_joint_goals else (weapon_pose * driver.correction).origin
-							baseline[ids[2]] = {"ids": ids, "goal": goal, "distance": p2.distance_to(goal), "len0": p0.distance_to(p1), "len1": p1.distance_to(p2)}
+							var base_driver: Dictionary = drivers[ids[0]]
+							var knuckle_goal := (space * adapter.target.get_bone_global_pose(base_driver.target)).origin
+							baseline[ids[2]] = {"ids": ids, "goal": goal, "distance": p2.distance_to(goal), "len0": p0.distance_to(p1), "len1": p1.distance_to(p2), "p0": p0, "p1": p1, "p2": p2, "knuckle_goal": knuckle_goal}
+					adapter.finger_knuckle_weight = 1.0
+					adapter.sync_pose()
+					for item in baseline.values():
+						var ids: Array = item.ids
+						var p0 := rig.get_bone_global_pose(ids[0]).origin
+						var p1 := rig.get_bone_global_pose(ids[1]).origin
+						var p2 := rig.get_bone_global_pose(ids[2]).origin
+						var shift: Vector3 = p0 - item.p0
+						expect(shift.length() <= adapter.finger_knuckle_max_offset + 0.00001, "knuckle shift exceeded bound")
+						expect((p1 - item.p1).distance_to(shift) < 0.00001 and (p2 - item.p2).distance_to(shift) < 0.00001, "finger chain warped during translation")
+						expect(p0.distance_to(item.knuckle_goal) <= item.p0.distance_to(item.knuckle_goal) + 0.00001, "knuckle moved away from target")
+					adapter.finger_knuckle_weight = 0.0
 					adapter.finger_contact_weight = 0.5
 					adapter.sync_pose()
 					for item in baseline.values():

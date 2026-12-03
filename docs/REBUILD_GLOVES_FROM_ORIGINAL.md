@@ -283,3 +283,20 @@ elongación máxima 24,16 frente a 21,19 mm en 220 poses; acercar huesos no
 resuelve el agarre de manera segura. La reconstrucción sigue sin activarse en
 el juego normal. Las imágenes del run son evidencia de la prueba anterior a la
 corrección de la regresión de dirección, no una validación de esta última.
+
+### Ajuste experimental de nudillos
+
+Se probó mover las cadenas de dedos hacia los nudillos animados del arma con
+un desplazamiento limitado a 8 mm (`finger_knuckle_weight`, desactivado por
+defecto), combinado con el CCD anterior. La auditoría para manos sin intercambio
+comprueba en 1.100 muestras que el desplazamiento respeta el límite, no altera
+las longitudes de las cadenas y no aleja el nudillo del objetivo: 5.500
+verificaciones totales, cero fallos. Son objetivos de huesos, no de superficies.
+
+En 220 poses, el peor p99 de deformación fue 2,739 y la elongación máxima
+22,72 mm, frente a 2,073 y 21,19 mm de referencia para esa asignación. Las
+136 capturas del run 47009673001 muestran que los dedos aún se apartan del
+mango del cuchillo y que la mano del AK no lo rodea de forma natural. El
+experimento no cumple el objetivo y no se activa en el juego. Hace falta una
+solución basada en contacto real y límites de deformación, validada durante
+las animaciones, no solo acercar articulaciones a otras articulaciones.
