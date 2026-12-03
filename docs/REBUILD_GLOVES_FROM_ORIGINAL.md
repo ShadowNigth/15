@@ -351,3 +351,21 @@ las mediciones anteriores en esta sección no son estrictamente comparables con
 las de esta versión. La nueva medición aislada con asignación sin intercambio y
 sin ajuste produjo 60 muestras, mediana 62,52 mm y p95 149,59 mm. Se trata de
 un indicador diagnóstico, no de un umbral de calidad o contacto físico.
+
+### Segundo prototipo: objetivos de superficie guiados por animación
+
+Se añadió una variante de `CleanSurfaceGripProbe` que fija un punto del arma
+cercano a cada articulación distal animada, en vez de cambiar continuamente
+al triángulo más cercano al vértice del guante. Es una prueba de un fotograma,
+no se utiliza en el juego ni corrige todas las poses. En el cuchillo, la suma
+de cinco distancias a esos objetivos bajó de 690,02 a 496,57 mm. Las pruebas
+headless del jugador y del visor pasaron 1.139 y 56 verificaciones, sin validar
+contacto ni anatomía.
+
+Las 148 capturas del run 47210483820 (`*_guidedprobe`) muestran dedos del AK
+fuera de posición y un dedo del cuchillo todavía alejado del mango. El método
+no comprueba penetración, la continuidad temporal ni la deformación de toda la
+malla, y los objetivos pueden estar en una parte inadecuada del arma. No se
+considera un agarre correcto y sigue desactivado. Falta diseñar y validar una
+solución con regiones de agarre por arma, restricciones anatómicas, medición
+de penetración y pruebas a lo largo de todas las animaciones.
