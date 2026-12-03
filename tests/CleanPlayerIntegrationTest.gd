@@ -40,6 +40,24 @@ func run() -> void:
 				for driver in source.drivers:
 					var pose: Transform3D = source.rig.get_bone_global_pose(driver.source)
 					expect(pose.origin.is_finite(), "invalid posed source")
+	# A mirrored SubViewport changes the displayed handedness. Exercise both
+	# preferences against both an authored legacy and a native knife model.
+	var previous_hand := GameData.right_hand
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	GameData.select_glove("amphibious_ft")
+	for right in [true, false]:
+		GameData.right_hand = right
+		for wid in ["ak47", "knife"]:
+			player._rebuild_viewmodel(wid)
+			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
+				expect(false, "missing mirror test rig " + wid)
+				continue
+			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+			var mirrored := player._vm_container.scale.x < 0.0
+			expect(assembly.presentation_mirrored == mirrored, "presentation mirror not passed to assembly")
+			for source in assembly.adapter.sources:
+				if source.is_glove: expect(source.swap_hands == mirrored, "glove mapping does not account for mirror")
+	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")

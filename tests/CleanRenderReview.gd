@@ -163,6 +163,30 @@ func run() -> void:
 			if wid == "ak47":
 				await capture_hand_detail(player, assembly, label, "L")
 				await capture_hand_detail(player, assembly, label, "R")
+	# Actual display-aware mapping for both handedness preferences. Do not
+	# force either diagnostic side: use the viewport's real mirror state.
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	for right in [true, false]:
+		GameData.right_hand = right
+		for finish in ["amphibious_ft", "5033_10078"]:
+			GameData.select_glove(finish)
+			for wid in ["ak47", "knife"]:
+				player._rebuild_viewmodel(wid)
+				if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly") or player._vm_anim == null:
+					push_error("Display-aware rig missing: " + finish + "/" + wid)
+					failures += 1
+					continue
+				var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+				var clip := "idle" if wid == "ak47" else "inspect"
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+				assembly.adapter.sync_pose()
+				var label := "sas_%s_%s_%s_display_%s" % [finish, wid, clip, "right" if right else "left"]
+				await capture(player, label)
+				if wid == "knife":
+					await capture_hand_detail(player, assembly, label, "L")
+					await capture_hand_detail(player, assembly, label, "R")
+	GameData.right_hand = true
 	# Capture the currently shipped implementation as a reference only; it is
 	# never used as a dependency of the rebuilt rig.
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
@@ -183,7 +207,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 84: failures += 1
+	if captured != 100: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

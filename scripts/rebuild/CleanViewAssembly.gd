@@ -3,6 +3,8 @@ extends Node3D
 ## Experimental assembly; enabled in game and viewer only by explicit opt-in.
 ## It prepares both source parts before replacing any weapon hand surface.
 var adapter: CleanHandRetarget
+## True when the whole view is mirrored at presentation time.
+var presentation_mirrored := false
 
 static func meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D: out.append(node)
@@ -56,24 +58,26 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 	if count == 0 or rigs.is_empty(): return false
 	for rig in rigs:
 		var is_glove := kind == "glove"
-		# Default to anatomical sides. Old swapped placement is available only
-		# for diagnostic comparisons, not as the rebuilt runtime default.
-		var swap := is_glove and OS.get_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS") == "1"
+		# A presentation mirror reverses chirality. Choose the opposite source
+		# hand before the mirror so the displayed hand has the intended side.
+		var override := OS.get_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS")
+		var swap := is_glove and (presentation_mirrored if override.is_empty() else override == "1")
 		if not adapter.add_source(rig, swap, true, is_glove): return false
 	return true
 
-static func install_selection(root: Node3D, role: String, finish: String, agents: Dictionary, finishes: Dictionary, materials: Dictionary) -> CleanViewAssembly:
+static func install_selection(root: Node3D, role: String, finish: String, agents: Dictionary, finishes: Dictionary, materials: Dictionary, presentation_mirrored: bool = false) -> CleanViewAssembly:
 	var selection := CleanViewSelection.resolve(role, finish, agents, finishes)
 	if selection.has("error"): return null
-	return install(root, selection.glove_model, selection.agent_model, selection.finish, materials)
+	return install(root, selection.glove_model, selection.agent_model, selection.finish, materials, presentation_mirrored)
 
-static func install(root: Node3D, glove_model: String, agent_model: String, finish: String, catalog: Dictionary) -> CleanViewAssembly:
+static func install(root: Node3D, glove_model: String, agent_model: String, finish: String, catalog: Dictionary, presentation_mirrored: bool = false) -> CleanViewAssembly:
 	if root == null or root.has_meta("clean_view_assembly"): return null
 	var default_hands := finish == "classic" and glove_model.is_empty()
 	if finish == "classic" and not default_hands: return null
 	var rig := find_rig(root)
 	if rig == null: return null
 	var assembly := CleanViewAssembly.new()
+	assembly.presentation_mirrored = presentation_mirrored
 	assembly.name = "CleanViewAssembly"
 	assembly.process_priority = 100
 	root.add_child(assembly)

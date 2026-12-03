@@ -12,7 +12,7 @@ static func _read_dictionary(path: String) -> Dictionary:
 	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return value if value is Dictionary else {}
 
-static func install(root: Node3D, role: String, finish_id: String) -> bool:
+static func install(root: Node3D, role: String, finish_id: String, presentation_mirrored: bool = false) -> bool:
 	if not enabled() or root == null: return false
 	if _catalogs.is_empty():
 		_catalogs = {
@@ -25,4 +25,4 @@ static func install(root: Node3D, role: String, finish_id: String) -> bool:
 	var materials: Dictionary = _catalogs.materials
 	if agents.is_empty() or finishes.is_empty() or materials.is_empty(): return false
 	if agents.get("source_revision", "") != finishes.get("revision", "") or finishes.get("revision", "") != materials.get("revision", ""): return false
-	return CleanViewAssembly.install_selection(root, role, finish_id, agents, finishes, materials) != null
+	return CleanViewAssembly.install_selection(root, role, finish_id, agents, finishes, materials, presentation_mirrored) != null
