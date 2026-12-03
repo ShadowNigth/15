@@ -300,3 +300,29 @@ mango del cuchillo y que la mano del AK no lo rodea de forma natural. El
 experimento no cumple el objetivo y no se activa en el juego. Hace falta una
 solución basada en contacto real y límites de deformación, validada durante
 las animaciones, no solo acercar articulaciones a otras articulaciones.
+
+### Medición frente a la superficie del arma
+
+`tests/CleanWeaponSurfaceAudit.gd` incorpora una medición geométrica: hace
+skinning en CPU de las mallas del arma y del guante, selecciona un vértice
+con influencia distal por dedo y calcula la distancia al triángulo de arma más
+cercano en las poses centrales de `idle` e `inspect`. En el cuchillo mide solo
+la mano del hueso objetivo R; en el AK mide ambas. Prueba el cálculo de punto a
+triángulo con casos conocidos. `tools/test_clean_retarget.py` ejecuta ahora la
+medición en AK y cuchillo, modelos 5030 y 5033, ambos clips. Un resultado sin
+fallos significa que se pudo calcular la distancia, **no** que exista agarre.
+
+En la asignación intercambiada del test aislado, sin ajuste: 60 muestras,
+mediana 96,16 mm y p95 166,79 mm. Con CCD 0,5 y nudillos 1,0: mediana
+31,56 mm y p95 74,36 mm; la mediana de los cinco puntos del cuchillo 5030 en
+`inspect` queda en 74,00 mm. Con asignación sin intercambio y el mismo ensayo,
+la mediana global es 30,84 mm y p95 59,94 mm. Estas cifras no son directamente
+las métricas de pantalla: se miden en un proyecto aislado sin el reflejo 2D y
+no garantizan poses ni lados idénticos a todos los casos del juego.
+
+Limitaciones: se muestrea un único vértice por dedo, se usa el triángulo más
+cercano de cualquier parte del arma (no necesariamente el mango), la distancia
+es sin signo (no detecta penetración), y hay poses donde una mano no debe estar
+agarrando. No usar estas cifras como criterio de aceptación ni afirmar que el
+contacto está resuelto; sirven para evaluar una futura adaptación a superficies
+y detectar que acercar huesos no basta.

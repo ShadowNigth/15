@@ -39,7 +39,7 @@ def main():
                 (project / folder).mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / 'assets/models/clean_arms', project / 'assets/models/clean_arms', dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.import'))
             for p in batch: shutil.copyfile(p, project / 'assets/models/weapons' / p.name)
-            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn','tests/CleanFingerTargetAudit.gd','tests/CleanFingerTargetAudit.tscn','tests/CleanAnimationPoseAudit.gd','tests/CleanAnimationPoseAudit.tscn','tests/CleanFingerDirectionAudit.gd','tests/CleanFingerDirectionAudit.tscn'):
+            for p in ('scripts/rebuild/CleanHandRetarget.gd','scripts/rebuild/CleanSurfaceSelection.gd','tests/CleanHandRetargetTest.gd','tests/CleanHandRetargetTest.tscn','tests/CleanSkinCoverageAudit.gd','tests/CleanSkinCoverageAudit.tscn','tests/CleanHandDeformationAudit.gd','tests/CleanHandDeformationAudit.tscn','tests/CleanAllClipsAudit.gd','tests/CleanAllClipsAudit.tscn','tests/CleanFingerTargetAudit.gd','tests/CleanFingerTargetAudit.tscn','tests/CleanAnimationPoseAudit.gd','tests/CleanAnimationPoseAudit.tscn','tests/CleanFingerDirectionAudit.gd','tests/CleanFingerDirectionAudit.tscn','tests/CleanWeaponSurfaceAudit.gd','tests/CleanWeaponSurfaceAudit.tscn'):
                 shutil.copyfile(ROOT / p, project / p)
             if args.materials:
                 (project / 'data').mkdir()
@@ -85,6 +85,10 @@ def main():
                 marker = next((line for line in output.splitlines() if 'CLEAN DIRECTION AUDIT:' in line), '')
                 if not marker: raise RuntimeError('Missing direction audit marker')
                 print(marker, flush=True)
+                output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanWeaponSurfaceAudit.tscn'], 600)
+                for line in output.splitlines():
+                    if 'SURFACE CASE:' in line or 'SURFACE SAMPLE:' in line or 'CLEAN WEAPON SURFACE AUDIT:' in line: print(line, flush=True)
+                if 'CLEAN WEAPON SURFACE AUDIT:' not in output: raise RuntimeError('Missing surface audit marker')
                 output = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanFingerTargetAudit.tscn'], 600)
                 marker = next((line for line in output.splitlines() if 'CLEAN FINGER TARGETS:' in line), '')
                 if not marker: raise RuntimeError('Missing finger target audit marker')
