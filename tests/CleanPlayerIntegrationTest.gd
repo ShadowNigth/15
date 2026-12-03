@@ -71,6 +71,12 @@ func run() -> void:
 		expect(not probe.has("error"), "surface probe could not inspect real viewmodel: " + str(probe))
 		if not probe.has("error"):
 			expect(probe.samples > 0 and probe.rotations > 0 and is_finite(probe.after_mm), "surface probe has no valid samples: " + str(probe))
+		assembly.adapter.sync_pose()
+		var guided: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", true)
+		print("GUIDED SURFACE PROBE RESULT ", guided)
+		expect(not guided.has("error") and guided.get("samples", 0) > 0, "guided surface probe missing samples")
+		if not guided.has("error") and guided.get("samples", 0) > 0:
+			expect(guided.after_mm <= guided.before_mm + 0.01, "guided fit moved farther from its fixed goals")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")
