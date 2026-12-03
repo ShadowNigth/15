@@ -1,0 +1,104 @@
+extends RefCounted
+## One-frame diagnostic only. Rotates finger joints toward the nearest weapon
+## surface; no collision sign, anatomical limits, temporal stability, or
+## production runtime guarantee. Never enabled in gameplay.
+const SurfaceAudit = preload("res://tests/CleanWeaponSurfaceAudit.gd")
+
+static func point_position(sample: Dictionary) -> Vector3:
+	var mesh: MeshInstance3D = sample.mesh
+	var rig: Skeleton3D = sample.rig
+	var arrays: Array = sample.arrays
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var stride := bones.size() / vertices.size()
+	var result := Vector3.ZERO
+	for j in stride:
+		var index: int = sample.index * stride + j
+		if weights[index] <= 0.00001: continue
+		var bind := bones[index]
+		var name := String(mesh.skin.get_bind_name(bind))
+		var bone := rig.find_bone(name) if not name.is_empty() else mesh.skin.get_bind_bone(bind)
+		if bone < 0: return Vector3(INF, INF, INF)
+		var transform := rig.global_transform * rig.get_bone_global_pose(bone) * mesh.skin.get_bind_pose(bind)
+		result += (transform * vertices[sample.index]) * weights[index]
+	return result
+
+static func closest_surface(point: Vector3, triangles: Array, audit: Node) -> Vector3:
+	var best := INF
+	var nearest := Vector3(INF, INF, INF)
+	for tri in triangles:
+		var low: Vector3 = tri[3]; var high: Vector3 = tri[4]
+		var box := Vector3(clampf(point.x, low.x, high.x), clampf(point.y, low.y, high.y), clampf(point.z, low.z, high.z))
+		if point.distance_squared_to(box) >= best: continue
+		var surface: Vector3 = audit.closest_triangle(point, tri[0], tri[1], tri[2])
+		var d := point.distance_squared_to(surface)
+		if d < best:
+			best = d
+			nearest = surface
+	return nearest
+
+static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String) -> Dictionary:
+	var audit := SurfaceAudit.new()
+	var triangles: Array = audit.weapon_triangles(root)
+	var samples: Array = audit.glove_samples(assembly)
+	if triangles.is_empty() or samples.is_empty():
+		audit.free()
+		return {"error": "missing weapon triangles or weighted glove surface samples"}
+	var changed := 0
+	var before_sum := 0.0
+	var after_sum := 0.0
+	var count := 0
+	for sample in samples:
+		var rig: Skeleton3D = sample.rig
+		var name: String = sample.name
+		var source_side := "L" if name.ends_with("_L") else "R"
+		var source_info := {}
+		for source in assembly.adapter.sources:
+			if source.rig == rig and source.is_glove: source_info = source; break
+		if source_info.is_empty():
+			continue
+		var target_side := ("R" if source_side == "L" else "L") if source_info.swap_hands else source_side
+		if weapon == "knife" and target_side != "R": continue
+		var fields := name.split("_")
+		if fields.size() != 4: continue
+		var p0 := point_position(sample)
+		var goal := closest_surface(p0, triangles, audit)
+		if not p0.is_finite() or not goal.is_finite():
+			continue
+		var before := p0.distance_to(goal)
+		count += 1; before_sum += before
+		# The point's unsigned nearest surface may be the wrong side or part.
+		# Keep each joint rotation small; this does not prevent penetration.
+		for iteration in 3:
+			for segment in [1, 0]:
+				var id := rig.find_bone("finger_%s_%s_%s" % [fields[1], segment, source_side])
+				if id < 0: continue
+				var point := point_position(sample)
+				goal = closest_surface(point, triangles, audit)
+				if not goal.is_finite(): continue
+				var pose := rig.get_bone_global_pose(id)
+				var pivot := rig.global_transform * pose.origin
+				var actual := point - pivot; var desired := goal - pivot
+				if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
+				var angle := actual.angle_to(desired)
+				if angle < 0.00001: continue
+				var turn := Quaternion(actual.normalized(), desired.normalized())
+				turn = Quaternion.IDENTITY.slerp(turn, minf(1.0, deg_to_rad(12.0) / angle))
+				var local_turn := rig.global_basis.inverse() * Basis(turn) * rig.global_basis
+				# Parent global-pose overrides do not automatically move children
+				# which also have overrides: rotate the full affected chain.
+				for child_segment in range(segment, 3):
+					var child := rig.find_bone("finger_%s_%s_%s" % [fields[1], child_segment, source_side])
+					if child < 0: continue
+					var child_pose := rig.get_bone_global_pose(child)
+					child_pose.origin = pose.origin + local_turn * (child_pose.origin - pose.origin)
+					child_pose.basis = local_turn * child_pose.basis
+					rig.set_bone_global_pose_override(child, child_pose, 1.0, true)
+				rig.force_update_all_bone_transforms()
+				changed += 1
+		var final_point := point_position(sample)
+		var final_goal := closest_surface(final_point, triangles, audit)
+		after_sum += final_point.distance_to(final_goal)
+	audit.free()
+	return {"samples": count, "rotations": changed, "before_mm": before_sum * 1000.0, "after_mm": after_sum * 1000.0}

@@ -210,6 +210,20 @@ func run() -> void:
 					assembly.adapter.finger_contact_weight = 0.0
 					assembly.adapter.finger_use_weapon_joint_goals = false
 					assembly.adapter.sync_pose()
+					if finish == "amphibious_ft":
+						# One frame only; the solver is not part of the gameplay rig.
+						assembly.set_process(false)
+						var result: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, wid)
+						if result.has("error") or result.get("samples", 0) == 0:
+							push_error("Surface probe failed: " + str(result))
+							failures += 1
+						else:
+							print("SURFACE FIT PROBE ", wid, " ", result)
+							await capture(player, label + "_surfaceprobe")
+							await capture_hand_detail(player, assembly, label + "_surfaceprobe", "L")
+							await capture_hand_detail(player, assembly, label + "_surfaceprobe", "R")
+						assembly.set_process(true)
+						assembly.adapter.sync_pose()
 	GameData.right_hand = true
 	# Capture the currently shipped implementation as a reference only; it is
 	# never used as a dependency of the rebuilt rig.
@@ -231,7 +245,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 136: failures += 1
+	if captured != 142: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

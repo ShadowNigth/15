@@ -40,7 +40,7 @@ def main():
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))
-        for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'project.godot', 'icon.png'):
+        for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'tests/CleanWeaponSurfaceAudit.gd', 'tests/CleanSurfaceGripProbe.gd', 'project.godot', 'icon.png'):
             shutil.copyfile(ROOT / p, project / p)
         for p in ('muzzle_fire.png',):
             file = ROOT / 'assets/polish' / p
@@ -79,6 +79,8 @@ def main():
         marker = next((line for line in output.splitlines() if 'CLEAN PLAYER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing integration result:\n' + output[-16000:])
         print(marker)
+        for line in output.splitlines():
+            if 'SURFACE PROBE RESULT' in line: print(line)
         output = run([args.godot, '--headless', '--path', str(project), 'res://tests/CleanViewerIntegrationTest.tscn'], 600)
         marker = next((line for line in output.splitlines() if 'CLEAN VIEWER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing viewer result:\n' + output[-16000:])

@@ -57,6 +57,20 @@ func run() -> void:
 			expect(assembly.presentation_mirrored == mirrored, "presentation mirror not passed to assembly")
 			for source in assembly.adapter.sources:
 				if source.is_glove: expect(source.swap_hands == mirrored, "glove mapping does not account for mirror")
+	GameData.right_hand = true
+	player._rebuild_viewmodel("knife")
+	if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
+		expect(false, "missing rig for surface probe")
+	else:
+		var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+		player._vm_anim.play("inspect"); player._vm_anim.pause()
+		player._vm_anim.seek(player._vm_anim.get_animation("inspect").length * 0.5, true)
+		assembly.adapter.sync_pose()
+		var probe: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife")
+		print("SURFACE PROBE RESULT ", probe)
+		expect(not probe.has("error"), "surface probe could not inspect real viewmodel: " + str(probe))
+		if not probe.has("error"):
+			expect(probe.samples > 0 and probe.rotations > 0 and is_finite(probe.after_mm), "surface probe has no valid samples: " + str(probe))
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")

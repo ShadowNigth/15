@@ -72,7 +72,7 @@ func weapon_triangles(root: Node) -> Array:
 	meshes(root, nodes)
 	var out := []
 	for mesh in nodes:
-		if mesh.mesh == null: continue
+		if mesh.mesh == null or mesh.has_meta("clean_source") or not mesh.visible: continue
 		for surface in mesh.mesh.get_surface_count():
 			var material := mesh.get_active_material(surface)
 			if material == null: continue
@@ -95,6 +95,8 @@ func glove_samples(root: Node) -> Array:
 	var candidates := {}
 	for mesh in nodes:
 		if mesh.mesh == null or mesh.skin == null: continue
+		if root.name == "CleanViewAssembly" and (not mesh.has_meta("clean_source") or String(mesh.get_meta("clean_part", "")) != "glove"): continue
+		if not mesh.visible: continue
 		var rig := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
 		if rig == null: continue
 		for surface in mesh.mesh.get_surface_count():
@@ -121,7 +123,7 @@ func glove_samples(root: Node) -> Array:
 					if wrist < 0: continue
 					var rest_distance := original[i].distance_squared_to(rig.get_bone_global_rest(wrist).origin)
 					if not candidates.has(name) or rest_distance > candidates[name].score:
-						candidates[name] = {"score": rest_distance, "point": vertices[i], "name": name}
+						candidates[name] = {"score": rest_distance, "point": vertices[i], "name": name, "mesh": mesh, "rig": rig, "arrays": arrays, "index": i}
 	return candidates.values()
 
 func nearest(point: Vector3, triangles: Array) -> float:
