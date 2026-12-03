@@ -12,6 +12,10 @@ var finger_contact_weight := 0.0
 var finger_use_weapon_joint_goals := false
 ## Diagnostic direction matching; disabled in the runtime by default.
 var finger_direction_weight := 0.0
+## Experimental bounded knuckle placement. Zero leaves the approved mapping
+## untouched; positive values can stretch the palm and require visual review.
+var finger_knuckle_weight := 0.0
+var finger_knuckle_max_offset := 0.008
 ## Diagnostic half-turn about the hand's longitudinal axis. Off by default;
 ## changing this requires rebuilding the source calibration.
 var flip_glove_palm_back := false
@@ -115,6 +119,8 @@ func sync_pose() -> void:
 					result.origin = parent_pose * (parent_rest.affine_inverse() * bone_rest.origin)
 			posed[driver.source] = result
 		if source.is_glove:
+			if finger_knuckle_weight > 0.0:
+				_fit_knuckle_positions(rig, posed, space, source.swap_hands)
 			if finger_direction_weight > 0.0:
 				_fit_finger_directions(rig, posed, space, clampf(finger_direction_weight, 0.0, 1.0), source.swap_hands)
 			if finger_contact_weight > 0.0:
@@ -201,3 +207,23 @@ func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform
 					chain[j].origin = pivot + turn * (chain[j].origin - pivot)
 					chain[j].basis = turn * chain[j].basis
 			for segment in 3: poses[ids[segment]] = chain[segment]
+
+func _fit_knuckle_positions(rig: Skeleton3D, poses: Dictionary, space: Transform3D, swap_hands: bool) -> void:
+	# Move each entire finger chain by a bounded offset toward the animated
+	# weapon knuckle before applying joint rotations. Segment lengths are
+	# preserved; the palm mesh may stretch, so this is diagnostic only.
+	var weight := clampf(finger_knuckle_weight, 0.0, 1.0)
+	for side in ["L", "R"]:
+		for finger in ["thumb", "index", "middle", "ring", "pinky"]:
+			var ids: Array[int] = []
+			for segment in 3: ids.append(rig.find_bone("finger_%s_%s_%s" % [finger, segment, side]))
+			if ids.any(func(i): return i < 0 or not poses.has(i)): continue
+			var target_id := target_bone(target, target_name("finger_%s_0_%s" % [finger, side], swap_hands))
+			if target_id < 0: continue
+			var desired: Vector3 = (space * target.get_bone_global_pose(target_id)).origin
+			var base: Transform3D = poses[ids[0]]
+			var offset := (desired - base.origin).limit_length(maxf(finger_knuckle_max_offset, 0.0)) * weight
+			for id in ids:
+				var joint: Transform3D = poses[id]
+				joint.origin += offset
+				poses[id] = joint

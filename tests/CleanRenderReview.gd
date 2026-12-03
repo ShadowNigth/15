@@ -201,6 +201,12 @@ func run() -> void:
 					await capture(player, label + "_jointfit")
 					await capture_hand_detail(player, assembly, label + "_jointfit", "L")
 					await capture_hand_detail(player, assembly, label + "_jointfit", "R")
+					assembly.adapter.finger_knuckle_weight = 1.0
+					assembly.adapter.sync_pose()
+					await capture(player, label + "_knucklefit")
+					await capture_hand_detail(player, assembly, label + "_knucklefit", "L")
+					await capture_hand_detail(player, assembly, label + "_knucklefit", "R")
+					assembly.adapter.finger_knuckle_weight = 0.0
 					assembly.adapter.finger_contact_weight = 0.0
 					assembly.adapter.finger_use_weapon_joint_goals = false
 					assembly.adapter.sync_pose()
@@ -225,7 +231,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 124: failures += 1
+	if captured != 136: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

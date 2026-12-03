@@ -67,6 +67,7 @@ func run() -> void:
 			adapter.finger_contact_weight = float(OS.get_environment("CLEAN_FINGER_CONTACT"))
 			adapter.finger_use_weapon_joint_goals = OS.get_environment("CLEAN_WEAPON_JOINT_GOALS") == "1"
 			adapter.finger_direction_weight = float(OS.get_environment("CLEAN_FINGER_DIRECTION"))
+			adapter.finger_knuckle_weight = float(OS.get_environment("CLEAN_FINGER_KNUCKLE"))
 			var rig := find_rig(source)
 			var swap := OS.get_environment("CLEAN_AUDIT_SAME_HAND") != "1"
 			if not adapter.add_source(rig, swap, true, true):
