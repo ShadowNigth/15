@@ -244,3 +244,23 @@ el cuchillo tampoco tiene un agarre correcto. Falta verificar la anatomía de
 palma/dorso en todos los ángulos y resolver agarre y deformación. Las anteriores
 métricas del ajuste CCD/dirección se obtuvieron con manos intercambiadas y no
 deben interpretarse como validación de esta nueva asignación.
+
+### Mano del cuchillo y reflejo del visor
+
+El usuario observó que el cuchillo debía aparecer en la mano derecha, pero la
+captura `_samehand` parecía mostrar la izquierda. El control del jugador puede
+reflejar horizontalmente el SubViewport completo; por eso la correspondencia
+entre nombres L/R del esqueleto no demuestra la lateralidad de la mano que se
+ve. En el montaje experimental del jugador ahora se pasa el estado real de ese
+reflejo y, cuando existe, se intercambia el origen de los guantes antes de la
+presentación. El visor de inventario no usa ese SubViewport y conserva su
+asignación sin reflejo. `CLEAN_EXPERIMENTAL_SWAP_HANDS` permite forzar la
+comparación, no constituye la configuración normal.
+
+Pruebas headless: 1.135 verificaciones del jugador y 56 del visor sin fallos,
+incluyendo ambos ajustes de lateralidad para AK y cuchillo. El run 46999746189
+generó 100 capturas, incluyendo `_display_right` y `_display_left`. Esto verifica
+que el indicador de reflejo llega al montaje y muestra el efecto de la prueba;
+no certifica aún la anatomía ni el agarre. La captura del cuchillo muestra que
+la mano continúa sin envolver correctamente el mango. Además, el reflejo del
+SubViewport también invierte texto de las texturas; necesita revisión separada.
