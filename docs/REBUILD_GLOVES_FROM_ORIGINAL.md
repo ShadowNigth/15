@@ -386,3 +386,20 @@ como solución para el juego y sigue fuera de runtime. Para avanzar se requiere
 identificar regiones de agarre reales por arma y validar volumen de contacto,
 límites anatómicos y continuidad en todas las animaciones; el resultado previo
 no permite garantizar ausencia de intersecciones.
+
+### Dirección de los dedos del cuchillo indicada por el usuario
+
+El usuario corrigió la dirección: en la vista presentada los dedos deben ir
+hacia la izquierda, donde está el mango. Se ensayó una meta fija hacia la
+izquierda de pantalla para cuatro dedos, sin mover el pulgar; la dirección se
+convierte mediante la cámara y el reflejo real del SubViewport. Esta prueba es
+un solo fotograma, no una animación ni una solución integrada al juego.
+
+Las pruebas headless procesaron cuatro dedos y redujeron la suma de distancia
+a sus metas visuales de 360,00 a 102,98 mm; integración del jugador: 1.143
+verificaciones, visor: 56, sin fallos. El run 47228845939 produjo 156 capturas.
+En `_leftwardprobe` los dedos aparecen hacia la izquierda en la vista general,
+pero el primer plano muestra que permanecen extendidos en vez de envolver el
+mango. La meta no usa contacto físico ni controla penetración o deformación, y
+no ha sido validada en movimiento. No debe activarse por defecto ni presentarse
+como agarre final.
