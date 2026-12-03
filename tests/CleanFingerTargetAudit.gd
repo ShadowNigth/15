@@ -34,7 +34,8 @@ func run() -> void:
 			var adapter := CleanHandRetarget.new()
 			add_child(adapter)
 			adapter.target = find_rig(root)
-			if not adapter.add_source(rig, true):
+			var swap := OS.get_environment("CLEAN_AUDIT_SAME_HAND") != "1"
+			if not adapter.add_source(rig, swap, true, true):
 				expect(false, "could not map " + model + "/" + weapon)
 				adapter.free(); source.free(); root.free(); continue
 			var drivers := {}

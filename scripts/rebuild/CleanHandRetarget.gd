@@ -180,6 +180,9 @@ func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform
 				target_ids.append(target_bone(target, target_name(name, swap_hands)))
 			if ids.any(func(i): return i < 0 or not poses.has(i)) or target_ids.any(func(i): return i < 0): continue
 			var chain: Array[Transform3D] = [poses[ids[0]], poses[ids[1]], poses[ids[2]]]
+			# Remember the initial distal direction: rotating the proximal
+			# segment can otherwise make the distal fit worse than baseline.
+			var distal_initial: Vector3 = chain[2].origin - chain[1].origin
 			for segment in 2:
 				var pivot: Vector3 = chain[segment].origin
 				var actual: Vector3 = chain[segment + 1].origin - pivot
@@ -187,7 +190,13 @@ func _fit_finger_directions(rig: Skeleton3D, poses: Dictionary, space: Transform
 				var to := (space * target.get_bone_global_pose(target_ids[segment + 1])).origin
 				var desired := to - from
 				if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
-				var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(actual.normalized(), desired.normalized()), strength))
+				var effective_strength := strength
+				if segment == 1 and distal_initial.length_squared() > 0.00000001:
+					var angle := actual.angle_to(desired)
+					var initial_angle := distal_initial.angle_to(desired)
+					if angle > 0.000001:
+						effective_strength = maxf(strength, clampf(1.0 - initial_angle / angle + 0.00001, 0.0, 1.0))
+				var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(actual.normalized(), desired.normalized()), effective_strength))
 				for j in range(segment, 3):
 					chain[j].origin = pivot + turn * (chain[j].origin - pivot)
 					chain[j].basis = turn * chain[j].basis

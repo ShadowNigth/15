@@ -264,3 +264,22 @@ que el indicador de reflejo llega al montaje y muestra el efecto de la prueba;
 no certifica aún la anatomía ni el agarre. La captura del cuchillo muestra que
 la mano continúa sin envolver correctamente el mango. Además, el reflejo del
 SubViewport también invierte texto de las texturas; necesita revisión separada.
+
+### Auditoría posterior a la corrección de lateralidad
+
+El run 47007341438 capturó las dos pruebas previas de agarre usando la
+asignación de manos que corresponde al reflejo real del jugador. En AK los dedos
+se curvan, pero no rodean el guardamanos correctamente; en cuchillo tampoco se
+constata contacto adecuado. No se activan como solución.
+
+Las auditorías ahora permiten evaluar también la asignación sin intercambio con
+`CLEAN_AUDIT_SAME_HAND=1`. Esto encontró 30 segmentos cuya dirección empeoraba
+cuando una rotación proximal deshacía parcialmente el ajuste distal. Se
+corrigió el algoritmo experimental para evitar esa regresión: 2.200 muestras,
+4.401 verificaciones, cero fallos. El objetivo sigue siendo una dirección de
+hueso, no la superficie del arma. Con esa asignación, el ajuste CCD a objetivos
+del arma dio peor p99 de deformación 2,787 frente a 2,073 de referencia, y
+elongación máxima 24,16 frente a 21,19 mm en 220 poses; acercar huesos no
+resuelve el agarre de manera segura. La reconstrucción sigue sin activarse en
+el juego normal. Las imágenes del run son evidencia de la prueba anterior a la
+corrección de la regresión de dirección, no una validación de esta última.

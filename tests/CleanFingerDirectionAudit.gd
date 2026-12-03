@@ -33,7 +33,8 @@ func run() -> void:
 			var rig := find_rig(original)
 			var adapter := CleanHandRetarget.new()
 			add_child(adapter); adapter.target = find_rig(root)
-			if not adapter.add_source(rig, true):
+			var swap := OS.get_environment("CLEAN_AUDIT_SAME_HAND") != "1"
+			if not adapter.add_source(rig, swap, true, true):
 				expect(false, "missing rig mapping")
 				adapter.free(); original.free(); root.free(); continue
 			var player := find_player(root)
@@ -51,8 +52,8 @@ func run() -> void:
 								var n0 := "finger_%s_%s_%s" % [finger, segment, side]
 								var n1 := "finger_%s_%s_%s" % [finger, segment + 1, side]
 								var a := rig.find_bone(n0); var b := rig.find_bone(n1)
-								var ta := CleanHandRetarget.target_bone(adapter.target, CleanHandRetarget.target_name(n0, true))
-								var tb := CleanHandRetarget.target_bone(adapter.target, CleanHandRetarget.target_name(n1, true))
+								var ta := CleanHandRetarget.target_bone(adapter.target, CleanHandRetarget.target_name(n0, swap))
+								var tb := CleanHandRetarget.target_bone(adapter.target, CleanHandRetarget.target_name(n1, swap))
 								if a < 0 or b < 0 or ta < 0 or tb < 0: continue
 								var direction := rig.get_bone_global_pose(b).origin - rig.get_bone_global_pose(a).origin
 								var goal := (space * adapter.target.get_bone_global_pose(tb)).origin - (space * adapter.target.get_bone_global_pose(ta)).origin
