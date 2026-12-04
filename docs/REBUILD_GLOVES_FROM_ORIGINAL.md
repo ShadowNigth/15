@@ -505,3 +505,17 @@ que sostiene el cuchillo permanece abierta; tampoco está aprobada. La ejecució
 gráfica produjo 168 imágenes y terminó con un error; el fragmento conservado
 no identifica la causa, por lo que se amplió la extracción de diagnósticos.
 Las capturas son fotogramas estáticos, no prueba de caminar ni de transiciones.
+
+### Comparación aislada de brazos alternativos
+
+A pedido del usuario se preparó una prueba que descarga por hash de blob y
+únicamente en el proyecto temporal tres candidatos: GDQuest `fps_arms.glb`
+(`07cd2d7315a758d00f679c027c9e9aaa63183165`, arte CC BY-NC-SA 4.0), WRAD
+`arms.glb` (`be023c46705bf8571e9ab97dbd3e71d2f18f8473`, CC0) y CS2 MultiRig
+`v_glove_sporty.glb` (`c6367aade639b5e12594a4a4562562f30000c17f`, licencia de
+los recursos no declarada). Los modelos originales no se copian al proyecto ni
+se activan en juego. Se renombran huesos en una copia temporal para la prueba y
+se usa un retarget preliminar de reposo al esqueleto de cada arma. Se capturan
+AK idle y cuchillo idle/inspección, sin afirmar contacto, calidad o compatibilidad.
+El cuarto candidato CSS está en SMD con otro rig y no se incluye en esta
+prueba: requiere conversión y adaptación adicionales.

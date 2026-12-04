@@ -50,6 +50,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_ALTERNATE_ARMS") == "1":
+		await capture_alternative_arms(player)
+		return
 	for spec in [["sas", "CT", "classic"], ["sas", "CT", "amphibious_ft"], ["sas", "CT", "5033_10078"], ["leet", "T", "amphibious_ft"]]:
 		player.class_id = spec[0]
 		player.team = spec[1]
@@ -375,3 +378,51 @@ func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, 
 	await capture(player, label + "_detail_" + side.to_lower())
 	player._vm_camera.make_current()
 	camera.queue_free()
+
+# Isolated comparison only; candidates are neither installed nor distributed.
+func capture_alternative_arms(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	player.class_id = "sas"
+	player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for variant in ["gdquest", "wrad", "cs2_sport"]:
+		for wid in ["ak47", "knife"]:
+			player._rebuild_viewmodel(wid)
+			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
+				push_error("Alternative arm test: missing weapon rig " + wid)
+				failures += 1; continue
+			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+			assembly.set_process(false)
+			var instances: Array[MeshInstance3D] = []
+			CleanViewAssembly.meshes(assembly, instances)
+			for old in instances: old.visible = false
+			assembly.adapter.sources.clear()
+			var packed := load("res://assets/models/alternative_arms/" + variant + ".glb") as PackedScene
+			if packed == null:
+				push_error("Alternative arm test: cannot load " + variant)
+				failures += 1; continue
+			var candidate := packed.instantiate() as Node3D
+			assembly.add_child(candidate)
+			var rig := CleanViewAssembly.find_rig(candidate)
+			if rig == null or not assembly.adapter.add_source(rig, assembly.presentation_mirrored, false):
+				push_error("Alternative arm test: unable to calibrate " + variant + "/" + wid)
+				failures += 1; continue
+			instances.clear()
+			CleanViewAssembly.meshes(candidate, instances)
+			for mesh in instances:
+				mesh.layers = 4
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mesh.extra_cull_margin = 2.0
+			var clips := ["idle"] if wid == "ak47" else ["idle", "inspect"]
+			for clip in clips:
+				if player._vm_anim == null or not player._vm_anim.has_animation(clip):
+					push_error("Missing alternative test clip " + wid + "/" + clip)
+					failures += 1; continue
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+				assembly.adapter.sync_pose()
+				await capture(player, "alternative_%s_%s_%s" % [variant, wid, clip])
+				if wid == "knife": await capture_hand_detail(player, assembly, "alternative_%s_%s_%s" % [variant, wid, clip], "R")
+	print("CLEAN RENDER CAPTURE: ", captured, " alternative images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
