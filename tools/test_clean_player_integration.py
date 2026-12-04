@@ -80,7 +80,7 @@ def main():
         if not marker: raise RuntimeError('Missing integration result:\n' + output[-16000:])
         print(marker)
         for line in output.splitlines():
-            if 'SURFACE PROBE RESULT' in line or 'KNIFE LEFTWARD PROBE RESULT' in line: print(line)
+            if 'SURFACE PROBE RESULT' in line or 'KNIFE LEFTWARD PROBE RESULT' in line or 'KNIFE CURL PROBE RESULT' in line: print(line)
         output = run([args.godot, '--headless', '--path', str(project), 'res://tests/CleanViewerIntegrationTest.tscn'], 600)
         marker = next((line for line in output.splitlines() if 'CLEAN VIEWER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing viewer result:\n' + output[-16000:])

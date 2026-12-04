@@ -38,7 +38,7 @@ static func closest_surface(point: Vector3, triangles: Array, audit: Node) -> Ve
 			nearest = surface
 	return nearest
 
-static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO) -> Dictionary:
+static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO, curl_depth: float = 0.0) -> Dictionary:
 	var audit := SurfaceAudit.new()
 	var triangles: Array = audit.weapon_triangles(root)
 	var samples: Array = audit.glove_samples(assembly)
@@ -83,6 +83,16 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 			# One-frame visual experiment: direct non-thumb fingertips toward
 			# screen-left. Not a mesh-contact constraint or production pose.
 			goal = p0 + display_left.normalized() * 0.09
+			if curl_depth > 0.0:
+				# Encourage fingertip to fold back toward its knuckle rather
+				# than remain straight after moving screen-left. This is an
+				# unsigned target and does not detect knife intersections.
+				var knuckle := rig.find_bone("finger_%s_0_%s" % [fields[1], source_side])
+				if knuckle < 0: continue
+				var knuckle_pos := rig.global_transform * rig.get_bone_global_pose(knuckle).origin
+				var toward_knuckle := knuckle_pos - p0
+				if toward_knuckle.length_squared() > 0.00000001:
+					goal += toward_knuckle.normalized() * minf(curl_depth, 0.05)
 		elif guide_by_animation:
 			# Select a stable surface near the existing weapon animation, rather
 			# than jumping between arbitrary triangles as the finger moves.
