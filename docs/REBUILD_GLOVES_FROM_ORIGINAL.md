@@ -474,3 +474,14 @@ capturas anteriores no cumplen aún la primera referencia; no se debe usar la
 pose de inspección como sustituto de idle. Se añadieron dos muestras estáticas
 del clip idle para revisar por separado. Esas muestras no representan una
 prueba de movimiento ni prueban contacto o ausencia de penetración.
+
+### Corrección de separación entre dedos
+
+El usuario aclara que los dedos no deben quedar separados entre sí. Para el
+agarre del cuchillo, comprobar visualmente los cuatro dedos contiguos cerrados
+juntos alrededor del mango, además del contacto con el mango y sin que las
+mallas se atraviesen. Evaluar la postura de inspección por separado de idle y
+caminar, incluidas las transiciones; no basta con reducir una distancia entre
+puntas en una imagen fija. El pulgar debe posicionarse anatómicamente para
+sujetar el mango. Las pruebas experimentales anteriores no demuestran que se
+cumplan estas condiciones y no se activan en juego.
