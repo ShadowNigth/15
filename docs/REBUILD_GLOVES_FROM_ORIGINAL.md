@@ -446,3 +446,19 @@ la flexión más profunda (frente a 156,43 mm con 35°); esas metas no son la
 superficie del mango y no permiten decidir si la nueva pose es mejor. La
 revisión gráfica queda pendiente; no activar ni afirmar que el agarre mejoró
 hasta disponer de capturas y revisar las puntas de los dedos y la deformación.
+
+### Revisión de flexión profunda y prueba de puntas
+
+La captura pendiente de la variante de 80° se recuperó mediante el run
+47241822117. En la imagen `_deepflexprobe` los dedos siguen extendidos y no
+alcanzan el mango de forma convincente; no se activa esa variante.
+
+Se añadió una prueba puntual adicional que, después de orientar los dedos a la
+izquierda, rota también la articulación distal hacia la superficie más cercana
+del cuchillo y rechaza movimientos que aumenten la distancia a esa superficie.
+La ejecución del jugador pasó 1.148 comprobaciones y el visor 56. El run
+47405788959 produjo 164 capturas; en `_tipfitprobe` algunos dedos aparecen más
+doblados, pero quedan fuera del mango y la pose aún no es un agarre aceptable.
+El triángulo más cercano puede no ser el mango, las distancias son sin signo,
+y el experimento no controla penetración, deformación completa ni movimiento.
+Sigue fuera de la implementación de juego.
