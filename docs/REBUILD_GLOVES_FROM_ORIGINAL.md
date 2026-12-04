@@ -497,3 +497,11 @@ penetración, y no valida anatomía, animación o agarre en idle/caminata. La
 prueba queda fuera de gameplay hasta revisión visual y validación apropiada.
 La ejecución gráfica anterior falló antes de publicar las capturas idle; se
 conserva diagnóstico si vuelve a fallar.
+
+Revisión visual del run 47422195829: el prototipo de proximidad deformó y
+separó visiblemente los dedos en vez de producir el agarre de referencia; no
+se debe activar. La captura idle recuperada muestra ambas manos, pero la mano
+que sostiene el cuchillo permanece abierta; tampoco está aprobada. La ejecución
+gráfica produjo 168 imágenes y terminó con un error; el fragmento conservado
+no identifica la causa, por lo que se amplió la extracción de diagnósticos.
+Las capturas son fotogramas estáticos, no prueba de caminar ni de transiciones.

@@ -92,7 +92,8 @@ def main():
             command = [args.godot, '--path', str(project), '--audio-driver', 'Dummy', '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--resolution', '960x540', 'res://tests/CleanRenderReview.tscn']
             result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600, env=env)
             if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
-                raise RuntimeError(f'Graphical capture failed ({result.returncode}):\n{result.stdout[-16000:]}')
+                diagnostics = '\n'.join(line for line in result.stdout.splitlines() if 'ERROR:' in line or 'Error:' in line or 'failed' in line.lower())
+                raise RuntimeError(f'Graphical capture failed ({result.returncode}):\n{diagnostics}\n{result.stdout[-16000:]}')
             marker = next((line for line in result.stdout.splitlines() if 'CLEAN RENDER CAPTURE:' in line), '')
             if not marker: raise RuntimeError('Missing capture marker:\n' + result.stdout[-16000:])
             print(marker)
