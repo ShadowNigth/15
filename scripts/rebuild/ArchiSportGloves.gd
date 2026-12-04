@@ -22,10 +22,10 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		var skin := SportGloves._mapped_skin(mesh.skin, target)
 		if skin == null:
 			_free(copies); original.free(); return false
-		# Diagnostic ONLY: rotate geometry bound to the forearm twist bones
-		# about the forearm-to-hand axis; leave the hand/finger binds untouched.
-		# This may tear the wrist seam and is not an approved correction.
-		if OS.get_environment("CS15_ARCHI_CUFF_FLIP_TEST") == "1":
+		# The user requested the cuff turn on the AK only; knife and other
+		# weapons retain their original bind poses. Still experimental: this
+		# hard turn visibly opens seams and is not a finished correction.
+		if model_name == "v_ak47":
 			flip_twist_binds(skin, target)
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
@@ -65,7 +65,7 @@ static func _free(copies: Array[MeshInstance3D]) -> void:
 	for copy in copies: copy.free()
 
 # Rotate only the cuff-weighted portion in bind space, about the anatomical
-# forearm axis. This is a hard seam experiment, not a production-ready fix.
+# forearm axis. This is an experimental AK-only turn, not a seam-safe fix.
 static func flip_twist_binds(skin: Skin, target: Skeleton3D) -> int:
 	var changed := 0
 	for bind in skin.get_bind_count():

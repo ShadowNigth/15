@@ -65,6 +65,29 @@ func run() -> void:
 		expect(player._vm_model_root != null and player._vm_model_root.has_meta("clean_view_assembly"), "missing clean rig in Archi test")
 		if player._vm_model_root != null:
 			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == (wid != "glock18"), "incorrect Archi install/fallback for " + wid)
+	# Compare installed bindings to the original converted GLBs: only the AK's
+	# two foretwist bones may be changed, and no knife bone may be changed.
+	for wid in ["ak47", "knife"]:
+		player._rebuild_viewmodel(wid)
+		var root := player._vm_model_root
+		var target := (root.get_meta("clean_view_assembly") as CleanViewAssembly).adapter.target
+		var installed_mesh: MeshInstance3D
+		for mesh in SportGloves._find_meshes(root):
+			if mesh.has_meta("archi_glove"): installed_mesh = mesh; break
+		var packed := load("res://assets/models/sport_gloves/v_" + wid + ".glb") as PackedScene
+		var original_scene := packed.instantiate()
+		var original_meshes := SportGloves._find_meshes(original_scene)
+		expect(installed_mesh != null and not original_meshes.is_empty(), "missing Archi binding test mesh " + wid)
+		if installed_mesh != null and not original_meshes.is_empty():
+			var original := SportGloves._mapped_skin(original_meshes[0].skin, target)
+			var changed_binds := 0
+			for i in original.get_bind_count():
+				var name := String(target.get_bone_name(original.get_bind_bone(i))).to_lower()
+				var differs := not installed_mesh.skin.get_bind_pose(i).is_equal_approx(original.get_bind_pose(i))
+				if differs: changed_binds += 1
+				expect(differs == (wid == "ak47" and name.ends_with("_foretwist")), "unexpected bind change for " + wid + "/" + name)
+			expect(changed_binds == (2 if wid == "ak47" else 0), "unexpected cuff bind count for " + wid)
+		original_scene.free()
 	# Check that the diagnostic only modifies foretwist inverse binds.
 	player._rebuild_viewmodel("ak47")
 	var archi_mesh: MeshInstance3D

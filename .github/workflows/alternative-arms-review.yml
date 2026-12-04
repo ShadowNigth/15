@@ -1,5 +1,5 @@
 name: Alternative first-person arms review
-# Includes a diagnostic forearm-twist half-turn for Archi glove cuffs.
+# Archi review uses the AK-only cuff turn and the unmodified knife.
 on:
   workflow_dispatch:
   push:
