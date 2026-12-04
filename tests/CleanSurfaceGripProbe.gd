@@ -38,7 +38,7 @@ static func closest_surface(point: Vector3, triangles: Array, audit: Node) -> Ve
 			nearest = surface
 	return nearest
 
-static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO, curl_depth: float = 0.0, extra_joint_curl: float = 0.0) -> Dictionary:
+static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO, curl_depth: float = 0.0, extra_joint_curl: float = 0.0, tip_surface_fit: bool = false) -> Dictionary:
 	var audit := SurfaceAudit.new()
 	var triangles: Array = audit.weapon_triangles(root)
 	var samples: Array = audit.glove_samples(assembly)
@@ -155,6 +155,39 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 							pose.basis = turn * pose.basis
 							rig.set_bone_global_pose_override(child, pose, 1.0, true)
 							rig.force_update_all_bone_transforms()
+		if directional and tip_surface_fit:
+			# After orienting left, try rotating each joint toward the nearest
+			# surface, including the distal joint. Reject a step that increases
+			# unsigned distance. Not a signed collision/penetration solver.
+			for iteration in 4:
+				for segment in [2, 1, 0]:
+					var joint := rig.find_bone("finger_%s_%s_%s" % [fields[1], segment, source_side])
+					if joint < 0: continue
+					var point := point_position(sample)
+					var surface := closest_surface(point, eligible, audit)
+					if not surface.is_finite(): continue
+					var joint_pose := rig.get_bone_global_pose(joint)
+					var pivot := rig.global_transform * joint_pose.origin
+					var actual := point - pivot
+					var desired := surface - pivot
+					if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
+					var angle := actual.angle_to(desired)
+					if angle < 0.00001: continue
+					var q := Quaternion.IDENTITY.slerp(Quaternion(actual.normalized(), desired.normalized()), minf(1.0, deg_to_rad(8.0) / angle))
+					var turn := rig.global_basis.inverse() * Basis(q) * rig.global_basis
+					var old_poses := {}
+					for child_segment in range(segment, 3):
+						var child := rig.find_bone("finger_%s_%s_%s" % [fields[1], child_segment, source_side])
+						if child < 0: continue
+						var pose := rig.get_bone_global_pose(child)
+						old_poses[child] = pose
+						pose.origin = joint_pose.origin + turn * (pose.origin - joint_pose.origin)
+						pose.basis = turn * pose.basis
+						rig.set_bone_global_pose_override(child, pose, 1.0, true)
+						rig.force_update_all_bone_transforms()
+					if point_position(sample).distance_to(surface) > point.distance_to(surface) + 0.000001:
+						for child in old_poses: rig.set_bone_global_pose_override(child, old_poses[child], 1.0, true)
+						rig.force_update_all_bone_transforms()
 		var final_point := point_position(sample)
 		var final_goal := goal if directional or guide_by_animation or restrict_to_wrist_region else closest_surface(final_point, eligible, audit)
 		after_sum += final_point.distance_to(final_goal)

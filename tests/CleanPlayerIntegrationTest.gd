@@ -104,6 +104,10 @@ func run() -> void:
 		var deeper: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, false, left, 0.0, 80.0)
 		print("KNIFE DEEP FLEX PROBE RESULT ", deeper)
 		expect(not deeper.has("error") and deeper.get("samples", 0) == 4 and is_finite(deeper.get("after_mm", INF)), "deep flex probe failed")
+		assembly.adapter.sync_pose()
+		var tip: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, false, left, 0.0, 0.0, true)
+		print("KNIFE TIP SURFACE PROBE RESULT ", tip)
+		expect(not tip.has("error") and tip.get("samples", 0) == 4 and is_finite(tip.get("after_mm", INF)), "knife tip surface fit failed")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")
