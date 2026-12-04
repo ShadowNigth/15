@@ -544,3 +544,18 @@ solapamientos o deformación visibles. El material blanco/gris es provisional;
 estas imágenes no acreditan calidad ni corrección de la conversión SMD. La
 prueba no valida caminata, animaciones completas, contactos ni penetración y
 permanece fuera de gameplay.
+
+### Guantes y brazos de ShadowNigth/archi
+
+La revisión de `archi` en `43b46172606a31759637c90378782390f374c1ee` encontró
+SMD de manos y mangas por equipo y familia (`Sport_gloves/Knife Rig`, `Rootns
+Rig`, `Saseky Rig`), junto a texturas de acabados y mangas. El proyecto ya
+incluye conversiones antiguas de los cinco SMD de guantes Rootns para cada
+viewmodel y sus acabados, descritas en `tools/source/README.md`; los SMD de
+mangas no forman parte de esas conversiones. El repositorio no declara licencia.
+
+Se agregó una prueba aislada que usa las mallas Rootns ya convertidas con sus
+texturas Amphibious FT, vinculadas directamente al esqueleto animado del arma.
+Para la prueba se conservan mangas reconstruidas existentes; aún no se han
+convertido ni probado las mangas SMD de Archi. Es una evaluación estática, no
+un reemplazo activo ni una aprobación de los agarres o la geometría.

@@ -386,7 +386,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 	player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["gdquest", "wrad", "cs2_sport", "css"]:
+	for variant in ["archi", "gdquest", "wrad", "cs2_sport", "css"]:
 		for wid in ["ak47", "knife"]:
 			player._rebuild_viewmodel(wid)
 			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
@@ -394,6 +394,19 @@ func capture_alternative_arms(player: PlayerController) -> void:
 				failures += 1; continue
 			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
 			assembly.set_process(false)
+			if variant == "archi":
+				if not attach_archi_gloves(player, assembly, wid):
+					push_error("Unable to attach Archi gloves: " + wid)
+					failures += 1
+					continue
+				var archi_clips := ["idle"] if wid == "ak47" else ["idle", "inspect"]
+				for clip in archi_clips:
+					player._vm_anim.play(clip); player._vm_anim.pause()
+					player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+					assembly.adapter.sync_pose()
+					await capture(player, "alternative_archi_%s_%s" % [wid, clip])
+					if wid == "knife": await capture_hand_detail(player, assembly, "alternative_archi_%s_%s" % [wid, clip], "R")
+				continue
 			var instances: Array[MeshInstance3D] = []
 			CleanViewAssembly.meshes(assembly, instances)
 			for old in instances: old.visible = false
@@ -426,3 +439,44 @@ func capture_alternative_arms(player: PlayerController) -> void:
 				if wid == "knife": await capture_hand_detail(player, assembly, "alternative_%s_%s_%s" % [variant, wid, clip], "R")
 	print("CLEAN RENDER CAPTURE: ", captured, " alternative images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
+
+# The Rootns glove assets were already baked per weapon from archi. They bind
+# directly to the weapon animation skeleton; the clean agent sleeves are kept.
+# This is a visual test, not the gameplay installer.
+func attach_archi_gloves(player: PlayerController, assembly: CleanViewAssembly, wid: String) -> bool:
+	var packed := load("res://assets/models/sport_gloves/v_" + wid + ".glb") as PackedScene
+	if packed == null: return false
+	var original := packed.instantiate() as Node3D
+	var target := assembly.adapter.target
+	var prepared: Array[MeshInstance3D] = []
+	var option := GameData.get_selected_glove()
+	for mesh in SportGloves._find_meshes(original):
+		if mesh.mesh == null or mesh.skin == null:
+			original.free(); return false
+		var skin := SportGloves._mapped_skin(mesh.skin, target)
+		if skin == null:
+			original.free(); return false
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.skin = skin
+		copy.layers = 4
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for surface in range(copy.mesh.get_surface_count()):
+			var mat := GameData.get_sport_glove_source_material(copy.mesh.surface_get_material(surface), option)
+			if mat == null:
+				copy.free()
+				for previous in prepared: previous.free()
+				original.free(); return false
+			copy.set_surface_override_material(surface, mat)
+		prepared.append(copy)
+	if prepared.is_empty(): original.free(); return false
+	var clean_meshes: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(assembly, clean_meshes)
+	for mesh in clean_meshes:
+		if mesh.get_meta("clean_part", "") == "glove": mesh.visible = false
+	for copy in prepared:
+		player._vm_model_root.add_child(copy)
+		copy.global_transform = target.global_transform
+		copy.skeleton = copy.get_path_to(target)
+	original.free()
+	return true
