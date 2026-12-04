@@ -580,3 +580,21 @@ por defecto mientras el agarre sea inadecuado. Pruebas headless: jugador 1156 y
 visor 59 comprobaciones, sin errores; no demuestran calidad visual, ausencia
 de penetración ni disponibilidad de todos los acabados. Las mangas SMD de
 Archi siguen pendientes, al igual que la verificación de derechos de uso.
+
+### Muestras temporales y tomas de Archi
+
+El run 47440669316 probó la ruta opt-in real del jugador: AK idle y cuchillo
+idle al 0 % y 50 %, y cuchillo inspect al 0 %, 25 %, 50 %, 75 % y 90 %, con
+primeros planos frontal, lateral y superior en el 50 %. Los vértices del guante
+obtenidos por skinning CPU fueron finitos en esas nueve muestras; la ejecución
+capturó 39 imágenes de todos los candidatos sin errores. Jugador: 1156 checks;
+visor: 59. Esto no detecta penetraciones, colisiones, deformaciones admisibles
+ni valida continuidad o desplazamiento en partida.
+
+Revisión visual: la inspección en 25 % y 75 % muestra dedos más cerrados, pero
+en 50 % quedan separados y sobresalen; el primer plano superior muestra
+estiramiento de la malla de la mano. En los detalles de AK se ven zonas de
+contacto aparente, pero las tomas no permiten certificar ausencia de intersección.
+El idle del cuchillo mantiene la postura de dos manos, sin certificar agarre.
+No se simuló caminar ni se evaluaron transiciones entre animaciones. Mantener
+la integración opt-in hasta solucionar y validar estos problemas.
