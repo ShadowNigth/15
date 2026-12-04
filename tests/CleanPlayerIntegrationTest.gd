@@ -108,6 +108,11 @@ func run() -> void:
 		var tip: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, false, left, 0.0, 0.0, true)
 		print("KNIFE TIP SURFACE PROBE RESULT ", tip)
 		expect(not tip.has("error") and tip.get("samples", 0) == 4 and is_finite(tip.get("after_mm", INF)), "knife tip surface fit failed")
+		var spacing: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").close_finger_spacing(assembly)
+		print("KNIFE SPACING PROBE RESULT ", spacing)
+		expect(not spacing.has("error") and spacing.get("samples", 0) == 4 and spacing.get("rotations", 0) > 0, "finger spacing probe failed: " + str(spacing))
+		if not spacing.has("error"):
+			expect(spacing.after_mm < spacing.before_mm, "finger samples did not approach spacing targets")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")

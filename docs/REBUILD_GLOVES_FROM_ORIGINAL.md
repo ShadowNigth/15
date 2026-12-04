@@ -485,3 +485,15 @@ caminar, incluidas las transiciones; no basta con reducir una distancia entre
 puntas en una imagen fija. El pulgar debe posicionarse anatómicamente para
 sujetar el mango. Las pruebas experimentales anteriores no demuestran que se
 cumplan estas condiciones y no se activan en juego.
+
+### Prueba de proximidad entre dedos
+
+En pruebas se agregó un paso que acerca cuatro muestras distales a metas
+separadas provisionalmente 14 mm, tras la prueba de orientación y ajuste de
+puntas. En un fotograma de inspección la suma de distancias a esas metas bajó
+337,74 → 67,73 mm (1.150 comprobaciones del jugador y 56 del visor pasaron).
+No es una medición de separación entre superficies, contacto con el mango ni
+penetración, y no valida anatomía, animación o agarre en idle/caminata. La
+prueba queda fuera de gameplay hasta revisión visual y validación apropiada.
+La ejecución gráfica anterior falló antes de publicar las capturas idle; se
+conserva diagnóstico si vuelve a fallar.

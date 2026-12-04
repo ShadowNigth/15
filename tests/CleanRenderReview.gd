@@ -301,6 +301,14 @@ func run() -> void:
 								print("KNIFE TIP SURFACE PROBE ", tip)
 								await capture(player, label + "_tipfitprobe")
 								await capture_hand_detail(player, assembly, label + "_tipfitprobe", "R")
+								var spacing: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").close_finger_spacing(assembly)
+								if spacing.has("error"):
+									push_error("Knife spacing probe failed: " + str(spacing))
+									failures += 1
+								else:
+									print("KNIFE SPACING PROBE ", spacing)
+									await capture(player, label + "_spacingprobe")
+									await capture_hand_detail(player, assembly, label + "_spacingprobe", "R")
 						assembly.set_process(true)
 						assembly.adapter.sync_pose()
 	GameData.right_hand = true

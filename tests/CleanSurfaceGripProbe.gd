@@ -193,3 +193,68 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 		after_sum += final_point.distance_to(final_goal)
 	audit.free()
 	return {"samples": count, "rotations": changed, "before_mm": before_sum * 1000.0, "after_mm": after_sum * 1000.0}
+
+# Diagnostic only: bring the four sampled distal vertices toward regularly
+# spaced targets along the existing index-to-little-finger direction. A single
+# vertex per finger is not a mesh gap/contact or penetration measurement.
+static func close_finger_spacing(assembly: CleanViewAssembly) -> Dictionary:
+	var audit := SurfaceAudit.new()
+	var samples: Array = audit.glove_samples(assembly)
+	audit.free()
+	var chosen := {}
+	for sample in samples:
+		var fields: PackedStringArray = String(sample.name).split("_")
+		if fields.size() != 4 or fields[1] not in ["index", "middle", "ring", "pinky"]: continue
+		var source_side := fields[3]
+		for source in assembly.adapter.sources:
+			if source.rig != sample.rig or not source.is_glove: continue
+			var target_side := ("R" if source_side == "L" else "L") if source.swap_hands else source_side
+			if target_side == "R": chosen[fields[1]] = sample
+	var names := ["index", "middle", "ring", "pinky"]
+	for name in names:
+		if not chosen.has(name): return {"error": "missing finger sample " + name}
+	var positions: Array[Vector3] = []
+	var center := Vector3.ZERO
+	for name in names:
+		var p := point_position(chosen[name])
+		if not p.is_finite(): return {"error": "invalid finger sample"}
+		positions.append(p); center += p
+	center /= 4.0
+	var axis: Vector3 = positions[3] - positions[0]
+	if axis.length_squared() < 0.00000001: return {"error": "degenerate finger axis"}
+	axis = axis.normalized()
+	var before := 0.0
+	var after := 0.0
+	var rotations := 0
+	for i in 4:
+		var sample: Dictionary = chosen[names[i]]
+		var rig: Skeleton3D = sample.rig
+		var side: String = String(sample.name).split("_")[3]
+		# 14 mm is a provisional spacing between sample points, not a measured
+		# finger width. It can still overlap geometry or miss the handle.
+		var goal := center + axis * ((float(i) - 1.5) * 0.014)
+		before += point_position(sample).distance_to(goal)
+		for iteration in 5:
+			for segment in [2, 1, 0]:
+				var id := rig.find_bone("finger_%s_%d_%s" % [names[i], segment, side])
+				if id < 0: continue
+				var pose := rig.get_bone_global_pose(id)
+				var pivot := rig.global_transform * pose.origin
+				var actual := point_position(sample) - pivot
+				var desired := goal - pivot
+				if actual.length_squared() < 0.00000001 or desired.length_squared() < 0.00000001: continue
+				var angle := actual.angle_to(desired)
+				if angle < 0.00001: continue
+				var q := Quaternion.IDENTITY.slerp(Quaternion(actual.normalized(), desired.normalized()), minf(1.0, deg_to_rad(6.0) / angle))
+				var turn := rig.global_basis.inverse() * Basis(q) * rig.global_basis
+				for child_segment in range(segment, 3):
+					var child := rig.find_bone("finger_%s_%d_%s" % [names[i], child_segment, side])
+					if child < 0: continue
+					var child_pose := rig.get_bone_global_pose(child)
+					child_pose.origin = pose.origin + turn * (child_pose.origin - pose.origin)
+					child_pose.basis = turn * child_pose.basis
+					rig.set_bone_global_pose_override(child, child_pose, 1.0, true)
+					rig.force_update_all_bone_transforms()
+				rotations += 1
+		after += point_position(sample).distance_to(goal)
+	return {"samples": 4, "rotations": rotations, "before_mm": before * 1000.0, "after_mm": after * 1000.0}
