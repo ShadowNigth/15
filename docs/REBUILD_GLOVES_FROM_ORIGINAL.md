@@ -535,3 +535,12 @@ un GLB temporal sin animaciones propias ni textura original. La comparación
 reutiliza las animaciones de las armas mediante mapeo experimental de huesos;
 no implica compatibilidad demostrada ni autorización para distribuir recursos
 Valve. La conversión no se activa ni incluye en el juego.
+
+Revisión del run 47438200508: la conversión CSS se importó y se produjeron 20
+capturas de los cuatro candidatos (cero errores de captura). En CSS, el
+cuchillo en inspección sigue sin estar rodeado por los dedos y la muñeca se ve
+desalineada; en idle la mano permanece abierta. En la AK el brazo/mano muestra
+solapamientos o deformación visibles. El material blanco/gris es provisional;
+estas imágenes no acreditan calidad ni corrección de la conversión SMD. La
+prueba no valida caminata, animaciones completas, contactos ni penetración y
+permanece fuera de gameplay.
