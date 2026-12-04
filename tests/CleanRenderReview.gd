@@ -271,6 +271,15 @@ func run() -> void:
 								print("KNIFE FLEX PROBE ", flex)
 								await capture(player, label + "_flexprobe")
 								await capture_hand_detail(player, assembly, label + "_flexprobe", "R")
+							assembly.adapter.sync_pose()
+							var deeper: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, wid, false, false, left, 0.0, 80.0)
+							if deeper.has("error") or deeper.get("samples", 0) != 4:
+								push_error("Knife deep flex probe failed: " + str(deeper))
+								failures += 1
+							else:
+								print("KNIFE DEEP FLEX PROBE ", deeper)
+								await capture(player, label + "_deepflexprobe")
+								await capture_hand_detail(player, assembly, label + "_deepflexprobe", "R")
 						assembly.set_process(true)
 						assembly.adapter.sync_pose()
 	GameData.right_hand = true
@@ -294,7 +303,7 @@ func run() -> void:
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				rig.sync_pose()
 				await capture(player, "sas_%s_%s_%s_legacy" % [finish, wid, clip])
-	if captured != 160: failures += 1
+	if captured != 162: failures += 1
 	print("CLEAN RENDER CAPTURE: ", captured, " images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

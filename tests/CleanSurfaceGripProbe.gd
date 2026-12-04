@@ -148,7 +148,7 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 				if forward.length_squared() > 0.00000001 and back.length_squared() > 0.00000001:
 					var angle := forward.angle_to(back)
 					if angle > 0.00001:
-						var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(forward.normalized(), back.normalized()), minf(1.0, deg_to_rad(minf(extra_joint_curl, 60.0)) / angle)))
+						var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(forward.normalized(), back.normalized()), minf(1.0, deg_to_rad(clampf(extra_joint_curl, 0.0, 90.0)) / angle)))
 						for child in [middle, distal]:
 							var pose := rig.get_bone_global_pose(child)
 							pose.origin = b + turn * (pose.origin - b)
