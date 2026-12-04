@@ -387,6 +387,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
 	for variant in ["archi", "gdquest", "wrad", "cs2_sport", "css"]:
+		OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1" if variant == "archi" else "0")
 		for wid in ["ak47", "knife"]:
 			player._rebuild_viewmodel(wid)
 			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
@@ -395,17 +396,29 @@ func capture_alternative_arms(player: PlayerController) -> void:
 			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
 			assembly.set_process(false)
 			if variant == "archi":
-				if not attach_archi_gloves(player, assembly, wid):
-					push_error("Unable to attach Archi gloves: " + wid)
-					failures += 1
-					continue
+				if not player._vm_model_root.has_meta("archi_gloves_experimental"):
+					push_error("Actual Archi runtime did not install: " + wid)
+					failures += 1; continue
 				var archi_clips := ["idle"] if wid == "ak47" else ["idle", "inspect"]
 				for clip in archi_clips:
-					player._vm_anim.play(clip); player._vm_anim.pause()
-					player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
-					assembly.adapter.sync_pose()
-					await capture(player, "alternative_archi_%s_%s" % [wid, clip])
-					if wid == "knife": await capture_hand_detail(player, assembly, "alternative_archi_%s_%s" % [wid, clip], "R")
+					if player._vm_anim == null or not player._vm_anim.has_animation(clip):
+						push_error("Missing Archi review clip " + wid + "/" + clip)
+						failures += 1; continue
+					var samples := [0.0, 0.25, 0.5, 0.75, 0.9] if clip == "inspect" else [0.0, 0.5]
+					for fraction in samples:
+						player._vm_anim.play(clip); player._vm_anim.pause()
+						player._vm_anim.seek(player._vm_anim.get_animation(clip).length * float(fraction), true)
+						assembly.adapter.sync_pose()
+						var label := "alternative_archi_%s_%s_t%02d" % [wid, clip, int(round(float(fraction) * 100.0))]
+						if not archi_skin_is_finite(player._vm_model_root):
+							push_error("Invalid Archi skin vertices: " + label)
+							failures += 1
+						await capture(player, label)
+						if is_equal_approx(float(fraction), 0.5):
+							await capture_archi_angle(player, assembly, label, "R", "front", Vector3(0.15, 0.08, 0.22))
+							await capture_archi_angle(player, assembly, label, "R", "side", Vector3(-0.22, 0.04, 0.05))
+							await capture_archi_angle(player, assembly, label, "R", "top", Vector3(0.0, 0.23, 0.05))
+							if wid == "ak47": await capture_archi_angle(player, assembly, label, "L", "front", Vector3(0.15, 0.08, 0.22))
 				continue
 			var instances: Array[MeshInstance3D] = []
 			CleanViewAssembly.meshes(assembly, instances)
@@ -437,46 +450,42 @@ func capture_alternative_arms(player: PlayerController) -> void:
 				assembly.adapter.sync_pose()
 				await capture(player, "alternative_%s_%s_%s" % [variant, wid, clip])
 				if wid == "knife": await capture_hand_detail(player, assembly, "alternative_%s_%s_%s" % [variant, wid, clip], "R")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	print("CLEAN RENDER CAPTURE: ", captured, " alternative images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
-# The Rootns glove assets were already baked per weapon from archi. They bind
-# directly to the weapon animation skeleton; the clean agent sleeves are kept.
-# This is a visual test, not the gameplay installer.
-func attach_archi_gloves(player: PlayerController, assembly: CleanViewAssembly, wid: String) -> bool:
-	var packed := load("res://assets/models/sport_gloves/v_" + wid + ".glb") as PackedScene
-	if packed == null: return false
-	var original := packed.instantiate() as Node3D
+# CPU skin sanity check, not an intersection/continuity or visual quality test.
+func archi_skin_is_finite(root: Node3D) -> bool:
+	var audit := preload("res://tests/CleanWeaponSurfaceAudit.gd").new()
+	var count := 0
+	for mesh in SportGloves._find_meshes(root):
+		if not mesh.has_meta("archi_glove") or not mesh.visible: continue
+		for surface in mesh.mesh.get_surface_count():
+			var vertices: PackedVector3Array = audit.skin_vertices(mesh, mesh.mesh.surface_get_arrays(surface))
+			if vertices.is_empty(): audit.free(); return false
+			for v in vertices:
+				if not v.is_finite(): audit.free(); return false
+			count += vertices.size()
+	audit.free()
+	print("ARCHI FINITE SKIN VERTICES ", count)
+	return count > 0
+
+# Independent close-up camera. Side labels refer to weapon skeleton bone names,
+# and the actual presented view can be mirrored by the SubViewportContainer.
+func capture_archi_angle(player: PlayerController, assembly: CleanViewAssembly, label: String, side: String, angle: String, offset: Vector3) -> void:
 	var target := assembly.adapter.target
-	var prepared: Array[MeshInstance3D] = []
-	var option := GameData.get_selected_glove()
-	for mesh in SportGloves._find_meshes(original):
-		if mesh.mesh == null or mesh.skin == null:
-			original.free(); return false
-		var skin := SportGloves._mapped_skin(mesh.skin, target)
-		if skin == null:
-			original.free(); return false
-		var copy := MeshInstance3D.new()
-		copy.mesh = mesh.mesh
-		copy.skin = skin
-		copy.layers = 4
-		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for surface in range(copy.mesh.get_surface_count()):
-			var mat := GameData.get_sport_glove_source_material(copy.mesh.surface_get_material(surface), option)
-			if mat == null:
-				copy.free()
-				for previous in prepared: previous.free()
-				original.free(); return false
-			copy.set_surface_override_material(surface, mat)
-		prepared.append(copy)
-	if prepared.is_empty(): original.free(); return false
-	var clean_meshes: Array[MeshInstance3D] = []
-	CleanViewAssembly.meshes(assembly, clean_meshes)
-	for mesh in clean_meshes:
-		if mesh.get_meta("clean_part", "") == "glove": mesh.visible = false
-	for copy in prepared:
-		player._vm_model_root.add_child(copy)
-		copy.global_transform = target.global_transform
-		copy.skeleton = copy.get_path_to(target)
-	original.free()
-	return true
+	var wrist := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("hand_" + side))
+	var middle := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("finger_middle_0_" + side))
+	if wrist < 0 or middle < 0:
+		push_error("Missing Archi camera target " + side)
+		failures += 1; return
+	var center := (target.global_transform * target.get_bone_global_pose(wrist).origin + target.global_transform * target.get_bone_global_pose(middle).origin) * 0.5
+	var camera := Camera3D.new()
+	camera.cull_mask = 4; camera.near = 0.01; camera.far = 10.0; camera.fov = 45.0
+	player._vm_viewport.add_child(camera)
+	camera.global_position = center + player._vm_camera.global_basis * offset
+	camera.look_at(center, player._vm_camera.global_basis.y)
+	camera.make_current()
+	await capture(player, label + "_" + side.to_lower() + "_" + angle)
+	player._vm_camera.make_current()
+	camera.queue_free()

@@ -1,5 +1,5 @@
 name: Alternative first-person arms review
-# Includes the per-weapon Rootns Sport gloves baked from ShadowNigth/archi.
+# Includes multiple temporal samples and camera angles for Archi Rootns gloves.
 on:
   workflow_dispatch:
   push:
