@@ -610,3 +610,11 @@ alrededor del eje antebrazo–mano. Las pruebas comprueban que los demás binds 
 cambian (1225 checks jugador y 59 visor). Esto puede separar o deformar el puño,
 y requiere revisión desde varias cámaras: no es una corrección aprobada y
 está desactivado salvo `CS15_ARCHI_CUFF_FLIP_TEST=1`.
+
+Revisión del run 47442064657: el giro aislado cambia el acabado visible en el
+puño de la AK, pero produce bordes abiertos, polígonos desplazados y separación
+entre guante y manga; en cuchillo idle la unión queda claramente deformada.
+Por tanto no se aplica como arreglo. Las 58 capturas finalizaron sin errores y
+los checks de jugador/visor pasaron (1225/59), pero esas verificaciones no
+miden costuras ni apariencia. Es necesario una corrección localizada de la malla
+apropiadamente cosida y verificar los UVs y ambas caras para cada pose/acabado.
