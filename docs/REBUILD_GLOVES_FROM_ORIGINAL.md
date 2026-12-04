@@ -519,3 +519,13 @@ se usa un retarget preliminar de reposo al esqueleto de cada arma. Se capturan
 AK idle y cuchillo idle/inspección, sin afirmar contacto, calidad o compatibilidad.
 El cuarto candidato CSS está en SMD con otro rig y no se incluye en esta
 prueba: requiere conversión y adaptación adicionales.
+
+El run 47434035411 generó 15 capturas de los tres candidatos con cero errores
+al capturar. Revisión visual: ninguno muestra todavía un agarre aceptable. En
+idle los dedos se ven abiertos; en inspección no rodean el mango como en la
+referencia, y en la AK hay manos desalineadas. GDQuest aparece en colores de
+máscara porque esta prueba carga el GLB sin su sistema de materiales del demo;
+CS2 Sport aparece sin los acabados deseados, y WRAD usa su acabado básico y
+estética de baja resolución. Las imágenes muestran únicamente esta adaptación
+preliminar, no una prueba de que los modelos originales sean inviables. No se
+validaron caminar, transiciones, penetración ni cobertura de acabados/agentes.
