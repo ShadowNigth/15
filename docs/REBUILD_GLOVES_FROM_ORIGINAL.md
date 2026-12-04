@@ -403,3 +403,18 @@ pero el primer plano muestra que permanecen extendidos en vez de envolver el
 mango. La meta no usa contacto físico ni controla penetración o deformación, y
 no ha sido validada en movimiento. No debe activarse por defecto ni presentarse
 como agarre final.
+
+### Ensayo de cierre adicional de la mano
+
+A petición del usuario se probó añadir a la meta hacia la izquierda una
+componente de 40 mm hacia el nudillo, con el propósito de doblar los cuatro
+dedos sin alterar el pulgar. La prueba sigue siendo solo un fotograma y no se
+utiliza en el juego. El run 47232804850 produjo 158 capturas; las pruebas
+headless pasaron 1.145 checks de jugador y 56 de visor, sin evaluar contacto.
+
+En `_curlprobe`, pese al cambio de objetivo, los dedos aún se ven extendidos
+al otro lado del mango y no se aprecia un cierre satisfactorio. La distancia a
+una meta sintética no demuestra que estén doblados alrededor del cuchillo ni
+que eviten interpenetración. Por ello el prototipo no se considera una solución
+y permanece desactivado; hace falta corregir flexión en las articulaciones y
+validar contacto y deformación en movimiento.
