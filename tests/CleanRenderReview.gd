@@ -386,7 +386,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 	player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["gdquest", "wrad", "cs2_sport"]:
+	for variant in ["gdquest", "wrad", "cs2_sport", "css"]:
 		for wid in ["ak47", "knife"]:
 			player._rebuild_viewmodel(wid)
 			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):

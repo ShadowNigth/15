@@ -517,8 +517,8 @@ los recursos no declarada). Los modelos originales no se copian al proyecto ni
 se activan en juego. Se renombran huesos en una copia temporal para la prueba y
 se usa un retarget preliminar de reposo al esqueleto de cada arma. Se capturan
 AK idle y cuchillo idle/inspección, sin afirmar contacto, calidad o compatibilidad.
-El cuarto candidato CSS está en SMD con otro rig y no se incluye en esta
-prueba: requiere conversión y adaptación adicionales.
+El cuarto candidato CSS tiene otro rig y se convierte de SMD a GLB solo para
+esta prueba; utiliza un material gris de diagnóstico, no la textura original.
 
 El run 47434035411 generó 15 capturas de los tres candidatos con cero errores
 al capturar. Revisión visual: ninguno muestra todavía un agarre aceptable. En
@@ -529,3 +529,9 @@ CS2 Sport aparece sin los acabados deseados, y WRAD usa su acabado básico y
 estética de baja resolución. Las imágenes muestran únicamente esta adaptación
 preliminar, no una prueba de que los modelos originales sean inviables. No se
 validaron caminar, transiciones, penetración ni cobertura de acabados/agentes.
+
+El conversor de referencia CSS conserva la jerarquía y pesos del SMD y crea
+un GLB temporal sin animaciones propias ni textura original. La comparación
+reutiliza las animaciones de las armas mediante mapeo experimental de huesos;
+no implica compatibilidad demostrada ni autorización para distribuir recursos
+Valve. La conversión no se activa ni incluye en el juego.

@@ -5,6 +5,7 @@ Sources are not installed into the game. Model licensing is discussed in the
 review documentation. The GLB node rename only creates a diagnostic mapping;
 matching names alone does not establish anatomical/animation compatibility.
 """
+import importlib.util
 import json
 import re
 import struct
@@ -54,3 +55,11 @@ def prepare(destination: Path):
         rest = raw[20+size:]
         output = b'glTF' + struct.pack('<II', 2, 20 + len(chunk) + len(rest)) + struct.pack('<II', len(chunk), kind) + chunk + rest
         (destination / (variant + '.glb')).write_bytes(output)
+
+    # CSS reference is Source SMD, not GLB: convert into a neutral-material
+    # temporary model; this does not import external Valve textures.
+    raw = subprocess.check_output(['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', 'repos/Blixibon/css_weapons_in_hl2/git/blobs/3070839fe89b55db963681046735a886d8a3d0e5'])
+    spec = importlib.util.spec_from_file_location('css_arm_converter', Path(__file__).with_name('convert_css_arm_smd.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.convert(raw, destination / 'css.glb')

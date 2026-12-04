@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/alternative-arms-review.yml'
       - 'tools/source/prepare_alternative_arms.py'
+      - 'tools/source/convert_css_arm_smd.py'
 permissions:
   contents: write
 jobs:
