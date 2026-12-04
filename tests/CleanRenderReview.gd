@@ -177,6 +177,18 @@ func run() -> void:
 					failures += 1
 					continue
 				var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+				# User reference distinguishes the normal knife hold from inspect.
+				# These are static idle samples, not a simulation of walking.
+				if right and finish == "amphibious_ft" and wid == "knife":
+					if not player._vm_anim.has_animation("idle"):
+						push_error("Missing knife idle clip")
+						failures += 1
+					else:
+						player._vm_anim.play("idle"); player._vm_anim.pause()
+						for sample in [["start", 0.0], ["middle", 0.5]]:
+							player._vm_anim.seek(player._vm_anim.get_animation("idle").length * float(sample[1]), true)
+							assembly.adapter.sync_pose()
+							await capture(player, "sas_amphibious_ft_knife_idle_display_right_" + str(sample[0]))
 				var clip := "idle" if wid == "ak47" else "inspect"
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)

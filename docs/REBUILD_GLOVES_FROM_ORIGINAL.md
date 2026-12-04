@@ -462,3 +462,15 @@ doblados, pero quedan fuera del mango y la pose aún no es un agarre aceptable.
 El triángulo más cercano puede no ser el mango, las distancias son sin signo,
 y el experimento no controla penetración, deformación completa ni movimiento.
 Sigue fuera de la implementación de juego.
+
+### Referencias del usuario: inspección e idle
+
+La primera imagen facilitada por el usuario es la referencia del cuchillo
+**durante inspección**: mano derecha, dedos cerrados alrededor del mango. La
+segunda es la referencia de la postura normal **en reposo y al caminar**:
+ambas manos en la vista de primera persona, cuchillo sujeto en la derecha. Son
+poses distintas y la transición debe respetar las animaciones existentes. Las
+capturas anteriores no cumplen aún la primera referencia; no se debe usar la
+pose de inspección como sustituto de idle. Se añadieron dos muestras estáticas
+del clip idle para revisar por separado. Esas muestras no representan una
+prueba de movimiento ni prueban contacto o ausencia de penetración.
