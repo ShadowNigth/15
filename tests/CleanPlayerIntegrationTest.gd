@@ -96,6 +96,10 @@ func run() -> void:
 		expect(not curl.has("error") and curl.get("samples", 0) == 4, "knife curl fit must evaluate four fingers")
 		if curl.get("samples", 0) > 0:
 			expect(curl.after_mm < curl.before_mm, "knife fingers did not move toward curl goals")
+		assembly.adapter.sync_pose()
+		var flex: Dictionary = preload("res://tests/CleanSurfaceGripProbe.gd").apply(player._vm_model_root, assembly, "knife", false, false, left, 0.0, 35.0)
+		print("KNIFE FLEX PROBE RESULT ", flex)
+		expect(not flex.has("error") and flex.get("samples", 0) == 4 and is_finite(flex.get("after_mm", INF)), "knife joint flex probe failed")
 	GameData.right_hand = previous_hand
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")

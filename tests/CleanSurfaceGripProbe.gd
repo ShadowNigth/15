@@ -38,7 +38,7 @@ static func closest_surface(point: Vector3, triangles: Array, audit: Node) -> Ve
 			nearest = surface
 	return nearest
 
-static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO, curl_depth: float = 0.0) -> Dictionary:
+static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, guide_by_animation: bool = false, restrict_to_wrist_region: bool = false, display_left: Vector3 = Vector3.ZERO, curl_depth: float = 0.0, extra_joint_curl: float = 0.0) -> Dictionary:
 	var audit := SurfaceAudit.new()
 	var triangles: Array = audit.weapon_triangles(root)
 	var samples: Array = audit.glove_samples(assembly)
@@ -133,6 +133,28 @@ static func apply(root: Node3D, assembly: CleanViewAssembly, weapon: String, gui
 					rig.set_bone_global_pose_override(child, child_pose, 1.0, true)
 				rig.force_update_all_bone_transforms()
 				changed += 1
+		if directional and extra_joint_curl > 0.0:
+			# Diagnostic additional flexion on the middle joint, bringing the
+			# distal segment back toward its knuckle. No collision guarantee.
+			var first := rig.find_bone("finger_%s_0_%s" % [fields[1], source_side])
+			var middle := rig.find_bone("finger_%s_1_%s" % [fields[1], source_side])
+			var distal := rig.find_bone("finger_%s_2_%s" % [fields[1], source_side])
+			if first >= 0 and middle >= 0 and distal >= 0:
+				var a := rig.get_bone_global_pose(first).origin
+				var b := rig.get_bone_global_pose(middle).origin
+				var c := rig.get_bone_global_pose(distal).origin
+				var forward := c - b
+				var back := a - b
+				if forward.length_squared() > 0.00000001 and back.length_squared() > 0.00000001:
+					var angle := forward.angle_to(back)
+					if angle > 0.00001:
+						var turn := Basis(Quaternion.IDENTITY.slerp(Quaternion(forward.normalized(), back.normalized()), minf(1.0, deg_to_rad(minf(extra_joint_curl, 60.0)) / angle)))
+						for child in [middle, distal]:
+							var pose := rig.get_bone_global_pose(child)
+							pose.origin = b + turn * (pose.origin - b)
+							pose.basis = turn * pose.basis
+							rig.set_bone_global_pose_override(child, pose, 1.0, true)
+							rig.force_update_all_bone_transforms()
 		var final_point := point_position(sample)
 		var final_goal := goal if directional or guide_by_animation or restrict_to_wrist_region else closest_surface(final_point, eligible, audit)
 		after_sum += final_point.distance_to(final_goal)
