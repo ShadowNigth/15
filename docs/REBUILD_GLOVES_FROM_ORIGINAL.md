@@ -432,3 +432,17 @@ En la captura `_flexprobe` el resultado no muestra un cierre satisfactorio:
 los dedos visibles siguen extendidos detrás del mango. No se ha verificado si
 atraviesan la geometría ni la continuidad de la animación. El ensayo queda
 como diagnóstico y no se considera una corrección final.
+
+### Ensayo de flexión más profunda
+
+A petición del usuario se agregó una comparación de flexión de hasta 80° en
+la articulación media de los cuatro dedos, después de dirigirlos hacia la
+izquierda. Es una pose fija de prueba, no cambia el juego normal. La prueba
+headless terminó con 1.147 verificaciones de jugador y 56 de visor sin fallos;
+estos checks solo prueban ejecución, no contacto ni ausencia de penetración.
+
+La suma de distancias a las metas sintéticas de pantalla fue 277,04 mm para
+la flexión más profunda (frente a 156,43 mm con 35°); esas metas no son la
+superficie del mango y no permiten decidir si la nueva pose es mejor. La
+revisión gráfica queda pendiente; no activar ni afirmar que el agarre mejoró
+hasta disponer de capturas y revisar las puntas de los dedos y la deformación.
