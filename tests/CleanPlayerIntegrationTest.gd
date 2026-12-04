@@ -57,6 +57,15 @@ func run() -> void:
 			expect(assembly.presentation_mirrored == mirrored, "presentation mirror not passed to assembly")
 			for source in assembly.adapter.sources:
 				if source.is_glove: expect(source.swap_hands == mirrored, "glove mapping does not account for mirror")
+	# Archi source is opt-in and must fall back safely when the converted asset
+	# is absent from this reduced test project.
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
+	for wid in ["ak47", "knife", "glock18"]:
+		player._rebuild_viewmodel(wid)
+		expect(player._vm_model_root != null and player._vm_model_root.has_meta("clean_view_assembly"), "missing clean rig in Archi test")
+		if player._vm_model_root != null:
+			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == (wid != "glock18"), "incorrect Archi install/fallback for " + wid)
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	GameData.right_hand = true
 	player._rebuild_viewmodel("knife")
 	if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):

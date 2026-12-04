@@ -733,6 +733,8 @@ func _rebuild_viewmodel(wid: String) -> void:
 	_vm_container.scale = Vector2(-1.0 if mirror else 1.0, 1.0)
 	viewmodel_holder.add_child(inst)
 	var experimental_clean := CleanViewRuntime.install(inst, ModernAgentPose.role(team, class_id), GameData.selected_glove_id, mirror)
+	if experimental_clean:
+		preload("res://scripts/rebuild/ArchiSportGloves.gd").install(inst, v_name)
 	if not experimental_clean:
 		if CleanViewRuntime.enabled(): push_warning("Experimental clean view failed; retaining current view rig for " + v_name)
 		SportGloves.apply(inst, v_name)

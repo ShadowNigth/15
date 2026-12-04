@@ -41,6 +41,18 @@ func run() -> void:
 					selected += 1
 			expect(selected >= 2, "viewer missing hand surfaces")
 			menu._inspect_gloves()
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
+	GameData.select_glove("amphibious_ft")
+	menu._load_viewer_gloves()
+	var archi_root := menu._viewer_pivot.get_child(0) as Node3D
+	expect(archi_root.has_meta("archi_gloves_experimental"), "Archi viewer did not install")
+	var visible_archi := 0
+	for mesh in SportGloves._find_meshes(archi_root):
+		if not mesh.visible: continue
+		expect(mesh.has_meta("archi_glove"), "Archi viewer leaked non-glove geometry")
+		if mesh.has_meta("archi_glove"): visible_archi += 1
+	expect(visible_archi > 0, "Archi viewer missing visible gloves")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	GameData.view_agent_class = "sas"
 	GameData.view_agent_team = "CT"
 	GameData.select_glove("classic")

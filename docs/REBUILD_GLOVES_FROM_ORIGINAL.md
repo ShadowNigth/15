@@ -559,3 +559,24 @@ texturas Amphibious FT, vinculadas directamente al esqueleto animado del arma.
 Para la prueba se conservan mangas reconstruidas existentes; aún no se han
 convertido ni probado las mangas SMD de Archi. Es una evaluación estática, no
 un reemplazo activo ni una aprobación de los agarres o la geometría.
+
+El run 47439356457 generó 25 imágenes sin errores de captura. La inspección
+muestra que los cuatro dedos del guante Archi permanecen extendidos y separados,
+sin rodear el mango; la AK también requiere revisión detallada y no se han
+verificado penetraciones. Las capturas solo muestran fotogramas, no caminata ni
+transiciones. Los resultados no cumplen todavía el agarre solicitado.
+
+Se habilitó la integración de los guantes Archi como prueba **opt-in**, tanto en
+el jugador como en el visor, con el esqueleto y las animaciones del arma y las
+mangas de agente reconstruidas. Activación desde el proyecto descomprimido:
+
+```sh
+CS15_CLEAN_VIEW_EXPERIMENTAL=1 CS15_ARCHI_GLOVES_EXPERIMENTAL=1 tools/godot/godot --path .
+```
+
+Solo se instalan si existe la conversión y todas las mallas, huesos y texturas
+se encuentran; si no, se conserva el montaje clean. La opción queda desactivada
+por defecto mientras el agarre sea inadecuado. Pruebas headless: jugador 1156 y
+visor 59 comprobaciones, sin errores; no demuestran calidad visual, ausencia
+de penetración ni disponibilidad de todos los acabados. Las mangas SMD de
+Archi siguen pendientes, al igual que la verificación de derechos de uso.

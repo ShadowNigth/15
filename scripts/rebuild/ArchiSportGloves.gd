@@ -1,0 +1,60 @@
+extends RefCounted
+## Explicit opt-in only. Uses previously converted Archi Rootns sport gloves;
+## does not alter the weapon skeleton, clips, or clean agent sleeves.
+const FLAG := "CS15_ARCHI_GLOVES_EXPERIMENTAL"
+
+static func install(root: Node3D, viewmodel_name: String) -> bool:
+	if OS.get_environment(FLAG) != "1" or root == null or not root.has_meta("clean_view_assembly"): return false
+	var option := GameData.get_selected_glove()
+	if option.is_empty(): return false
+	var model_name := GameData.get_knife_glove_model(viewmodel_name)
+	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
+	if not ResourceLoader.exists(path): return false
+	var packed := load(path) as PackedScene
+	if packed == null: return false
+	var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+	var target := assembly.adapter.target
+	var original := packed.instantiate() as Node3D
+	var copies: Array[MeshInstance3D] = []
+	for mesh in SportGloves._find_meshes(original):
+		if mesh.mesh == null or mesh.skin == null:
+			_free(copies); original.free(); return false
+		var skin := SportGloves._mapped_skin(mesh.skin, target)
+		if skin == null:
+			_free(copies); original.free(); return false
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.skin = skin
+		copy.layers = 4
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		copy.set_meta("sport_gloves", true)
+		copy.set_meta("clean_part", "glove")
+		copy.set_meta("archi_glove", true)
+		for surface in range(copy.mesh.get_surface_count()):
+			var material := GameData.get_sport_glove_source_material(copy.mesh.surface_get_material(surface), option)
+			if material == null:
+				copy.free(); _free(copies); original.free(); return false
+			copy.set_surface_override_material(surface, material)
+		copies.append(copy)
+	if copies.is_empty(): original.free(); return false
+	# Hide the clean gloves only after all meshes, binds and finishes validated.
+	var clean_meshes: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(assembly, clean_meshes)
+	var hidden := 0
+	for mesh in clean_meshes:
+		if mesh.get_meta("clean_part", "") == "glove":
+			mesh.visible = false
+			mesh.set_meta("clean_part", "archi_replaced")
+			hidden += 1
+	if hidden == 0:
+		_free(copies); original.free(); return false
+	for copy in copies:
+		root.add_child(copy)
+		copy.global_transform = target.global_transform
+		copy.skeleton = copy.get_path_to(target)
+	root.set_meta("archi_gloves_experimental", true)
+	original.free()
+	return true
+
+static func _free(copies: Array[MeshInstance3D]) -> void:
+	for copy in copies: copy.free()

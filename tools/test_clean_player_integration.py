@@ -40,6 +40,10 @@ def main():
         for name in ('v_ak47', 'v_glock18', 'v_awp', 'v_knife'):
             shutil.copyfile(ROOT / f'assets/models/weapons/{name}.glb', project / f'assets/models/weapons/{name}.glb')
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
+        (project / 'assets/models/sport_gloves').mkdir(parents=True, exist_ok=True)
+        for name in ('v_ak47', 'v_knife'):
+            shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
+        shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))
         for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'tests/CleanWeaponSurfaceAudit.gd', 'tests/CleanSurfaceGripProbe.gd', 'project.godot', 'icon.png'):
@@ -82,12 +86,6 @@ def main():
             helper = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(helper)
             helper.prepare(project / 'assets/models/alternative_arms')
-            # Existing, per-weapon native-bind conversions built from archi's
-            # Rootns glove meshes, plus the original finish images.
-            (project / 'assets/models/sport_gloves').mkdir(parents=True, exist_ok=True)
-            for name in ('v_ak47', 'v_knife'):
-                shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
-            shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         run([args.godot, '--headless', '--editor', '--path', str(project), '--import'], 600)
         output = run([args.godot, '--headless', '--path', str(project), 'res://tests/CleanPlayerIntegrationTest.tscn'], 600)
         marker = next((line for line in output.splitlines() if 'CLEAN PLAYER INTEGRATION:' in line), '')

@@ -1312,6 +1312,8 @@ func _load_viewer_gloves() -> void:
 	var inst := scene.instantiate() as Node3D
 	_viewer_pivot.add_child(inst)
 	var clean_installed := CleanViewRuntime.install(inst, ModernAgentPose.role(GameData.view_agent_team, GameData.view_agent_class), GameData.selected_glove_id)
+	if clean_installed:
+		preload("res://scripts/rebuild/ArchiSportGloves.gd").install(inst, "v_knife")
 	if not clean_installed:
 		if CleanViewRuntime.enabled(): push_warning("Experimental clean glove viewer failed; retaining current viewer")
 		SportGloves.apply(inst, "v_knife")
