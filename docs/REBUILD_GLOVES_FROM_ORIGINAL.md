@@ -418,3 +418,17 @@ una meta sintética no demuestra que estén doblados alrededor del cuchillo ni
 que eviten interpenetración. Por ello el prototipo no se considera una solución
 y permanece desactivado; hace falta corregir flexión en las articulaciones y
 validar contacto y deformación en movimiento.
+
+### Prueba de flexión adicional de articulaciones
+
+El usuario indicó que los dedos aún deben cerrarse más. Se probó añadir hasta
+35° de flexión al segmento medio después de orientar los dedos hacia la
+izquierda; es un experimento de un fotograma, no se integra al juego. Las
+pruebas headless ejecutaron 1.146 checks de jugador y 56 de visor sin fallos,
+pero no miden contacto ni deformación completa. El run 47236104532 generó 160
+capturas.
+
+En la captura `_flexprobe` el resultado no muestra un cierre satisfactorio:
+los dedos visibles siguen extendidos detrás del mango. No se ha verificado si
+atraviesan la geometría ni la continuidad de la animación. El ensayo queda
+como diagnóstico y no se considera una corrección final.
