@@ -1,5 +1,5 @@
 name: Alternative first-person arms review
-# Includes multiple temporal samples and camera angles for Archi Rootns gloves.
+# Includes a diagnostic forearm-twist half-turn for Archi glove cuffs.
 on:
   workflow_dispatch:
   push:

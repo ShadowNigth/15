@@ -386,8 +386,9 @@ func capture_alternative_arms(player: PlayerController) -> void:
 	player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["archi", "gdquest", "wrad", "cs2_sport", "css"]:
-		OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1" if variant == "archi" else "0")
+	for variant in ["archi", "archi_cuffflip", "gdquest", "wrad", "cs2_sport", "css"]:
+		OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1" if variant in ["archi", "archi_cuffflip"] else "0")
+		OS.set_environment("CS15_ARCHI_CUFF_FLIP_TEST", "1" if variant == "archi_cuffflip" else "0")
 		for wid in ["ak47", "knife"]:
 			player._rebuild_viewmodel(wid)
 			if player._vm_model_root == null or not player._vm_model_root.has_meta("clean_view_assembly"):
@@ -395,7 +396,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 				failures += 1; continue
 			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
 			assembly.set_process(false)
-			if variant == "archi":
+			if variant in ["archi", "archi_cuffflip"]:
 				if not player._vm_model_root.has_meta("archi_gloves_experimental"):
 					push_error("Actual Archi runtime did not install: " + wid)
 					failures += 1; continue
@@ -409,7 +410,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 						player._vm_anim.play(clip); player._vm_anim.pause()
 						player._vm_anim.seek(player._vm_anim.get_animation(clip).length * float(fraction), true)
 						assembly.adapter.sync_pose()
-						var label := "alternative_archi_%s_%s_t%02d" % [wid, clip, int(round(float(fraction) * 100.0))]
+						var label := "alternative_%s_%s_%s_t%02d" % [variant, wid, clip, int(round(float(fraction) * 100.0))]
 						if not archi_skin_is_finite(player._vm_model_root):
 							push_error("Invalid Archi skin vertices: " + label)
 							failures += 1
@@ -451,6 +452,7 @@ func capture_alternative_arms(player: PlayerController) -> void:
 				await capture(player, "alternative_%s_%s_%s" % [variant, wid, clip])
 				if wid == "knife": await capture_hand_detail(player, assembly, "alternative_%s_%s_%s" % [variant, wid, clip], "R")
 	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
+	OS.set_environment("CS15_ARCHI_CUFF_FLIP_TEST", "0")
 	print("CLEAN RENDER CAPTURE: ", captured, " alternative images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

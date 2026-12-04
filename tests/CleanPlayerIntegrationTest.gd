@@ -65,6 +65,22 @@ func run() -> void:
 		expect(player._vm_model_root != null and player._vm_model_root.has_meta("clean_view_assembly"), "missing clean rig in Archi test")
 		if player._vm_model_root != null:
 			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == (wid != "glock18"), "incorrect Archi install/fallback for " + wid)
+	# Check that the diagnostic only modifies foretwist inverse binds.
+	player._rebuild_viewmodel("ak47")
+	var archi_mesh: MeshInstance3D
+	for mesh in SportGloves._find_meshes(player._vm_model_root):
+		if mesh.has_meta("archi_glove"): archi_mesh = mesh; break
+	expect(archi_mesh != null, "missing Archi mesh for cuff diagnostic")
+	if archi_mesh != null:
+		var original_skin := archi_mesh.skin
+		var altered := original_skin.duplicate() as Skin
+		var target := (player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly).adapter.target
+		var changed: int = preload("res://scripts/rebuild/ArchiSportGloves.gd").flip_twist_binds(altered, target)
+		expect(changed == 2, "expected one foretwist bind per hand")
+		for i in altered.get_bind_count():
+			var bone_name := String(target.get_bone_name(altered.get_bind_bone(i))).to_lower()
+			if not bone_name.ends_with("_foretwist"):
+				expect(altered.get_bind_pose(i).is_equal_approx(original_skin.get_bind_pose(i)), "non-cuff bind was modified")
 	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	GameData.right_hand = true
 	player._rebuild_viewmodel("knife")

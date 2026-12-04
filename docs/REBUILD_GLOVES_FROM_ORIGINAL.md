@@ -598,3 +598,15 @@ contacto aparente, pero las tomas no permiten certificar ausencia de intersecci�
 El idle del cuchillo mantiene la postura de dos manos, sin certificar agarre.
 No se simuló caminar ni se evaluaron transiciones entre animaciones. Mantener
 la integración opt-in hasta solucionar y validar estos problemas.
+
+### Investigación del puño del guante Archi
+
+El usuario identifica el acabado del extremo del guante en la cara inferior;
+se debe corregir solo esa zona sin voltear la mano entera. Las mallas de Archi
+contienen superficies que mezclan vértices del puño y dedos, por lo que cambiar
+una textura completa también modificaría otras partes. Como diagnóstico aislado
+se permite girar 180° únicamente los inverse binds de los dos huesos ForeTwist,
+alrededor del eje antebrazo–mano. Las pruebas comprueban que los demás binds no
+cambian (1225 checks jugador y 59 visor). Esto puede separar o deformar el puño,
+y requiere revisión desde varias cámaras: no es una corrección aprobada y
+está desactivado salvo `CS15_ARCHI_CUFF_FLIP_TEST=1`.

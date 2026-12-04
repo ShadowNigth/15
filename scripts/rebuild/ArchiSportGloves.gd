@@ -22,6 +22,11 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		var skin := SportGloves._mapped_skin(mesh.skin, target)
 		if skin == null:
 			_free(copies); original.free(); return false
+		# Diagnostic ONLY: rotate geometry bound to the forearm twist bones
+		# about the forearm-to-hand axis; leave the hand/finger binds untouched.
+		# This may tear the wrist seam and is not an approved correction.
+		if OS.get_environment("CS15_ARCHI_CUFF_FLIP_TEST") == "1":
+			flip_twist_binds(skin, target)
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
@@ -58,3 +63,24 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 
 static func _free(copies: Array[MeshInstance3D]) -> void:
 	for copy in copies: copy.free()
+
+# Rotate only the cuff-weighted portion in bind space, about the anatomical
+# forearm axis. This is a hard seam experiment, not a production-ready fix.
+static func flip_twist_binds(skin: Skin, target: Skeleton3D) -> int:
+	var changed := 0
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0 or bone >= target.get_bone_count(): continue
+		var name := String(target.get_bone_name(bone))
+		if not name.to_lower().ends_with("_foretwist"): continue
+		var side := "L" if name.to_lower().contains("_l_") else "R"
+		var hand := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("hand_" + side))
+		if hand < 0: continue
+		var twist_rest := target.get_bone_global_rest(bone)
+		var hand_rest := target.get_bone_global_rest(hand)
+		var axis := twist_rest.basis.inverse() * (hand_rest.origin - twist_rest.origin)
+		if axis.length_squared() < 0.00000001: continue
+		var rotation := Transform3D(Basis(axis.normalized(), PI), Vector3.ZERO)
+		skin.set_bind_pose(bind, rotation * skin.get_bind_pose(bind))
+		changed += 1
+	return changed
