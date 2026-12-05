@@ -50,6 +50,10 @@ def main():
         glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if args.all_archi else ('v_ak47', 'v_knife')
         for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
             shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
+        (project / 'assets/models/archi_sleeves').mkdir(parents=True, exist_ok=True)
+        for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
+            shutil.copyfile(ROOT / f'assets/models/archi_sleeves/{name}.glb', project / f'assets/models/archi_sleeves/{name}.glb')
+        shutil.copyfile(ROOT / 'assets/models/archi_sleeves/sleeve.png', project / 'assets/models/archi_sleeves/sleeve.png')
         shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))

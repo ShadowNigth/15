@@ -1,6 +1,7 @@
 extends RefCounted
 ## Uses previously converted Archi Rootns sport gloves for Sport finishes;
-## does not alter the weapon skeleton, clips, or clean agent sleeves.
+## does not alter the weapon skeleton or clips. Matching CT sleeves are used
+## for every agent when present, with fallback to the clean agent sleeves.
 const FLAG := "CS15_ARCHI_GLOVES_EXPERIMENTAL"
 
 static func install(root: Node3D, viewmodel_name: String) -> bool:
@@ -62,6 +63,57 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		copy.global_transform = target.global_transform
 		copy.skeleton = copy.get_path_to(target)
 	root.set_meta("archi_gloves_experimental", true)
+	# Matching source sleeves retain the same rig for every weapon. On failure
+	# the existing agent sleeves stay visible. The glove/AK binds are untouched.
+	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0":
+		install_source_sleeves(root, model_name, assembly)
+	original.free()
+	return true
+
+# Install the user-selected Rootns CT sleeves transactionally. Their CT look is
+# shared across agents; it is not a recreation of each agent's sleeve material.
+static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
+	var base := "res://assets/models/archi_sleeves/"
+	var model_path := base + model_name + ".glb"
+	var texture_path := base + "sleeve.png"
+	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false
+	var packed := load(model_path) as PackedScene
+	var texture := load(texture_path) as Texture2D
+	if packed == null or texture == null: return false
+	var target := assembly.adapter.target
+	var original := packed.instantiate()
+	var copies: Array[MeshInstance3D] = []
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.roughness = 0.8
+	for mesh in SportGloves._find_meshes(original):
+		if mesh.mesh == null or mesh.skin == null:
+			_free(copies); original.free(); return false
+		var skin := SportGloves._mapped_skin(mesh.skin, target)
+		if skin == null:
+			_free(copies); original.free(); return false
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.skin = skin
+		copy.layers = 4
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		copy.set_meta("clean_part", "archi_sleeve")
+		copy.set_meta("archi_sleeve", true)
+		for surface in copy.mesh.get_surface_count(): copy.set_surface_override_material(surface, material)
+		copies.append(copy)
+	if copies.is_empty(): original.free(); return false
+	var clean_meshes: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(assembly, clean_meshes)
+	var agents: Array[MeshInstance3D] = []
+	for mesh in clean_meshes:
+		if mesh.get_meta("clean_part", "") == "agent" and mesh.visible: agents.append(mesh)
+	if agents.is_empty(): _free(copies); original.free(); return false
+	for mesh in agents: mesh.visible = false
+	for copy in copies:
+		root.add_child(copy)
+		copy.global_transform = target.global_transform
+		copy.skeleton = copy.get_path_to(target)
+	root.set_meta("archi_source_sleeves", true)
 	original.free()
 	return true
 

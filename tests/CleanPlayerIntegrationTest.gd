@@ -63,6 +63,23 @@ func run() -> void:
 	GameData.select_glove("amphibious_ft")
 	player._rebuild_viewmodel("ak47")
 	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_gloves_experimental"), "default Sport selection did not install Archi")
+	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_source_sleeves"), "default Sport selection did not install source sleeves")
+	var source_root := player._vm_model_root
+	var source_assembly := source_root.get_meta("clean_view_assembly") as CleanViewAssembly
+	var source_meshes: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(source_root, source_meshes)
+	var visible_source_sleeves := 0
+	for mesh in source_meshes:
+		if mesh.has_meta("archi_sleeve") and mesh.visible: visible_source_sleeves += 1
+		if mesh.get_meta("clean_part", "") == "agent": expect(not mesh.visible, "old sleeves remain visible")
+	expect(visible_source_sleeves > 0, "source sleeves not visible")
+	expect(not preload("res://scripts/rebuild/ArchiSportGloves.gd").install_source_sleeves(source_root, "v_missing_test", source_assembly), "missing sleeve must not install")
+	OS.set_environment("CS15_ARCHI_SLEEVES", "0")
+	player._rebuild_viewmodel("knife")
+	expect(not player._vm_model_root.has_meta("archi_source_sleeves"), "sleeve opt-out ignored")
+	OS.set_environment("CS15_ARCHI_SLEEVES", "")
+	player._rebuild_viewmodel("knife")
+	expect(player._vm_model_root.has_meta("archi_source_sleeves"), "knife source sleeves not installed")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
 	# Archi must fall back safely when the converted asset
 	# is absent from this reduced test project.

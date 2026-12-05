@@ -684,3 +684,25 @@ una sola textura CT perdería la apariencia de los demás agentes. Por ello no s
 ha activado como solución: sigue pendiente ajustar la geometría y validar todos
 los agentes, armas y animaciones. La prueba es reproducible con
 `tools/source/build_archi_sleeve_test.py` y `.github/workflows/cuff-review.yml`.
+
+#### Instalación de la manga Rootns CT solicitada
+
+Tras la comparación, el usuario pidió aplicar esa manga a todas las armas y
+cuchillos. Hay 43 conversiones de manga Rootns CT en
+`assets/models/archi_sleeves/`; las variantes de cuchillo reutilizan el modelo
+`v_knife`. Los recursos se incluyen en `packs/archi_sleeves_000.pak` y el índice
+verifica su SHA-256. Al seleccionar un acabado Sport, la instalación conserva
+los clips y el giro de guante solo en AK. La manga no recibe ese giro. Si falta
+el recurso o falla el mapeo, se conserva la manga clean del agente.
+
+**Limitaciones:** esta elección usa el mismo acabado de manga CT para todos los
+agentes, no preserva sus texturas individuales. El guante puede atravesar la
+manga (visible en el cuchillo) y la abertura de AK no está corregida. Las pruebas
+no certifican agarre, costura, penetración ni todas las poses. Puede desactivarse
+solo la manga Rootns con `CS15_ARCHI_SLEEVES=0`.
+
+Para regenerar desde la revisión `43b46172606a31759637c90378782390f374c1ee`,
+usar `python -m tools.source.build_archi_sleeve_test RUTA/Sport_gloves
+assets/models/archi_sleeves --all` con numpy y Pillow. Para la primera adición
+al pack se utilizó `tools.source.append_sleeve_pack` sobre un pack aislado;
+para cambios posteriores se debe regenerar mediante `python tools/pak.py pack`.

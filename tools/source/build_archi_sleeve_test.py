@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Diagnostic only: convert matching Rootns CT sleeves to selected weapon rigs.
+"""Convert matching Rootns CT sleeves to weapon rigs.
 
 The exported parts use the same source/target foretwist mapping as Sport gloves.
-They are not shipped or applied in game; their compatibility with other agents,
-weapons and poses needs validation. Requires numpy and Pillow.
+--all generates the installed assets. The CT look is shared across agents and
+clipping and full animated compatibility still need review. Requires numpy/Pillow.
 """
 import argparse
 import copy
+import json
 from pathlib import Path
 from PIL import Image
 from tools.source.smd import parse_smd
@@ -18,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('source', type=Path, help='Sport_gloves directory')
     parser.add_argument('output', type=Path)
+    parser.add_argument('--all', action='store_true', help='build every weapon viewmodel')
     args = parser.parse_args()
     refs, rig, inverse = _source_rig(args.source)
     names = {name.lower(): i for i, (name, _) in enumerate(refs[0]['nodes'])}
@@ -35,7 +37,8 @@ def main():
             remapped['triangles'].append((material, [vertices[0], vertices[2], vertices[1]]))
         sleeves.append(remapped)
     args.output.mkdir(parents=True, exist_ok=True)
-    for model in ['v_ak47', 'v_awp', 'v_glock18', 'v_knife']:
+    models = sorted({v['v_model'] for v in json.loads((ROOT / 'data/weapons.json').read_text())['weapons'].values()}) if args.all else ['v_ak47', 'v_awp', 'v_glock18', 'v_knife']
+    for model in models:
         try:
             data, report = _build_model(ROOT / 'assets/models/weapons' / f'{model}.glb', sleeves, rig, inverse, False)
         except AssertionError as error:

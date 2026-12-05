@@ -427,6 +427,7 @@ func install_source_sleeves(root: Node3D, wid: String, rotate_ak: bool) -> bool:
 	return true
 
 func capture_cuff_review(player: PlayerController) -> void:
+	OS.set_environment("CS15_ARCHI_SLEEVES", "0")
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
 	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
@@ -492,8 +493,8 @@ func capture_all_archi(player: PlayerController) -> void:
 
 func capture_all_archi_weapon(player: PlayerController, wid: String, label: String) -> void:
 	player._rebuild_viewmodel(wid)
-	if player._vm_model_root == null or not player._vm_model_root.has_meta("archi_gloves_experimental") or player._vm_anim == null:
-		push_error("Archi runtime missing: " + label)
+	if player._vm_model_root == null or not player._vm_model_root.has_meta("archi_gloves_experimental") or not player._vm_model_root.has_meta("archi_source_sleeves") or player._vm_anim == null:
+		push_error("Archi gloves or source sleeves missing: " + label)
 		failures += 1
 		return
 	var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
