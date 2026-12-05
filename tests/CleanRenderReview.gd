@@ -50,6 +50,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_MOTION_REVIEW") == "1":
+		await capture_motion_review(player)
+		return
 	if OS.get_environment("CLEAN_CUFF_REVIEW") == "1":
 		await capture_cuff_review(player)
 		return
@@ -470,6 +473,43 @@ func capture_cuff_review(player: PlayerController) -> void:
 	print("CLEAN RENDER CAPTURE: ", captured, " cuff review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
+# Samples of existing actual clips only. Frames do not certify grip or collision.
+func capture_motion_review(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	OS.set_environment("CS15_ARCHI_SLEEVES", "")
+	player.class_id = "sas"; player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for spec in [["ak47", ""], ["glock18", ""], ["awp", ""], ["knife", "original"], ["knife", "butterfly"], ["knife", "karambit"], ["knife", "push"]]:
+		var wid := String(spec[0])
+		var id := String(spec[1])
+		if wid == "knife" and not GameData.select_knife(id):
+			failures += 1; continue
+		player._rebuild_viewmodel(wid)
+		var root := player._vm_model_root
+		var label := "knife_" + id if wid == "knife" else wid
+		if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
+			failures += 1; push_error("Motion review missing cosmetics " + label); continue
+		var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+		assembly.set_process(false)
+		var requested := ["idle", "draw", "inspect", "slash", "stab"] if wid == "knife" else ["idle", "draw", "inspect", "shoot", "reload"]
+		for clip in requested:
+			if not player._vm_anim.has_animation(clip):
+				print("MOTION CLIP UNAVAILABLE ", label, "/", clip)
+				continue
+			var animation := player._vm_anim.get_animation(clip)
+			for fraction in [0.0, 0.5, 0.9]:
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(animation.length * float(fraction), true)
+				assembly.adapter.sync_pose()
+				var name := "motion_%s_%s_%02d" % [label, clip, int(fraction * 100)]
+				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid glove skin " + name)
+				await capture(player, name)
+	print("CLEAN RENDER CAPTURE: ", captured, " motion review images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
 func capture_all_archi(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
@@ -591,7 +631,7 @@ func archi_skin_is_finite(root: Node3D) -> bool:
 	var audit := preload("res://tests/CleanWeaponSurfaceAudit.gd").new()
 	var count := 0
 	for mesh in SportGloves._find_meshes(root):
-		if not mesh.has_meta("archi_glove") or not mesh.visible: continue
+		if not (mesh.has_meta("archi_glove") or mesh.has_meta("archi_sleeve")) or not mesh.visible: continue
 		for surface in mesh.mesh.get_surface_count():
 			var vertices: PackedVector3Array = audit.skin_vertices(mesh, mesh.mesh.surface_get_arrays(surface))
 			if vertices.is_empty(): audit.free(); return false

@@ -29,10 +29,13 @@ def main():
     parser.add_argument('--godot', default=str(ROOT / 'tools/godot/godot'))
     parser.add_argument('--render-dir', help='also capture real graphical frames to this directory (requires display)')
     parser.add_argument('--cuff-review', action='store_true', help='compare experimental cuff bindings')
+    parser.add_argument('--motion-review', action='store_true', help='capture representative action frames using installed cosmetics')
+    parser.add_argument('--animation-audit', action='store_true', help='audit animation poses with installed Archi skins on all weapons')
     parser.add_argument('--all-archi', action='store_true', help='capture every weapon and knife with Archi gloves')
     parser.add_argument('--alternate-arms', action='store_true', help='fetch pinned arm candidates and run alternative visual review')
     args = parser.parse_args()
-    if (args.alternate_arms or args.all_archi or args.cuff_review) and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
+    if (args.alternate_arms or args.all_archi or args.cuff_review or args.motion_review) and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
+    if args.motion_review: args.all_archi = True
     with tempfile.TemporaryDirectory(prefix='clean-real-player-') as temp:
         project = Path(temp)
         for name in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/models/clean_arms'):
@@ -40,25 +43,25 @@ def main():
         for folder in ('assets/models/weapons', 'assets/models/native_view', 'assets/textures/clean_gloves', 'assets/polish', 'tests'):
             (project / folder).mkdir(parents=True, exist_ok=True)
         weapon_names = {'v_ak47', 'v_glock18', 'v_awp', 'v_knife'}
-        if args.all_archi:
+        if args.all_archi or args.animation_audit:
             weapon_names.update(v['v_model'] for v in json.loads((ROOT / 'data/weapons.json').read_text())['weapons'].values())
             weapon_names.update(v['v_model'] for v in json.loads((ROOT / 'data/knife_models.json').read_text())['options'])
         for name in sorted(weapon_names):
             shutil.copyfile(ROOT / f'assets/models/weapons/{name}.glb', project / f'assets/models/weapons/{name}.glb')
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
         (project / 'assets/models/sport_gloves').mkdir(parents=True, exist_ok=True)
-        glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if args.all_archi else ('v_ak47', 'v_knife')
+        glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if (args.all_archi or args.animation_audit) else ('v_ak47', 'v_knife')
         for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
             shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
         (project / 'assets/models/archi_sleeves').mkdir(parents=True, exist_ok=True)
-        sleeve_names = sorted(weapon_names) if args.all_archi else (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names)
+        sleeve_names = sorted(weapon_names) if (args.all_archi or args.animation_audit) else (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names)
         for name in sleeve_names:
             shutil.copyfile(ROOT / f'assets/models/archi_sleeves/{name}.glb', project / f'assets/models/archi_sleeves/{name}.glb')
         shutil.copyfile(ROOT / 'assets/models/archi_sleeves/sleeve.png', project / 'assets/models/archi_sleeves/sleeve.png')
         shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))
-        for p in ('tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'tests/CleanWeaponSurfaceAudit.gd', 'tests/CleanSurfaceGripProbe.gd', 'project.godot', 'icon.png'):
+        for p in ('tests/ArchiAnimationAudit.gd', 'tests/ArchiAnimationAudit.tscn', 'tests/CleanPlayerIntegrationTest.gd', 'tests/CleanPlayerIntegrationTest.tscn', 'tests/CleanViewerIntegrationTest.gd', 'tests/CleanViewerIntegrationTest.tscn', 'tests/CleanRenderReview.gd', 'tests/CleanRenderReview.tscn', 'tests/CleanWeaponSurfaceAudit.gd', 'tests/CleanSurfaceGripProbe.gd', 'project.godot', 'icon.png'):
             shutil.copyfile(ROOT / p, project / p)
         for p in ('muzzle_fire.png',):
             file = ROOT / 'assets/polish' / p
@@ -113,10 +116,15 @@ def main():
         marker = next((line for line in output.splitlines() if 'CLEAN VIEWER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing viewer result:\n' + output[-16000:])
         print(marker)
+        if args.animation_audit:
+            output = run([args.godot, '--headless', '--path', str(project), 'res://tests/ArchiAnimationAudit.tscn'], 1200)
+            marker = next((line for line in output.splitlines() if 'ARCHI ANIMATION AUDIT:' in line), '')
+            if not marker: raise RuntimeError('Missing animation audit result:\n' + output[-16000:])
+            print(marker)
         if args.render_dir:
             destination = Path(args.render_dir).resolve()
             destination.mkdir(parents=True, exist_ok=True)
-            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0', CLEAN_ALL_ARCHI='1' if args.all_archi else '0', CLEAN_CUFF_REVIEW='1' if args.cuff_review else '0')
+            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0', CLEAN_ALL_ARCHI='1' if args.all_archi else '0', CLEAN_CUFF_REVIEW='1' if args.cuff_review else '0', CLEAN_MOTION_REVIEW='1' if args.motion_review else '0')
             command = [args.godot, '--path', str(project), '--audio-driver', 'Dummy', '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--resolution', '960x540', 'res://tests/CleanRenderReview.tscn']
             result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1200, env=env)
             if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
@@ -125,6 +133,8 @@ def main():
             marker = next((line for line in result.stdout.splitlines() if 'CLEAN RENDER CAPTURE:' in line), '')
             if not marker: raise RuntimeError('Missing capture marker:\n' + result.stdout[-16000:])
             print(marker)
+            for line in result.stdout.splitlines():
+                if 'MOTION CLIP UNAVAILABLE' in line: print(line)
         print('PASS PlayerController and MainMenu wiring only; visual review and full gameplay still required.')
 
 
