@@ -262,7 +262,7 @@ def _build_model(model_path, references, rig, source_inverse, validate_glove_bou
     if winding_mean < 0.75 or winding_positive < 0.90:
         raise AssertionError("%s has inward glove faces: mean normal alignment %.4f, positive %.2f%%" %
                              (model_path.name, winding_mean, winding_positive * 100.0))
-    return glb, {"vertices": int(len(generated_points)), "triangles": 9900,
+    return glb, {"vertices": int(len(generated_points)), "triangles": sum(len(bucket["i"]) // 3 for bucket in buckets.values()),
                  "axis_error_deg": axis_error, "bounds_delta_m": bounds_delta,
                  "winding_mean": winding_mean, "winding_positive": winding_positive}
 

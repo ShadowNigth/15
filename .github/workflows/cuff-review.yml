@@ -19,9 +19,12 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
       - name: Prepare source sleeve comparison
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/ShadowNigth/archi.git /tmp/archi-sleeve-source
+          git init -q /tmp/archi-sleeve-source
+          git -C /tmp/archi-sleeve-source remote add origin https://github.com/ShadowNigth/archi.git
+          git -C /tmp/archi-sleeve-source sparse-checkout init --cone
           git -C /tmp/archi-sleeve-source sparse-checkout set 'Sport_gloves/Rootns Rig'
-          test "$(git -C /tmp/archi-sleeve-source rev-parse HEAD)" = '43b46172606a31759637c90378782390f374c1ee'
+          git -C /tmp/archi-sleeve-source fetch -q --depth 1 origin 43b46172606a31759637c90378782390f374c1ee
+          git -C /tmp/archi-sleeve-source checkout -q --detach FETCH_HEAD
           python3 -m venv /tmp/cuff-venv
           /tmp/cuff-venv/bin/pip -q install numpy pillow
           /tmp/cuff-venv/bin/python -m tools.source.build_archi_sleeve_test /tmp/archi-sleeve-source/Sport_gloves /tmp/cuff-source-sleeves

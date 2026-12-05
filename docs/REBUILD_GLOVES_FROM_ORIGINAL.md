@@ -666,3 +666,21 @@ la manga desde las fuentes, manteniendo orientación y animación, y después
 comprobar ambos lados en todos los modelos y fases de movimiento. Referencia de
 pruebas: `docs/clean_view_evidence/cuff_review_status.txt` y capturas
 `cuff_original_*`/`cuff_rigid_*`.
+
+#### Ensayo de mangas Rootns originales
+
+Se convirtió para diagnóstico `Ct Arms/ct_1.smd`, `ct_2.smd`, `ct_3.smd`
+y `sleeve.bmp` del mismo rig Rootns que los guantes. Es una prueba aislada,
+no sustituye las mangas de los agentes en el juego. Las referencias tienen
+esqueletos distintos en orden y tamaño, y se remapearon por nombre al rig del
+guante; se respetó el winding según el determinante del target. Se compararon
+cuatro armas, ambos lados y tres puntos de inspección del cuchillo, con y sin
+rotación de la manga en AK. 84 capturas; 1450 y 59 checks sin fallos.
+
+Resultado visual: la manga de la misma fuente cubre gran parte del puño, pero
+quedan fragmentos del guante atravesando la tela en el cuchillo; girar la manga
+no corrige la deformación propia del puño de AK. Además sustituir las mangas por
+una sola textura CT perdería la apariencia de los demás agentes. Por ello no se
+ha activado como solución: sigue pendiente ajustar la geometría y validar todos
+los agentes, armas y animaciones. La prueba es reproducible con
+`tools/source/build_archi_sleeve_test.py` y `.github/workflows/cuff-review.yml`.
