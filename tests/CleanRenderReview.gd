@@ -50,6 +50,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_CUFF_REVIEW") == "1":
+		await capture_cuff_review(player)
+		return
 	if OS.get_environment("CLEAN_ALL_ARCHI") == "1":
 		await capture_all_archi(player)
 		return
@@ -385,6 +388,45 @@ func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, 
 	camera.queue_free()
 
 # Isolated comparison only; candidates are neither installed nor distributed.
+func capture_cuff_review(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
+	player.class_id = "sas"
+	player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for variant in ["original", "rigid"]:
+		OS.set_environment("CS15_ARCHI_CUFF_RIGID_TEST", "1" if variant == "rigid" else "0")
+		for wid in ["ak47", "glock18", "awp", "knife"]:
+			player._rebuild_viewmodel(wid)
+			if player._vm_model_root == null or not player._vm_model_root.has_meta("archi_gloves_experimental") or player._vm_anim == null:
+				push_error("Cuff review missing Archi: " + wid)
+				failures += 1
+				continue
+			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+			assembly.set_process(false)
+			var clips := ["idle", "inspect"] if wid == "knife" else ["idle"]
+			for clip in clips:
+				if not player._vm_anim.has_animation(clip):
+					failures += 1
+					push_error("Cuff review missing clip: " + wid + "/" + clip)
+					continue
+				for fraction in ([0.25, 0.5, 0.75] if clip == "inspect" else [0.5]):
+					player._vm_anim.play(clip); player._vm_anim.pause()
+					player._vm_anim.seek(player._vm_anim.get_animation(clip).length * float(fraction), true)
+					assembly.adapter.sync_pose()
+					var label := "cuff_%s_%s_%s_%02d" % [variant, wid, clip, int(fraction * 100)]
+					if not archi_skin_is_finite(player._vm_model_root):
+						failures += 1
+						push_error("Invalid cuff vertices " + label)
+					await capture(player, label)
+					await capture_archi_angle(player, assembly, label, "R", "side", Vector3(-0.22, 0.04, 0.05))
+					await capture_archi_angle(player, assembly, label, "L", "side", Vector3(-0.22, 0.04, 0.05))
+	OS.set_environment("CS15_ARCHI_CUFF_RIGID_TEST", "0")
+	print("CLEAN RENDER CAPTURE: ", captured, " cuff review images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
 func capture_all_archi(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")

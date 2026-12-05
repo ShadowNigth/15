@@ -27,6 +27,10 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		# hard turn visibly opens seams and is not a finished correction.
 		if model_name == "v_ak47":
 			flip_twist_binds(skin, target)
+		# Diagnostic only: make the cuff follow the hand without changing its
+		# rest position. The AK turn above is deliberately preserved.
+		if OS.get_environment("CS15_ARCHI_CUFF_RIGID_TEST") == "1":
+			stabilize_cuff_binds(skin, target)
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
@@ -82,5 +86,25 @@ static func flip_twist_binds(skin: Skin, target: Skeleton3D) -> int:
 		if axis.length_squared() < 0.00000001: continue
 		var rotation := Transform3D(Basis(axis.normalized(), PI), Vector3.ZERO)
 		skin.set_bind_pose(bind, rotation * skin.get_bind_pose(bind))
+		changed += 1
+	return changed
+
+# Experimental: preserve the rest-space cuff geometry while parenting the two
+# foretwist skin binds to their hand. It does not change the skeleton or clips.
+# This cannot repair already split rest vertices or sleeve intersections.
+static func stabilize_cuff_binds(skin: Skin, target: Skeleton3D) -> int:
+	var changed := 0
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0 or bone >= target.get_bone_count(): continue
+		var name := String(target.get_bone_name(bone)).to_lower()
+		if not name.ends_with("_foretwist"): continue
+		var side := "L" if name.contains("_l_") else "R"
+		var hand := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("hand_" + side))
+		if hand < 0: continue
+		var twist_rest := target.get_bone_global_rest(bone)
+		var hand_rest := target.get_bone_global_rest(hand)
+		skin.set_bind_pose(bind, hand_rest.affine_inverse() * twist_rest * skin.get_bind_pose(bind))
+		skin.set_bind_bone(bind, hand)
 		changed += 1
 	return changed

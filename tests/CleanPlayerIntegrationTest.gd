@@ -96,6 +96,27 @@ func run() -> void:
 				expect(differs == (wid == "ak47" and name.ends_with("_foretwist")), "unexpected bind change for " + wid + "/" + name)
 			expect(changed_binds == (2 if wid == "ak47" else 0), "unexpected cuff bind count for " + wid)
 		original_scene.free()
+	# Cuff experiment must retain each foretwist bind's rest-space transform.
+	for wid in ["ak47", "knife"]:
+		player._rebuild_viewmodel(wid)
+		var root := player._vm_model_root
+		var target := (root.get_meta("clean_view_assembly") as CleanViewAssembly).adapter.target
+		var mesh: MeshInstance3D
+		for item in SportGloves._find_meshes(root):
+			if item.has_meta("archi_glove"): mesh = item; break
+		if mesh == null: expect(false, "missing cuff test mesh"); continue
+		var original := mesh.skin
+		var stabilized := original.duplicate() as Skin
+		var changed: int = preload("res://scripts/rebuild/ArchiSportGloves.gd").stabilize_cuff_binds(stabilized, target)
+		expect(changed == 2, "expected two cuff binds " + wid)
+		for i in original.get_bind_count():
+			var before := original.get_bind_bone(i)
+			var after := stabilized.get_bind_bone(i)
+			var name := String(target.get_bone_name(before)).to_lower()
+			if name.ends_with("_foretwist"):
+				expect(target.get_bone_global_rest(before) * original.get_bind_pose(i) == target.get_bone_global_rest(after) * stabilized.get_bind_pose(i) or (target.get_bone_global_rest(before) * original.get_bind_pose(i)).is_equal_approx(target.get_bone_global_rest(after) * stabilized.get_bind_pose(i)), "cuff rest transform changed")
+			else:
+				expect(before == after and original.get_bind_pose(i).is_equal_approx(stabilized.get_bind_pose(i)), "non-cuff bind changed")
 	# Check that the diagnostic only modifies foretwist inverse binds.
 	player._rebuild_viewmodel("ak47")
 	var archi_mesh: MeshInstance3D
