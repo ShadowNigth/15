@@ -644,3 +644,25 @@ no demuestra agarre, costuras cerradas, colisiones, inspección o caminata. La
 costura de AK y los agarres siguen pendientes de corrección. Los guantes usan
 mangas clean existentes, no las mangas Archi. Las capturas anteriores de la
 revisión reducida pueden mostrar cuchillos blancos si faltaban sus texturas.
+
+### Diagnóstico de los extremos de guantes (revisión de puños)
+
+Se compararon las muñecas de AK, AWP, Glock y cuchillo, incluyendo idle y tres
+momentos de inspección del cuchillo. Los guantes Rootns convertidos y las mangas
+clean de agentes proceden de rigs distintos: en las imágenes se observan bordes
+desplazados o atravesados. En AK permanece además la deformación derivada del
+medio giro de los binds ForeTwist que solicitó el usuario.
+
+Se probó `CS15_ARCHI_CUFF_RIGID_TEST=1`, que remapea los binds ForeTwist a la
+mano conservando su transformación de reposo y el giro exclusivo de AK. La prueba
+no resolvió la unión: en el cuchillo cambia la forma del borde y sigue solapándose
+con la manga; en la AK no corrige la abertura. Por tanto permanece desactivada y
+no debe considerarse una solución. Las comprobaciones de binds/valores finitos
+no certifican continuidad, colisiones, ni calidad visual. La revisión de cuatro
+modelos tampoco demuestra que el resto de modelos o poses estén corregidos.
+
+La corrección requiere reconstruir y ajustar conjuntamente el borde del guante y
+la manga desde las fuentes, manteniendo orientación y animación, y después
+comprobar ambos lados en todos los modelos y fases de movimiento. Referencia de
+pruebas: `docs/clean_view_evidence/cuff_review_status.txt` y capturas
+`cuff_original_*`/`cuff_rigid_*`.
