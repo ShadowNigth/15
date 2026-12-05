@@ -950,7 +950,7 @@ func _prepare_viewmodel_materials(n: Node, native_arms: bool = false) -> void:
 		var mi := n as MeshInstance3D
 		mi.layers = 4  # Visual Layer 3: rendered exclusively by _vm_camera!
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mi.has_meta("native_view_cosmetic") or mi.has_meta("clean_source"):
+		if mi.has_meta("native_view_cosmetic") or mi.has_meta("clean_source") or mi.has_meta("archi_sleeve"):
 			return
 		if mi.mesh:
 			for s in range(mi.mesh.get_surface_count()):

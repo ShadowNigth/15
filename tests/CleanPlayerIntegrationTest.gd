@@ -70,7 +70,10 @@ func run() -> void:
 	CleanViewAssembly.meshes(source_root, source_meshes)
 	var visible_source_sleeves := 0
 	for mesh in source_meshes:
-		if mesh.has_meta("archi_sleeve") and mesh.visible: visible_source_sleeves += 1
+		if mesh.has_meta("archi_sleeve") and mesh.visible:
+			visible_source_sleeves += 1
+			var material := mesh.get_active_material(0) as BaseMaterial3D
+			expect(material != null and material.albedo_texture != null and material.roughness >= 0.79 and material.metallic == 0.0, "source sleeve material was restyled as weapon")
 		if mesh.get_meta("clean_part", "") == "agent": expect(not mesh.visible, "old sleeves remain visible")
 	expect(visible_source_sleeves > 0, "source sleeves not visible")
 	expect(not preload("res://scripts/rebuild/ArchiSportGloves.gd").install_source_sleeves(source_root, "v_missing_test", source_assembly), "missing sleeve must not install")
