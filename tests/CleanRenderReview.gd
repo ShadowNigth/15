@@ -495,9 +495,9 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 	player.class_id = "sas"; player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for shrink in ["", "0.90", "0.80"]:
+	for shrink in ["1.00", "0.90", "0.80"]:
 		OS.set_environment("CS15_ARCHI_CUFF_SHRINK_TEST", shrink)
-		var amount := "100" if shrink.is_empty() else str(int(float(shrink) * 100.0))
+		var amount := str(int(float(shrink) * 100.0))
 		for spec in [["ak47", ""], ["awp", ""], ["knife", "original"], ["knife", "push"]]:
 			var wid := String(spec[0]); var id := String(spec[1])
 			if wid == "knife" and not GameData.select_knife(id): failures += 1; continue

@@ -32,10 +32,6 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		# rest position. The AK turn above is deliberately preserved.
 		if OS.get_environment("CS15_ARCHI_CUFF_RIGID_TEST") == "1":
 			stabilize_cuff_binds(skin, target)
-		# Diagnostic only: do not modify finger or hand bindings.
-		var shrink := OS.get_environment("CS15_ARCHI_CUFF_SHRINK_TEST")
-		if shrink.is_valid_float():
-			shrink_cuff_binds(skin, target, clampf(float(shrink), 0.75, 1.0))
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
@@ -69,8 +65,15 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	root.set_meta("archi_gloves_experimental", true)
 	# Matching source sleeves retain the same rig for every weapon. On failure
 	# the existing agent sleeves stay visible. The glove/AK binds are untouched.
-	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0":
-		install_source_sleeves(root, viewmodel_name, assembly)
+	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0" and install_source_sleeves(root, viewmodel_name, assembly):
+		# Reduce cuff-to-sleeve poke-through. Only foretwist binds change; the
+		# knife has no added rotation, and the AK half-turn is retained. Fallback
+		# sleeves are deliberately untouched. The comparison flag is diagnostic.
+		var diagnostic := OS.get_environment("CS15_ARCHI_CUFF_SHRINK_TEST")
+		var radial_scale := clampf(float(diagnostic), 0.75, 1.0) if diagnostic.is_valid_float() else 0.9
+		if radial_scale < 1.0:
+			for copy in copies: shrink_cuff_binds(copy.skin, target, radial_scale)
+			root.set_meta("archi_cuff_radial_fit", radial_scale)
 	original.free()
 	return true
 
@@ -165,8 +168,8 @@ static func stabilize_cuff_binds(skin: Skin, target: Skeleton3D) -> int:
 		changed += 1
 	return changed
 
-# Radial cuff experiment, centered on the foretwist axis. It only changes
-# ForeTwist inverse binds and is OFF by default; it does not change finger poses.
+# Radial cuff fit, centered on the foretwist axis. It changes only ForeTwist
+# inverse binds and does not change finger poses; not a guarantee of no clipping.
 static func shrink_cuff_binds(skin: Skin, target: Skeleton3D, scale: float) -> int:
 	var changed := 0
 	for bind in skin.get_bind_count():

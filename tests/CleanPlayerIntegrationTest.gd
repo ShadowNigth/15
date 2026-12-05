@@ -64,6 +64,7 @@ func run() -> void:
 	player._rebuild_viewmodel("ak47")
 	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_gloves_experimental"), "default Sport selection did not install Archi")
 	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_source_sleeves"), "default Sport selection did not install source sleeves")
+	expect(player._vm_model_root.has_meta("archi_cuff_radial_fit"), "default cuff fit missing")
 	var source_root := player._vm_model_root
 	var source_assembly := source_root.get_meta("clean_view_assembly") as CleanViewAssembly
 	var source_meshes: Array[MeshInstance3D] = []
@@ -80,6 +81,7 @@ func run() -> void:
 	OS.set_environment("CS15_ARCHI_SLEEVES", "0")
 	player._rebuild_viewmodel("knife")
 	expect(not player._vm_model_root.has_meta("archi_source_sleeves"), "sleeve opt-out ignored")
+	expect(not player._vm_model_root.has_meta("archi_cuff_radial_fit"), "cuff fit applied without source sleeves")
 	OS.set_environment("CS15_ARCHI_SLEEVES", "")
 	player._rebuild_viewmodel("knife")
 	expect(player._vm_model_root.has_meta("archi_source_sleeves"), "knife source sleeves not installed")
@@ -93,8 +95,8 @@ func run() -> void:
 		if player._vm_model_root != null:
 			var asset_exists := ResourceLoader.exists("res://assets/models/sport_gloves/v_" + wid + ".glb")
 			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == asset_exists, "incorrect Archi install/fallback for " + wid)
-	# Compare installed bindings to the original converted GLBs: only the AK's
-	# two foretwist bones may be changed, and no knife bone may be changed.
+	# Compare normal installed skin to original: only the two cuff binds change.
+	# The knife gets radial scaling only; AK retains its 180 degree turn first.
 	for wid in ["ak47", "knife"]:
 		player._rebuild_viewmodel(wid)
 		var root := player._vm_model_root
@@ -108,13 +110,17 @@ func run() -> void:
 		expect(installed_mesh != null and not original_meshes.is_empty(), "missing Archi binding test mesh " + wid)
 		if installed_mesh != null and not original_meshes.is_empty():
 			var original := SportGloves._mapped_skin(original_meshes[0].skin, target)
+			var expected := original.duplicate() as Skin
+			if wid == "ak47": preload("res://scripts/rebuild/ArchiSportGloves.gd").flip_twist_binds(expected, target)
+			preload("res://scripts/rebuild/ArchiSportGloves.gd").shrink_cuff_binds(expected, target, 0.9)
 			var changed_binds := 0
 			for i in original.get_bind_count():
 				var name := String(target.get_bone_name(original.get_bind_bone(i))).to_lower()
 				var differs := not installed_mesh.skin.get_bind_pose(i).is_equal_approx(original.get_bind_pose(i))
 				if differs: changed_binds += 1
-				expect(differs == (wid == "ak47" and name.ends_with("_foretwist")), "unexpected bind change for " + wid + "/" + name)
-			expect(changed_binds == (2 if wid == "ak47" else 0), "unexpected cuff bind count for " + wid)
+				expect(differs == name.ends_with("_foretwist"), "unexpected bind change for " + wid + "/" + name)
+				expect(installed_mesh.skin.get_bind_pose(i).is_equal_approx(expected.get_bind_pose(i)), "unexpected transform for " + wid + "/" + name)
+			expect(changed_binds == 2, "unexpected cuff bind count for " + wid)
 		original_scene.free()
 	# Cuff experiment must retain each foretwist bind's rest-space transform.
 	for wid in ["ak47", "knife"]:
