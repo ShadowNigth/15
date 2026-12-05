@@ -157,7 +157,7 @@ def _original_glove_bounds(document, binary):
     return vertices.min(axis=0), vertices.max(axis=0)
 
 
-def _build_model(model_path, references, rig, source_inverse):
+def _build_model(model_path, references, rig, source_inverse, validate_glove_bounds=True):
     document, binary = read_glb(str(model_path))
     target_names, target_globals, armature = _target(document, binary)
     axis_row, axis_error = _axis_calibration(references, rig, target_names, document["nodes"])
@@ -254,7 +254,7 @@ def _build_model(model_path, references, rig, source_inverse):
     original_min, original_max = _original_glove_bounds(document, binary)
     bounds_delta = float(max(np.max(np.abs(generated_points.min(axis=0) - original_min)),
                              np.max(np.abs(generated_points.max(axis=0) - original_max))))
-    if bounds_delta > 0.035:
+    if validate_glove_bounds and bounds_delta > 0.035:
         raise AssertionError("%s glove bounds differ from the original by %.4fm" % (model_path.name, bounds_delta))
     winding = np.concatenate(winding_samples)
     winding_mean = float(winding.mean())

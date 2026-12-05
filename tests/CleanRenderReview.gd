@@ -388,6 +388,44 @@ func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, 
 	camera.queue_free()
 
 # Isolated comparison only; candidates are neither installed nor distributed.
+# Diagnostic matching sleeves from the same Archi source. No production path.
+func install_source_sleeves(root: Node3D, wid: String, rotate_ak: bool) -> bool:
+	var model := String((GameData.weapons.get(wid, {}) as Dictionary).get("v_model", ""))
+	var path := "res://assets/models/archi_sleeve_test/" + model + ".glb"
+	var packed := load(path) as PackedScene
+	var texture := load("res://assets/models/archi_sleeve_test/sleeve.png") as Texture2D
+	if packed == null or texture == null: return false
+	var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+	var target := assembly.adapter.target
+	var original := packed.instantiate()
+	var copies: Array[MeshInstance3D] = []
+	for mesh in SportGloves._find_meshes(original):
+		if mesh.mesh == null or mesh.skin == null: original.free(); return false
+		var skin := SportGloves._mapped_skin(mesh.skin, target)
+		if skin == null: original.free(); return false
+		if rotate_ak and model == "v_ak47": preload("res://scripts/rebuild/ArchiSportGloves.gd").flip_twist_binds(skin, target)
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh
+		copy.skin = skin
+		copy.layers = 4
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = texture
+		material.roughness = 0.8
+		for surface in copy.mesh.get_surface_count(): copy.set_surface_override_material(surface, material)
+		copies.append(copy)
+	if copies.is_empty(): original.free(); return false
+	var existing: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(assembly, existing)
+	for mesh in existing:
+		if mesh.get_meta("clean_part", "") == "agent": mesh.visible = false
+	for copy in copies:
+		root.add_child(copy)
+		copy.global_transform = target.global_transform
+		copy.skeleton = copy.get_path_to(target)
+	original.free()
+	return true
+
 func capture_cuff_review(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
@@ -396,7 +434,7 @@ func capture_cuff_review(player: PlayerController) -> void:
 	player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["original", "rigid"]:
+	for variant in ["original", "rigid", "source_sleeve", "source_sleeve_akturn"]:
 		OS.set_environment("CS15_ARCHI_CUFF_RIGID_TEST", "1" if variant == "rigid" else "0")
 		for wid in ["ak47", "glock18", "awp", "knife"]:
 			player._rebuild_viewmodel(wid)
@@ -406,6 +444,10 @@ func capture_cuff_review(player: PlayerController) -> void:
 				continue
 			var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
 			assembly.set_process(false)
+			if variant.begins_with("source_sleeve") and not install_source_sleeves(player._vm_model_root, wid, variant == "source_sleeve_akturn"):
+				push_error("Unable to install diagnostic sleeves: " + wid)
+				failures += 1
+				continue
 			var clips := ["idle", "inspect"] if wid == "knife" else ["idle"]
 			for clip in clips:
 				if not player._vm_anim.has_animation(clip):

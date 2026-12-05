@@ -89,6 +89,8 @@ def main():
             for name in names: copy_paths(catalog.get(name, {}))
             if args.all_archi:
                 copy_paths(json.loads((ROOT / 'data/weapon_skins.json').read_text()))
+        if args.cuff_review and os.environ.get('CUFF_SLEEVES_DIR'):
+            shutil.copytree(os.environ['CUFF_SLEEVES_DIR'], project / 'assets/models/archi_sleeve_test')
         if args.alternate_arms:
             import importlib.util
             spec = importlib.util.spec_from_file_location('alternative_arms', ROOT / 'tools/source/prepare_alternative_arms.py')
