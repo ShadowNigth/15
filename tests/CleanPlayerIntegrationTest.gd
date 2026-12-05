@@ -64,7 +64,8 @@ func run() -> void:
 		player._rebuild_viewmodel(wid)
 		expect(player._vm_model_root != null and player._vm_model_root.has_meta("clean_view_assembly"), "missing clean rig in Archi test")
 		if player._vm_model_root != null:
-			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == (wid != "glock18"), "incorrect Archi install/fallback for " + wid)
+			var asset_exists := ResourceLoader.exists("res://assets/models/sport_gloves/v_" + wid + ".glb")
+			expect(player._vm_model_root.has_meta("archi_gloves_experimental") == asset_exists, "incorrect Archi install/fallback for " + wid)
 	# Compare installed bindings to the original converted GLBs: only the AK's
 	# two foretwist bones may be changed, and no knife bone may be changed.
 	for wid in ["ak47", "knife"]:

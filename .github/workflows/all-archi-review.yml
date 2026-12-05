@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/all-archi-review.yml'
+      - 'tests/CleanPlayerIntegrationTest.gd'
 permissions:
   contents: write
 jobs:
