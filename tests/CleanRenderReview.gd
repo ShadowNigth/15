@@ -54,6 +54,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_MOTION_BASELINE") == "1":
+		await capture_motion_baseline(player)
+		return
 	if OS.get_environment("CLEAN_MOTION_REVIEW") == "1":
 		await capture_motion_review(player)
 		return
@@ -478,6 +481,30 @@ func capture_cuff_review(player: PlayerController) -> void:
 	get_tree().quit(1 if failures else 0)
 
 # Samples of existing actual clips only. Frames do not certify grip or collision.
+# Paired frames in the previous rig, to distinguish offscreen source clips
+# from a cosmetic-regression hypothesis. This does not validate playback timing.
+func capture_motion_baseline(player: PlayerController) -> void:
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
+	player.class_id = "sas"; player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for spec in [["ak47", "", "draw", 0.0], ["glock18", "", "draw", 0.0], ["awp", "", "draw", 0.0], ["knife", "original", "draw", 0.0], ["knife", "original", "slash1", 0.5], ["knife", "original", "stab", 0.5], ["knife", "butterfly", "draw", 0.0], ["knife", "butterfly", "slash1", 0.0], ["knife", "butterfly", "slash1", 0.5], ["knife", "butterfly", "stab", 0.5], ["knife", "karambit", "draw", 0.0], ["knife", "push", "draw", 0.0]]:
+		var wid := String(spec[0]); var id := String(spec[1]); var clip := String(spec[2]); var fraction := float(spec[3])
+		if wid == "knife" and not GameData.select_knife(id): failures += 1; continue
+		player._rebuild_viewmodel(wid)
+		var root := player._vm_model_root
+		var label := "knife_" + id if wid == "knife" else wid
+		if root == null or player._vm_anim == null or not player._vm_anim.has_animation(clip):
+			failures += 1; push_error("Baseline clip missing " + label + "/" + clip); continue
+		player._vm_anim.play(clip); player._vm_anim.pause()
+		player._vm_anim.seek(player._vm_anim.get_animation(clip).length * fraction, true)
+		if root.has_meta("native_view_rig"):
+			(root.get_meta("native_view_rig") as NativeViewRig).sync_pose()
+		await capture(player, "baseline_%s_%s_%02d" % [label, clip, int(fraction * 100)], true)
+	print("CLEAN RENDER CAPTURE: ", captured, " baseline images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
 func capture_motion_review(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
