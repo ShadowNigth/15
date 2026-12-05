@@ -28,20 +28,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--godot', default=str(ROOT / 'tools/godot/godot'))
     parser.add_argument('--render-dir', help='also capture real graphical frames to this directory (requires display)')
+    parser.add_argument('--all-archi', action='store_true', help='capture every weapon and knife with Archi gloves')
     parser.add_argument('--alternate-arms', action='store_true', help='fetch pinned arm candidates and run alternative visual review')
     args = parser.parse_args()
-    if args.alternate_arms and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
+    if (args.alternate_arms or args.all_archi) and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
     with tempfile.TemporaryDirectory(prefix='clean-real-player-') as temp:
         project = Path(temp)
         for name in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/models/clean_arms'):
             shutil.copytree(ROOT / name, project / name, ignore=shutil.ignore_patterns('*.import', '__pycache__'))
         for folder in ('assets/models/weapons', 'assets/models/native_view', 'assets/textures/clean_gloves', 'assets/polish', 'tests'):
             (project / folder).mkdir(parents=True, exist_ok=True)
-        for name in ('v_ak47', 'v_glock18', 'v_awp', 'v_knife'):
+        weapon_names = {'v_ak47', 'v_glock18', 'v_awp', 'v_knife'}
+        if args.all_archi:
+            weapon_names.update(v['v_model'] for v in json.loads((ROOT / 'data/weapons.json').read_text())['weapons'].values())
+            weapon_names.update(v['v_model'] for v in json.loads((ROOT / 'data/knife_models.json').read_text())['options'])
+        for name in sorted(weapon_names):
             shutil.copyfile(ROOT / f'assets/models/weapons/{name}.glb', project / f'assets/models/weapons/{name}.glb')
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
         (project / 'assets/models/sport_gloves').mkdir(parents=True, exist_ok=True)
-        for name in ('v_ak47', 'v_knife'):
+        glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if args.all_archi else ('v_ak47', 'v_knife')
+        for name in glove_names:
             shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
         shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         for name in ('amphibious_ft', '5033_10078'):
@@ -60,7 +66,7 @@ def main():
             # Copy the same HD maps used by the player for these four weapons.
             catalog = json.loads((ROOT / 'data/archi_materials.json').read_text())['materials']
             names = set()
-            for name in ('v_ak47', 'v_glock18', 'v_awp', 'v_knife'):
+            for name in sorted(weapon_names):
                 with (ROOT / f'assets/models/weapons/{name}.glb').open('rb') as file:
                     file.read(12)
                     length, _ = struct.unpack('<II', file.read(8))
@@ -100,9 +106,9 @@ def main():
         if args.render_dir:
             destination = Path(args.render_dir).resolve()
             destination.mkdir(parents=True, exist_ok=True)
-            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0')
+            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0', CLEAN_ALL_ARCHI='1' if args.all_archi else '0')
             command = [args.godot, '--path', str(project), '--audio-driver', 'Dummy', '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--resolution', '960x540', 'res://tests/CleanRenderReview.tscn']
-            result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600, env=env)
+            result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1200, env=env)
             if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):
                 diagnostics = '\n'.join(line for line in result.stdout.splitlines() if 'ERROR:' in line or 'Error:' in line or 'failed' in line.lower())
                 raise RuntimeError(f'Graphical capture failed ({result.returncode}):\n{diagnostics}\n{result.stdout[-16000:]}')

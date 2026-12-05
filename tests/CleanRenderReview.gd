@@ -50,6 +50,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_ALL_ARCHI") == "1":
+		await capture_all_archi(player)
+		return
 	if OS.get_environment("CLEAN_ALTERNATE_ARMS") == "1":
 		await capture_alternative_arms(player)
 		return
@@ -380,6 +383,47 @@ func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, 
 	camera.queue_free()
 
 # Isolated comparison only; candidates are neither installed nor distributed.
+func capture_all_archi(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
+	player.class_id = "sas"
+	player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for wid in GameData.weapons:
+		if wid == "knife": continue
+		await capture_all_archi_weapon(player, wid, wid)
+	for raw in GameData.get_knife_options():
+		var id := String((raw as Dictionary).get("id", ""))
+		if not GameData.select_knife(id):
+			push_error("Knife selection failed: " + id)
+			failures += 1
+			continue
+		await capture_all_archi_weapon(player, "knife", "knife_" + id)
+	print("CLEAN RENDER CAPTURE: ", captured, " all-weapon Archi images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
+func capture_all_archi_weapon(player: PlayerController, wid: String, label: String) -> void:
+	player._rebuild_viewmodel(wid)
+	if player._vm_model_root == null or not player._vm_model_root.has_meta("archi_gloves_experimental") or player._vm_anim == null:
+		push_error("Archi runtime missing: " + label)
+		failures += 1
+		return
+	var assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+	assembly.set_process(false)
+	if not player._vm_anim.has_animation("idle"):
+		push_error("Idle animation missing: " + label)
+		failures += 1
+		return
+	player._vm_anim.play("idle")
+	player._vm_anim.pause()
+	player._vm_anim.seek(player._vm_anim.get_animation("idle").length * 0.5, true)
+	assembly.adapter.sync_pose()
+	if not archi_skin_is_finite(player._vm_model_root):
+		push_error("Invalid Archi skin vertices: " + label)
+		failures += 1
+	await capture(player, "all_archi_" + label + "_idle")
+
 func capture_alternative_arms(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	player.class_id = "sas"
