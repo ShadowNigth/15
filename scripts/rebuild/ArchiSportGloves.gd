@@ -66,7 +66,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	# Matching source sleeves retain the same rig for every weapon. On failure
 	# the existing agent sleeves stay visible. The glove/AK binds are untouched.
 	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0":
-		install_source_sleeves(root, model_name, assembly)
+		install_source_sleeves(root, viewmodel_name, assembly)
 	original.free()
 	return true
 

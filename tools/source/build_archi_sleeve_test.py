@@ -37,7 +37,7 @@ def main():
             remapped['triangles'].append((material, [vertices[0], vertices[2], vertices[1]]))
         sleeves.append(remapped)
     args.output.mkdir(parents=True, exist_ok=True)
-    models = sorted({v['v_model'] for v in json.loads((ROOT / 'data/weapons.json').read_text())['weapons'].values()}) if args.all else ['v_ak47', 'v_awp', 'v_glock18', 'v_knife']
+    models = sorted({v['v_model'] for v in json.loads((ROOT / 'data/weapons.json').read_text())['weapons'].values()} | {v['v_model'] for v in json.loads((ROOT / 'data/knife_models.json').read_text())['options']}) if args.all else ['v_ak47', 'v_awp', 'v_glock18', 'v_knife']
     for model in models:
         try:
             data, report = _build_model(ROOT / 'assets/models/weapons' / f'{model}.glb', sleeves, rig, inverse, False)

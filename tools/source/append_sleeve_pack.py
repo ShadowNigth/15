@@ -29,8 +29,11 @@ def main():
     if pak.deep_verify(add, str(args.staging / 'packs'), 2, True): raise ValueError('staged pack failed verification')
     combined = copy.deepcopy(old)
     part_offset, block_offset = len(old['parts']), len(old['blocks'])
-    for i, part in enumerate(add['parts']):
-        name = f'archi_sleeves_{i:03d}.pak'
+    serial = 0
+    for part in add['parts']:
+        while (ROOT / 'packs' / f'archi_sleeves_{serial:03d}.pak').exists(): serial += 1
+        name = f'archi_sleeves_{serial:03d}.pak'
+        serial += 1
         dst = ROOT / 'packs' / name
         if dst.exists(): raise ValueError(f'archive already exists: {dst}')
         source = args.staging / 'packs' / part['name']

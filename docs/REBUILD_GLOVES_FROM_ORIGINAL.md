@@ -688,9 +688,9 @@ los agentes, armas y animaciones. La prueba es reproducible con
 #### Instalación de la manga Rootns CT solicitada
 
 Tras la comparación, el usuario pidió aplicar esa manga a todas las armas y
-cuchillos. Hay 43 conversiones de manga Rootns CT en
-`assets/models/archi_sleeves/`; las variantes de cuchillo reutilizan el modelo
-`v_knife`. Los recursos se incluyen en `packs/archi_sleeves_000.pak` y el índice
+cuchillos. Hay 65 conversiones de manga Rootns CT en
+`assets/models/archi_sleeves/`; cada variante de cuchillo tiene un modelo
+de manga propio. Los recursos se incluyen en `packs/archi_sleeves_*.pak` y el índice
 verifica su SHA-256. Al seleccionar un acabado Sport, la instalación conserva
 los clips y el giro de guante solo en AK. La manga no recibe ese giro. Si falta
 el recurso o falla el mapeo, se conserva la manga clean del agente.
