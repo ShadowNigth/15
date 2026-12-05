@@ -1,33 +1,19 @@
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_palmflip_detail_r (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_knife_inspect_palmflip (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_palmflip (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_palmflip_detail_l (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_palmflip_detail_r (1280, 720)
-CLEAN CAPTURE sas_5033_10078_knife_inspect_palmflip (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_samehand (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_samehand_detail_l (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_samehand_detail_r (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_knife_inspect_samehand (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_samehand (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_samehand_detail_l (1280, 720)
-CLEAN CAPTURE sas_5033_10078_ak47_idle_samehand_detail_r (1280, 720)
-CLEAN CAPTURE sas_5033_10078_knife_inspect_samehand (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_directionfit (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_directionfit_detail_l (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_directionfit_detail_r (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_jointfit (1280, 720)
-CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_jointfit_detail_l (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_jointfit_detail_r (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_knucklefit (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_knucklefit_detail_l (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_knucklefit_detail_r (1280, 720)
-ERROR: Surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Guided surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Regional surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
+SURFACE FIT PROBE ak47 { "samples": 10, "rotations": 56, "before_mm": 380.306392442435, "after_mm": 19.5040878360047 }
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_surfaceprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_surfaceprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_surfaceprobe_detail_r (1280, 720)
+GUIDED SURFACE FIT PROBE ak47 { "samples": 10, "rotations": 60, "before_mm": 773.399688303471, "after_mm": 430.850420147181 }
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_guidedprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_guidedprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_guidedprobe_detail_r (1280, 720)
+REGIONAL SURFACE FIT PROBE ak47 { "samples": 10, "rotations": 60, "before_mm": 636.821061372757, "after_mm": 264.265146513935 }
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_regionalprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_regionalprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_ak47_idle_display_right_regionalprobe_detail_r (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_knife_idle_display_right_start (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_knife_idle_display_right_middle (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right (1280, 720)
@@ -42,22 +28,36 @@ CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_jointfit_detail_r (1
 CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_knucklefit (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_knucklefit_detail_l (1280, 720)
 CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_knucklefit_detail_r (1280, 720)
-ERROR: Surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Guided surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Regional surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Knife leftward probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Knife curl probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Knife flex probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Knife deep flex probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
-ERROR: Knife tip surface probe failed: { "error": "missing weapon triangles or weighted glove surface samples" }
-   at: push_error (core/variant/variant_utility.cpp:1092)
+SURFACE FIT PROBE knife { "samples": 5, "rotations": 28, "before_mm": 604.958349838853, "after_mm": 330.194596704786 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_surfaceprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_surfaceprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_surfaceprobe_detail_r (1280, 720)
+GUIDED SURFACE FIT PROBE knife { "samples": 5, "rotations": 30, "before_mm": 690.023861825466, "after_mm": 496.57166749239 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_guidedprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_guidedprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_guidedprobe_detail_r (1280, 720)
+REGIONAL SURFACE FIT PROBE knife { "samples": 5, "rotations": 30, "before_mm": 686.209857463837, "after_mm": 521.713070571423 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_regionalprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_regionalprobe_detail_l (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_regionalprobe_detail_r (1280, 720)
+KNIFE LEFTWARD PROBE { "samples": 4, "rotations": 24, "before_mm": 360.000014305115, "after_mm": 102.977144997567 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_leftwardprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_leftwardprobe_detail_r (1280, 720)
+KNIFE CURL PROBE { "samples": 4, "rotations": 24, "before_mm": 470.858976244926, "after_mm": 225.440680980682 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_curlprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_curlprobe_detail_r (1280, 720)
+KNIFE FLEX PROBE { "samples": 4, "rotations": 24, "before_mm": 360.000014305115, "after_mm": 156.429804861546 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_flexprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_flexprobe_detail_r (1280, 720)
+KNIFE DEEP FLEX PROBE { "samples": 4, "rotations": 24, "before_mm": 360.000014305115, "after_mm": 277.042534202337 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_deepflexprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_deepflexprobe_detail_r (1280, 720)
+KNIFE TIP SURFACE PROBE { "samples": 4, "rotations": 24, "before_mm": 360.000014305115, "after_mm": 336.061771959066 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_tipfitprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_tipfitprobe_detail_r (1280, 720)
+KNIFE SPACING PROBE { "samples": 4, "rotations": 60, "before_mm": 337.742611765862, "after_mm": 67.7293557673693 }
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_spacingprobe (1280, 720)
+CLEAN CAPTURE sas_amphibious_ft_knife_inspect_display_right_spacingprobe_detail_r (1280, 720)
 CLEAN CAPTURE sas_5033_10078_ak47_idle_display_right (1280, 720)
 CLEAN CAPTURE sas_5033_10078_ak47_idle_display_right_directionfit (1280, 720)
 CLEAN CAPTURE sas_5033_10078_ak47_idle_display_right_directionfit_detail_l (1280, 720)
@@ -96,5 +96,5 @@ CLEAN CAPTURE sas_5033_10078_ak47_idle_legacy (1280, 720)
 CLEAN CAPTURE sas_5033_10078_ak47_inspect_legacy (1280, 720)
 CLEAN CAPTURE sas_5033_10078_knife_idle_legacy (1280, 720)
 CLEAN CAPTURE sas_5033_10078_knife_inspect_legacy (1280, 720)
-CLEAN RENDER CAPTURE: 138 images; 12 errors; visual review required
+CLEAN RENDER CAPTURE: 168 images; 1 errors; visual review required
 

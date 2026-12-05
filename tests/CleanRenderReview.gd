@@ -56,6 +56,8 @@ func run() -> void:
 	if OS.get_environment("CLEAN_ALTERNATE_ARMS") == "1":
 		await capture_alternative_arms(player)
 		return
+	# Historical clean-rig diagnostics must not silently switch to Archi.
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	for spec in [["sas", "CT", "classic"], ["sas", "CT", "amphibious_ft"], ["sas", "CT", "5033_10078"], ["leet", "T", "amphibious_ft"]]:
 		player.class_id = spec[0]
 		player.team = spec[1]

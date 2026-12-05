@@ -1,4 +1,5 @@
 name: All weapon Archi gloves review
+# Capture default activation with knife finish textures in the reduced project.
 on:
   workflow_dispatch:
   push:
