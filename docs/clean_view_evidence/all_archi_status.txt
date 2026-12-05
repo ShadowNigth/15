@@ -1,0 +1,10 @@
+    raise RuntimeError(f'{command} failed ({result.returncode}):\n{result.stdout[-16000:]}')
+RuntimeError: ['/home/runner/work/15/15/tools/godot/godot', '--headless', '--path', '/tmp/clean-real-player-qmd2wuxg', 'res://tests/CleanPlayerIntegrationTest.tscn'] failed (1):
+ERROR: Resource file not found: res://assets/textures/graffiti/1653.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1654.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1656.webp (expected type: )
+ERROR: incorrect Archi install/fallback for glock18
+ERROR: Parameter "m" is null.
+WARNING: Experimental clean view failed; retaining current view rig for v_ak47
+ERROR: Parameter "m" is null.
+CLEAN PLAYER INTEGRATION: 1338 checks; 1 failures
