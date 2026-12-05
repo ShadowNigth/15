@@ -1,0 +1,34 @@
+CLEAN PLAYER INTEGRATION: 1457 checks; 0 failures
+CLEAN VIEWER INTEGRATION: 59 checks; 0 failures
+ARCHI ANIMATION AUDIT: 65 viewmodels; 974 clips; 544812 checks; 0 failures; poses not visually validated
+    raise RuntimeError(f'Graphical capture failed ({result.returncode}):\n{diagnostics}\n{result.stdout[-16000:]}')
+RuntimeError: Graphical capture failed (1):
+ERROR: Resource file not found: res://assets/textures/graffiti/1653.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1654.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1656.webp (expected type: )
+ERROR: Nearly blank viewport image: motion_ak47_draw_00
+ERROR: Nearly blank viewport image: motion_glock18_draw_00
+ERROR: Nearly blank viewport image: motion_awp_draw_00
+ERROR: Nearly blank viewport image: motion_knife_original_draw_00
+ERROR: Nearly blank viewport image: motion_knife_original_stab_50
+ERROR: Nearly blank viewport image: motion_knife_butterfly_draw_00
+ERROR: Nearly blank viewport image: motion_knife_butterfly_stab_50
+ERROR: Nearly blank viewport image: motion_knife_karambit_draw_00
+ERROR: Nearly blank viewport image: motion_knife_push_draw_00
+ERROR: Resource file not found: res://assets/textures/graffiti/1653.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1654.webp (expected type: )
+ERROR: Resource file not found: res://assets/textures/graffiti/1656.webp (expected type: )
+ERROR: Nearly blank viewport image: motion_ak47_draw_00
+ERROR: Nearly blank viewport image: motion_glock18_draw_00
+ERROR: Nearly blank viewport image: motion_awp_draw_00
+ERROR: Nearly blank viewport image: motion_knife_original_draw_00
+MOTION CLIP UNAVAILABLE knife_original/slash
+ERROR: Nearly blank viewport image: motion_knife_original_stab_50
+ERROR: Nearly blank viewport image: motion_knife_butterfly_draw_00
+MOTION CLIP UNAVAILABLE knife_butterfly/slash
+ERROR: Nearly blank viewport image: motion_knife_butterfly_stab_50
+ERROR: Nearly blank viewport image: motion_knife_karambit_draw_00
+MOTION CLIP UNAVAILABLE knife_karambit/slash
+ERROR: Nearly blank viewport image: motion_knife_push_draw_00
+MOTION CLIP UNAVAILABLE knife_push/slash
+CLEAN RENDER CAPTURE: 84 motion review images; 9 errors; visual review required
