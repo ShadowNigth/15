@@ -1,0 +1,52 @@
+name: Agent sleeve source comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/agent-sleeve-review.yml'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore resources
+        run: python3 tools/pak.py unpack -j 2 -q
+      - name: Install virtual display
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - name: Convert pinned reference sleeves
+        run: |
+          git init -q /tmp/archi-agent-source
+          git -C /tmp/archi-agent-source remote add origin https://github.com/ShadowNigth/archi.git
+          git -C /tmp/archi-agent-source sparse-checkout init --cone
+          git -C /tmp/archi-agent-source sparse-checkout set 'Sport_gloves/Rootns Rig'
+          git -C /tmp/archi-agent-source fetch -q --depth 1 origin 43b46172606a31759637c90378782390f374c1ee
+          git -C /tmp/archi-agent-source checkout -q --detach FETCH_HEAD
+          python3 -m venv /tmp/agent-sleeve-venv
+          /tmp/agent-sleeve-venv/bin/pip -q install numpy pillow
+          for family in t anarchist balkan; do
+            /tmp/agent-sleeve-venv/bin/python -m tools.source.build_archi_sleeve_test /tmp/archi-agent-source/Sport_gloves /tmp/agent-sleeves/$family --family "$family"
+          done
+      - name: Compare source sleeves in player view
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          AGENT_SLEEVES_DIR: /tmp/agent-sleeves
+        run: |
+          set -o pipefail
+          xvfb-run -a python3 -u tools/test_clean_player_integration.py --agent-sleeve-review --render-dir /tmp/agent-sleeve-captures 2>&1 | tee /tmp/agent-sleeves.log
+      - name: Publish comparison
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" != "arena/39b11b39-15" ]; then exit 0; fi
+          mkdir -p docs/clean_view_evidence
+          if [ -d /tmp/agent-sleeve-captures ]; then find /tmp/agent-sleeve-captures -name 'agent_sleeve_*.png' -exec cp {} docs/clean_view_evidence/ \; ; fi
+          if [ -f /tmp/agent-sleeves.log ]; then grep -E 'ERROR:|Error:|failed|CLEAN RENDER CAPTURE|CLEAN PLAYER INTEGRATION|CLEAN VIEWER' /tmp/agent-sleeves.log > docs/clean_view_evidence/agent_sleeve_status.txt || true; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/clean_view_evidence
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Guardar comparación de mangas por agente'
+          git push origin HEAD:"${GITHUB_REF_NAME}"

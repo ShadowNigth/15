@@ -20,12 +20,20 @@ def main():
     parser.add_argument('source', type=Path, help='Sport_gloves directory')
     parser.add_argument('output', type=Path)
     parser.add_argument('--all', action='store_true', help='build every weapon viewmodel')
+    parser.add_argument('--family', choices=('ct', 't', 'anarchist', 'balkan'), default='ct', help='source sleeve family')
     args = parser.parse_args()
     refs, rig, inverse = _source_rig(args.source)
     names = {name.lower(): i for i, (name, _) in enumerate(refs[0]['nodes'])}
+    families = {
+        'ct': ('Ct Arms', ['ct_1.smd', 'ct_2.smd', 'ct_3.smd'], ['sleeve.bmp']),
+        't': ('T Arms', ['t_arm.smd'], ['bare_arm_133.bmp']),
+        'anarchist': ('Anarchist Arms', [f'anarchist_{i}.smd' for i in range(1, 5)] + ['t_arm.smd'], ['Sleeve.bmp', 'bare_arm_133.bmp']),
+        'balkan': ('Balkan Arms', [f'balkan_{i}.smd' for i in range(1, 7)], ['sleeve_balkan.bmp']),
+    }
+    folder, filenames, textures = families[args.family]
     sleeves = []
-    for index in range(1, 4):
-        source = parse_smd(args.source / 'Rootns Rig' / 'Ct Arms' / f'ct_{index}.smd')
+    for filename in filenames:
+        source = parse_smd(args.source / 'Rootns Rig' / folder / filename)
         remapped = copy.deepcopy(refs[0])
         remapped['triangles'] = []
         for material, triangle in source['triangles']:
@@ -49,6 +57,7 @@ def main():
             data, report = _build_model(ROOT / 'assets/models/weapons' / f'{model}.glb', other, rig, inverse, False)
         (args.output / f'{model}.glb').write_bytes(data)
         print(model, report)
-    Image.open(args.source / 'Rootns Rig' / 'Ct Arms' / 'sleeve.bmp').convert('RGB').save(args.output / 'sleeve.png')
+    for name in textures:
+        Image.open(args.source / 'Rootns Rig' / folder / name).convert('RGB').save(args.output / (Path(name).stem.lower() + '.png'))
 
 if __name__ == '__main__': main()

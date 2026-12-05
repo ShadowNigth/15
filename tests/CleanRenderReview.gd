@@ -54,6 +54,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_AGENT_SLEEVE_REVIEW") == "1":
+		await capture_agent_sleeve_review(player)
+		return
 	if OS.get_environment("CLEAN_CUFF_SHRINK_REVIEW") == "1":
 		await capture_cuff_shrink_review(player)
 		return
@@ -487,6 +490,76 @@ func capture_cuff_review(player: PlayerController) -> void:
 # Paired frames in the previous rig, to distinguish offscreen source clips
 # from a cosmetic-regression hypothesis. This does not validate playback timing.
 # Diagnostic only; compare radial bind scaling, never modify finger poses.
+# Source-family comparison is test-only, never changes production selection.
+func install_agent_sleeve_candidate(root: Node3D, model_name: String, family: String) -> bool:
+	var base := "res://assets/models/archi_family_test/" + family + "/"
+	var path := base + model_name + ".glb"
+	if not ResourceLoader.exists(path): return false
+	var packed := load(path) as PackedScene
+	if packed == null: return false
+	var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+	var target := assembly.adapter.target
+	var original := packed.instantiate()
+	var copies: Array[MeshInstance3D] = []
+	for mesh in SportGloves._find_meshes(original):
+		if mesh.mesh == null or mesh.skin == null: original.free(); return false
+		var skin := SportGloves._mapped_skin(mesh.skin, target)
+		if skin == null: original.free(); return false
+		var copy := MeshInstance3D.new()
+		copy.mesh = mesh.mesh; copy.skin = skin; copy.layers = 4
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		copy.set_meta("archi_sleeve", true)
+		for i in copy.mesh.get_surface_count():
+			var original_mat := copy.mesh.surface_get_material(i)
+			if original_mat == null: copy.free(); original.free(); return false
+			var mat_name := String(original_mat.resource_name).to_lower().trim_prefix("sport_glove_")
+			var texture_path := base + mat_name + ".png"
+			if not ResourceLoader.exists(texture_path): copy.free(); original.free(); return false
+			var material := StandardMaterial3D.new()
+			material.albedo_texture = load(texture_path) as Texture2D
+			material.roughness = 0.8
+			copy.set_surface_override_material(i, material)
+		copies.append(copy)
+	if copies.is_empty(): original.free(); return false
+	for mesh in SportGloves._find_meshes(root):
+		if mesh.has_meta("archi_sleeve"): mesh.visible = false
+	for copy in copies:
+		root.add_child(copy)
+		copy.global_transform = target.global_transform
+		copy.skeleton = copy.get_path_to(target)
+	original.free()
+	return true
+
+func capture_agent_sleeve_review(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for family in ["clean", "ct", "t", "anarchist", "balkan"]:
+		OS.set_environment("CS15_ARCHI_SLEEVES", "0" if family == "clean" else "")
+		for agent in ["terror", "arctic", "leet", "guerilla"]:
+			player.class_id = agent; player.team = "T"
+			for wid in ["ak47", "knife"]:
+				GameData.select_knife("original")
+				player._rebuild_viewmodel(wid)
+				var root := player._vm_model_root
+				if root == null or not root.has_meta("archi_gloves_experimental") or player._vm_anim == null:
+					failures += 1; push_error("Agent sleeve missing rig " + agent + "/" + wid); continue
+				var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+				assembly.set_process(false)
+				if family not in ["clean", "ct"] and not install_agent_sleeve_candidate(root, "v_" + wid, family):
+					failures += 1; push_error("Agent sleeve missing source " + family); continue
+				player._vm_anim.play("idle"); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation("idle").length * 0.5, true)
+				assembly.adapter.sync_pose()
+				var name := "agent_sleeve_%s_%s_%s" % [agent, family, wid]
+				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid agent sleeve " + name)
+				await capture(player, name)
+	OS.set_environment("CS15_ARCHI_SLEEVES", "")
+	print("CLEAN RENDER CAPTURE: ", captured, " agent sleeve review images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
 func capture_cuff_shrink_review(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
