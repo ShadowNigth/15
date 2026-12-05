@@ -10,6 +10,16 @@ func expect(ok: bool, message: String) -> void:
 func _ready() -> void: run.call_deferred()
 func run() -> void:
 	var previous := OS.get_environment(CleanViewRuntime.ENVIRONMENT_FLAG)
+	var archi_previous := OS.get_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	GameData.selected = {}
+	expect(not CleanViewRuntime.enabled(), "empty glove should not enable automatic sport assembly")
+	GameData.selected = {"textures": {"sport_glove_l_0": "test"}}
+	expect(CleanViewRuntime.enabled(), "Sport glove should enable automatic assembly")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
+	expect(not CleanViewRuntime.enabled(), "explicit Archi opt-out should disable automatic assembly")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", archi_previous)
 	for weapon in ["v_ak47", "v_glock18", "v_awp", "v_knife"]:
 		for finish in ["classic", "amphibious_ft", "5033_10078"]:
 			var root := (load("res://assets/models/weapons/" + weapon + ".glb") as PackedScene).instantiate() as Node3D

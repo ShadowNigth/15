@@ -67,12 +67,20 @@ func closest_triangle(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> Vector3
 	if absf(sum) < 0.00000000001: return a
 	return a + ab * (vb / sum) + ac * (vc / sum)
 
+# Cosmetic geometry must never be mistaken for weapon triangles. Otherwise a
+# distance probe can report a nearby sleeve or glove as "weapon contact".
+static func is_weapon_mesh(mesh: MeshInstance3D) -> bool:
+	if mesh == null or mesh.mesh == null or not mesh.visible: return false
+	for marker in ["clean_source", "archi_glove", "archi_sleeve", "sport_gloves", "native_view_cosmetic"]:
+		if mesh.has_meta(marker): return false
+	return true
+
 func weapon_triangles(root: Node) -> Array:
 	var nodes: Array[MeshInstance3D] = []
 	meshes(root, nodes)
 	var out := []
 	for mesh in nodes:
-		if mesh.mesh == null or mesh.has_meta("clean_source") or not mesh.visible: continue
+		if not is_weapon_mesh(mesh): continue
 		for surface in mesh.mesh.get_surface_count():
 			var material := mesh.get_active_material(surface)
 			if material == null: continue

@@ -49,10 +49,10 @@ def main():
                 finish_ids = [o['id'] for o in json.loads((ROOT / 'data/clean_glove_finishes.json').read_text())['finishes']] if args.all_finishes else ('amphibious_ft', 'superconductor_ft', 'vice_ft', '5033_10078')
                 for finish in finish_ids:
                     shutil.copytree(ROOT / 'assets/textures/clean_gloves' / finish, project / 'assets/textures/clean_gloves' / finish, ignore=shutil.ignore_patterns('*.import'))
-                for p in ('scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'scripts/rebuild/CleanViewSelection.gd', 'scripts/rebuild/CleanViewRuntime.gd', 'tests/CleanViewRuntimeTest.gd', 'tests/CleanViewRuntimeTest.tscn', 'tests/CleanViewSelectionTest.gd', 'tests/CleanViewSelectionTest.tscn', 'tests/CleanAllFinishesAssemblyTest.gd', 'tests/CleanAllFinishesAssemblyTest.tscn', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
+                for p in ('tests/CleanGameDataStub.gd', 'scripts/rebuild/CleanGloveMaterials.gd', 'scripts/rebuild/CleanViewAssembly.gd', 'scripts/rebuild/CleanViewSelection.gd', 'scripts/rebuild/CleanViewRuntime.gd', 'tests/CleanViewRuntimeTest.gd', 'tests/CleanViewRuntimeTest.tscn', 'tests/CleanViewSelectionTest.gd', 'tests/CleanViewSelectionTest.tscn', 'tests/CleanAllFinishesAssemblyTest.gd', 'tests/CleanAllFinishesAssemblyTest.tscn', 'tests/CleanGloveMaterialsTest.gd', 'tests/CleanGloveMaterialsTest.tscn', 'tests/CleanViewAssemblyTest.gd', 'tests/CleanViewAssemblyTest.tscn'):
                     shutil.copyfile(ROOT / p, project / p)
             (project / 'tests/weapons.json').write_text(json.dumps([p.stem for p in batch]))
-            (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+            (project / 'project.godot').write_text('[application]\nconfig/name="Clean retarget audit"\n' + ('[autoload]\nGameData="*res://tests/CleanGameDataStub.gd"\n' if args.materials else '') + '[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
             invoke([args.godot, '--headless', '--editor', '--path', str(project), '--import'], 600)
             result = invoke([args.godot, '--headless', '--path', str(project), 'res://tests/CleanHandRetargetTest.tscn'], 600)
             marker = next((line for line in result.splitlines() if 'CLEAN RETARGET TEST:' in line), '')

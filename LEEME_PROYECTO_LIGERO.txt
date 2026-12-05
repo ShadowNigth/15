@@ -10,6 +10,9 @@ PROYECTO EDITABLE PARA GODOT 4.3
 3. En Godot 4.3 selecciona Importar y abre project.godot. Espera a que Godot
    termine de importar los recursos. F5 ejecuta el proyecto completo.
 
-Este proyecto es experimental. Se comprobó el arranque sin pantalla, pero no
-una partida gráfica completa. Los guantes aún pueden deformarse: la corrección
-anterior de pesos del pulgar no pudo recuperarse y no está incluida.
+Este proyecto es experimental. Los guantes Sport y las mangas de origen se
+montan para armas y cuchillos; el giro de puño está limitado al AK. La reducción
+parcial de puños no elimina todas las intersecciones y las mangas CT no
+reproducen los diseños individuales de todos los agentes. Las animaciones se
+comprobaron numéricamente, pero no se validó una partida gráfica completa.
+Consulta docs/REVISION_PENDIENTES_ARCHI.md para el detalle y las capturas.

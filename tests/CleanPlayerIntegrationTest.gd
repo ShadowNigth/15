@@ -71,6 +71,8 @@ func run() -> void:
 	CleanViewAssembly.meshes(source_root, source_meshes)
 	var visible_source_sleeves := 0
 	for mesh in source_meshes:
+		if mesh.has_meta("archi_glove") or mesh.has_meta("archi_sleeve"):
+			expect(not preload("res://tests/CleanWeaponSurfaceAudit.gd").is_weapon_mesh(mesh), "cosmetic falsely classified as weapon geometry")
 		if mesh.has_meta("archi_sleeve") and mesh.visible:
 			visible_source_sleeves += 1
 			var material := mesh.get_active_material(0) as BaseMaterial3D

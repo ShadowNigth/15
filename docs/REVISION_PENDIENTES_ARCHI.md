@@ -56,3 +56,30 @@ sean correctos en esta revisión.
 
 Las capturas de idle de todas las variantes están en
 [INDEX_ALL_ARCHI.md](clean_view_evidence/INDEX_ALL_ARCHI.md).
+
+## Actualización: reducción parcial y comparación de mangas
+
+- Se aplicó una reducción radial del 10 % a los binds del puño únicamente si
+  se instalaron las mangas de origen. No se modifican los binds de mano o
+  dedos; el giro permanece solo en AK. La comparación visual muestra mejoras
+  parciales, pero también solapes que permanecen o empeoran. No se garantiza
+  una costura libre de penetraciones.
+- El usuario indicó que los dedos separados en las poses de cuchillo pueden
+  quedar así. El punto 1 anterior se conserva como registro, no como una
+  condición pendiente para esta entrega.
+- Se compararon 40 imágenes con mangas CT, T, Anarchist y Balkan para cuatro
+  clases y dos armas. Las familias adicionales son solo pruebas: no son
+  equivalentes a cada aspecto de agente, y algunas cubren parte del guante.
+  Por ello no se instalaron en producción; sigue la manga CT uniforme.
+- Con el ajuste: 1649 comprobaciones de jugador y 59 de visor sin fallos;
+  auditoría de 65 modelos/974 clips, 544812 comprobaciones numéricas sin
+  fallos; y 65 capturas idle sin errores técnicos. También pasaron pruebas
+  estructurales de materiales, selección y todos los acabados (1188 checks).
+  Ninguno de estos resultados sustituye la revisión visual en partida.
+- Se corrigió la auditoría de superficie para excluir guantes y mangas de la
+  geometría que identifica como arma, evitando falsos indicios de contacto.
+
+Ejemplos: [cuchillo con mangas T](clean_view_evidence/agent_sleeve_terror_t_knife.png),
+[mangas Anarchist](clean_view_evidence/agent_sleeve_terror_anarchist_knife.png),
+[mangas Balkan](clean_view_evidence/agent_sleeve_arctic_balkan_knife.png),
+[comparación 90 % AK izquierda](clean_view_evidence/shrink_90_ak47_idle_l_side.png).
