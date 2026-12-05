@@ -1,0 +1,14 @@
+CLEAN PLAYER INTEGRATION: 1457 checks; 0 failures
+CLEAN VIEWER INTEGRATION: 59 checks; 0 failures
+CLEAN RENDER CAPTURE: 12 baseline images; 0 errors; visual review required
+MOTION EMPTY FRAME baseline_ak47_draw_00
+MOTION EMPTY FRAME baseline_glock18_draw_00
+MOTION EMPTY FRAME baseline_awp_draw_00
+MOTION EMPTY FRAME baseline_knife_original_draw_00
+MOTION EMPTY FRAME baseline_knife_original_slash1_50
+MOTION EMPTY FRAME baseline_knife_original_stab_50
+MOTION EMPTY FRAME baseline_knife_butterfly_draw_00
+MOTION EMPTY FRAME baseline_knife_butterfly_slash1_00
+MOTION EMPTY FRAME baseline_knife_butterfly_slash1_50
+MOTION EMPTY FRAME baseline_knife_butterfly_stab_50
+MOTION EMPTY FRAME baseline_knife_push_draw_00
