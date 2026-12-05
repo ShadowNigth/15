@@ -134,7 +134,7 @@ def main():
             if not marker: raise RuntimeError('Missing capture marker:\n' + result.stdout[-16000:])
             print(marker)
             for line in result.stdout.splitlines():
-                if 'MOTION CLIP UNAVAILABLE' in line: print(line)
+                if 'MOTION CLIP UNAVAILABLE' in line or 'MOTION EMPTY FRAME' in line: print(line)
         print('PASS PlayerController and MainMenu wiring only; visual review and full gameplay still required.')
 
 
