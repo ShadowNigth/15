@@ -32,6 +32,10 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		# rest position. The AK turn above is deliberately preserved.
 		if OS.get_environment("CS15_ARCHI_CUFF_RIGID_TEST") == "1":
 			stabilize_cuff_binds(skin, target)
+		# Diagnostic only: do not modify finger or hand bindings.
+		var shrink := OS.get_environment("CS15_ARCHI_CUFF_SHRINK_TEST")
+		if shrink.is_valid_float():
+			shrink_cuff_binds(skin, target, clampf(float(shrink), 0.75, 1.0))
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
@@ -158,5 +162,27 @@ static func stabilize_cuff_binds(skin: Skin, target: Skeleton3D) -> int:
 		var hand_rest := target.get_bone_global_rest(hand)
 		skin.set_bind_pose(bind, hand_rest.affine_inverse() * twist_rest * skin.get_bind_pose(bind))
 		skin.set_bind_bone(bind, hand)
+		changed += 1
+	return changed
+
+# Radial cuff experiment, centered on the foretwist axis. It only changes
+# ForeTwist inverse binds and is OFF by default; it does not change finger poses.
+static func shrink_cuff_binds(skin: Skin, target: Skeleton3D, scale: float) -> int:
+	var changed := 0
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0 or bone >= target.get_bone_count(): continue
+		var name := String(target.get_bone_name(bone)).to_lower()
+		if not name.ends_with("_foretwist"): continue
+		var side := "L" if name.contains("_l_") else "R"
+		var hand := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name("hand_" + side))
+		if hand < 0: continue
+		var rest := target.get_bone_global_rest(bone)
+		var axis := rest.basis.inverse() * (target.get_bone_global_rest(hand).origin - rest.origin)
+		if axis.length_squared() < 0.00000001: continue
+		axis = axis.normalized()
+		var k := 1.0 - scale
+		var basis := Basis(Vector3(scale + k * axis.x * axis.x, k * axis.y * axis.x, k * axis.z * axis.x), Vector3(k * axis.x * axis.y, scale + k * axis.y * axis.y, k * axis.z * axis.y), Vector3(k * axis.x * axis.z, k * axis.y * axis.z, scale + k * axis.z * axis.z))
+		skin.set_bind_pose(bind, Transform3D(basis, Vector3.ZERO) * skin.get_bind_pose(bind))
 		changed += 1
 	return changed

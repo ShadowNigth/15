@@ -54,6 +54,9 @@ func run() -> void:
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
 	player.weapon_ctrl.set_process(false)
+	if OS.get_environment("CLEAN_CUFF_SHRINK_REVIEW") == "1":
+		await capture_cuff_shrink_review(player)
+		return
 	if OS.get_environment("CLEAN_MOTION_BASELINE") == "1":
 		await capture_motion_baseline(player)
 		return
@@ -483,6 +486,42 @@ func capture_cuff_review(player: PlayerController) -> void:
 # Samples of existing actual clips only. Frames do not certify grip or collision.
 # Paired frames in the previous rig, to distinguish offscreen source clips
 # from a cosmetic-regression hypothesis. This does not validate playback timing.
+# Diagnostic only; compare radial bind scaling, never modify finger poses.
+func capture_cuff_shrink_review(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	OS.set_environment("CS15_ARCHI_SLEEVES", "")
+	player.class_id = "sas"; player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for shrink in ["", "0.90", "0.80"]:
+		OS.set_environment("CS15_ARCHI_CUFF_SHRINK_TEST", shrink)
+		var amount := "100" if shrink.is_empty() else str(int(float(shrink) * 100.0))
+		for spec in [["ak47", ""], ["awp", ""], ["knife", "original"], ["knife", "push"]]:
+			var wid := String(spec[0]); var id := String(spec[1])
+			if wid == "knife" and not GameData.select_knife(id): failures += 1; continue
+			player._rebuild_viewmodel(wid)
+			var root := player._vm_model_root
+			var label := "knife_" + id if wid == "knife" else wid
+			if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
+				failures += 1; push_error("Cuff test missing rig " + label); continue
+			var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+			assembly.set_process(false)
+			for clip in ["idle", "inspect"]:
+				if not player._vm_anim.has_animation(clip): failures += 1; continue
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+				assembly.adapter.sync_pose()
+				var name := "shrink_%s_%s_%s" % [amount, label, clip]
+				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
+				await capture(player, name)
+				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
+				await capture_archi_angle(player, assembly, name, "L", "side", Vector3(-0.22, 0.04, 0.05))
+	OS.set_environment("CS15_ARCHI_CUFF_SHRINK_TEST", "")
+	print("CLEAN RENDER CAPTURE: ", captured, " cuff shrink review images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
 func capture_motion_baseline(player: PlayerController) -> void:
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
 	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")

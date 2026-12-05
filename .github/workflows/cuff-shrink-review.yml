@@ -1,0 +1,41 @@
+name: Cuff radial adjustment review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cuff-shrink-review.yml'
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and verify assets
+        run: |
+          python3 tools/pak.py unpack -j 2 -q
+          python3 tools/pak.py verify -q
+          python3 tools/check_archi_catalog.py
+      - name: Install virtual display
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - name: Capture samples of actions
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -o pipefail
+          xvfb-run -a python3 -u tools/test_clean_player_integration.py --cuff-shrink-review --render-dir /tmp/cuff-shrink 2>&1 | tee /tmp/cuff-shrink.log
+      - name: Publish samples and diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_NAME" != "arena/39b11b39-15" ]; then exit 0; fi
+          mkdir -p docs/clean_view_evidence
+          if [ -d /tmp/cuff-shrink ]; then find /tmp/cuff-shrink -name 'shrink_*.png' -exec cp {} docs/clean_view_evidence/ \; ; fi
+          if [ -f /tmp/cuff-shrink.log ]; then grep -E 'ERROR:|Error:|failed|CLEAN RENDER CAPTURE|CLEAN PLAYER INTEGRATION|CLEAN VIEWER|ARCHI ANIMATION AUDIT|MOTION CLIP UNAVAILABLE|MOTION EMPTY FRAME' /tmp/cuff-shrink.log > docs/clean_view_evidence/cuff_shrink_status.txt || true; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/clean_view_evidence
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Guardar revisión de ajuste radial de puños'
+          git push origin HEAD:"${GITHUB_REF_NAME}"

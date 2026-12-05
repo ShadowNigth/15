@@ -137,6 +137,20 @@ func run() -> void:
 				expect(target.get_bone_global_rest(before) * original.get_bind_pose(i) == target.get_bone_global_rest(after) * stabilized.get_bind_pose(i) or (target.get_bone_global_rest(before) * original.get_bind_pose(i)).is_equal_approx(target.get_bone_global_rest(after) * stabilized.get_bind_pose(i)), "cuff rest transform changed")
 			else:
 				expect(before == after and original.get_bind_pose(i).is_equal_approx(stabilized.get_bind_pose(i)), "non-cuff bind changed")
+	# Radial diagnostic is cuff-only and keeps every hand/finger bind intact.
+	player._rebuild_viewmodel("knife")
+	var shrink_root := player._vm_model_root
+	var shrink_target := (shrink_root.get_meta("clean_view_assembly") as CleanViewAssembly).adapter.target
+	for item in SportGloves._find_meshes(shrink_root):
+		if not item.has_meta("archi_glove"): continue
+		var original_skin := item.skin
+		var altered := original_skin.duplicate() as Skin
+		expect(preload("res://scripts/rebuild/ArchiSportGloves.gd").shrink_cuff_binds(altered, shrink_target, 0.9) == 2, "expected two cuff shrink binds")
+		for i in original_skin.get_bind_count():
+			var name := String(shrink_target.get_bone_name(original_skin.get_bind_bone(i))).to_lower()
+			expect(original_skin.get_bind_bone(i) == altered.get_bind_bone(i), "cuff shrink changed bind bone")
+			if not name.ends_with("_foretwist"):
+				expect(original_skin.get_bind_pose(i).is_equal_approx(altered.get_bind_pose(i)), "cuff shrink changed hand or finger bind")
 	# Check that the diagnostic only modifies foretwist inverse binds.
 	player._rebuild_viewmodel("ak47")
 	var archi_mesh: MeshInstance3D
