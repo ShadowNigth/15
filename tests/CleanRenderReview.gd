@@ -385,7 +385,8 @@ func capture_hand_detail(player: PlayerController, assembly: CleanViewAssembly, 
 # Isolated comparison only; candidates are neither installed nor distributed.
 func capture_all_archi(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
-	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
 	player.class_id = "sas"
 	player.team = "CT"
 	GameData.right_hand = true

@@ -1,11 +1,14 @@
 class_name CleanViewRuntime
 extends RefCounted
-## Explicit opt-in only; the production rig remains the default until visual QA.
+## Sport finishes use the Archi-backed clean assembly; other finishes retain their rig.
 const ENVIRONMENT_FLAG := "CS15_CLEAN_VIEW_EXPERIMENTAL"
 static var _catalogs: Dictionary = {}
 
 static func enabled() -> bool:
-	return OS.get_environment(ENVIRONMENT_FLAG) == "1"
+	var flag := OS.get_environment(ENVIRONMENT_FLAG)
+	if flag == "1": return true
+	if flag == "0": return false
+	return not (GameData.get_selected_glove().get("textures", {}) as Dictionary).is_empty() and OS.get_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL") != "0"
 
 static func _read_dictionary(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}

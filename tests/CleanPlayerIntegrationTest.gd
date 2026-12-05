@@ -57,7 +57,14 @@ func run() -> void:
 			expect(assembly.presentation_mirrored == mirrored, "presentation mirror not passed to assembly")
 			for source in assembly.adapter.sources:
 				if source.is_glove: expect(source.swap_hands == mirrored, "glove mapping does not account for mirror")
-	# Archi source is opt-in and must fall back safely when the converted asset
+	# A selected Sport finish installs Archi without environment flags in normal play.
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	GameData.select_glove("amphibious_ft")
+	player._rebuild_viewmodel("ak47")
+	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_gloves_experimental"), "default Sport selection did not install Archi")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+	# Archi must fall back safely when the converted asset
 	# is absent from this reduced test project.
 	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "1")
 	for wid in ["ak47", "knife", "glock18"]:

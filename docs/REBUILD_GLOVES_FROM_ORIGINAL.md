@@ -628,3 +628,19 @@ dos ForeTwist de AK cambiaron y los del cuchillo no cambiaron. Jugador: 1338
 comprobaciones; visor: 59, sin errores. El giro de AK conserva los defectos de
 costura previamente observados; no representa una corrección final y la
 integración Archi permanece opt-in.
+
+### Guantes Sport Archi en el catálogo completo
+
+Al elegir un acabado Sport, el jugador y el visor intentan instalar los guantes
+Archi sin variables de entorno. Amphibious Field-Tested es la selección inicial;
+las demás opciones siguen disponibles. El giro del puño sigue limitado a AK y
+los cuchillos conservan los binds originales. Si falla el montaje, se conserva
+la ruta de respaldo; no se garantiza calidad visual por el mero montaje.
+`CS15_CLEAN_VIEW_EXPERIMENTAL=0` o `CS15_ARCHI_GLOVES_EXPERIMENTAL=0`
+permiten desactivar esta ruta para comparar.
+
+La revisión de 65 modelos cubre un fotograma idle por arma y variante de cuchillo,
+no demuestra agarre, costuras cerradas, colisiones, inspección o caminata. La
+costura de AK y los agarres siguen pendientes de corrección. Los guantes usan
+mangas clean existentes, no las mangas Archi. Las capturas anteriores de la
+revisión reducida pueden mostrar cuchillos blancos si faltaban sus texturas.

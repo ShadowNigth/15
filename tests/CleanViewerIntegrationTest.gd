@@ -11,6 +11,7 @@ func _ready() -> void: run.call_deferred()
 func run() -> void:
 	var previous := OS.get_environment(CleanViewRuntime.ENVIRONMENT_FLAG)
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "0")
 	var menu := (load("res://scenes/MainMenu.tscn") as PackedScene).instantiate() as MainMenu
 	add_child(menu)
 	for agent in ["sas", "leet"]:

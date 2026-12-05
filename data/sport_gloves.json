@@ -1,7 +1,7 @@
 {
   "classic_id": "classic",
   "conversion": "Original cs2go skeletons: existing optional Sport IDs preserved, Smoke Out added separately. No removed catalogue options restored.",
-  "default": "classic",
+  "default": "amphibious_ft",
   "models": [
     "v_ak47",
     "v_aug",

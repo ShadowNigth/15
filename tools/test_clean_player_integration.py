@@ -86,6 +86,8 @@ def main():
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(source, dest)
             for name in names: copy_paths(catalog.get(name, {}))
+            if args.all_archi:
+                copy_paths(json.loads((ROOT / 'data/weapon_skins.json').read_text()))
         if args.alternate_arms:
             import importlib.util
             spec = importlib.util.spec_from_file_location('alternative_arms', ROOT / 'tools/source/prepare_alternative_arms.py')

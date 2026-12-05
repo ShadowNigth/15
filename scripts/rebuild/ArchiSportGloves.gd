@@ -1,10 +1,10 @@
 extends RefCounted
-## Explicit opt-in only. Uses previously converted Archi Rootns sport gloves;
+## Uses previously converted Archi Rootns sport gloves for Sport finishes;
 ## does not alter the weapon skeleton, clips, or clean agent sleeves.
 const FLAG := "CS15_ARCHI_GLOVES_EXPERIMENTAL"
 
 static func install(root: Node3D, viewmodel_name: String) -> bool:
-	if OS.get_environment(FLAG) != "1" or root == null or not root.has_meta("clean_view_assembly"): return false
+	if OS.get_environment(FLAG) == "0" or root == null or not root.has_meta("clean_view_assembly"): return false
 	var option := GameData.get_selected_glove()
 	if option.is_empty(): return false
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
