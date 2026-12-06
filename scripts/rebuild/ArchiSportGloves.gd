@@ -83,6 +83,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 # If either model or texture is unavailable, preserve the existing agent sleeves.
 static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
 	var base := "res://assets/models/archi_sleeves/t/" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "res://assets/models/archi_sleeves/t_wrist/"
+	if OS.get_environment("CS15_T_ARM_TAPER_PROBE") == "1": base = "res://assets/models/archi_sleeves/t_taper/"
 	var model_path := base + model_name + ".glb"
 	var texture_path := base + "bare_arm_133.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false

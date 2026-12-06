@@ -569,9 +569,10 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 	player.class_id = "sas"; player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["100", "80", "65"]:
+	for variant in ["original", "taper", "scale80"]:
 		OS.set_environment("CS15_CUFF_HAND_PROBE", "1")
-		OS.set_environment("CS15_T_ARM_SCALE_PROBE", str(float(variant) / 100.0))
+		OS.set_environment("CS15_T_ARM_SCALE_PROBE", "0.8" if variant == "scale80" else "")
+		OS.set_environment("CS15_T_ARM_TAPER_PROBE", "1" if variant == "taper" else "0")
 		for id in ["original", "push", "butterfly"]:
 			if not GameData.select_knife(id): failures += 1; continue
 			player._rebuild_viewmodel("knife")
@@ -585,13 +586,14 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "armclear_%s_%s_%s" % [variant, id, clip]
+				var name := "taperarm_%s_%s_%s" % [variant, id, clip]
 				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
 				await capture(player, name)
 				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
 				await capture_archi_angle(player, assembly, name, "L", "side", Vector3(-0.22, 0.04, 0.05))
 	OS.set_environment("CS15_CUFF_HAND_PROBE", "")
 	OS.set_environment("CS15_T_ARM_SCALE_PROBE", "")
+	OS.set_environment("CS15_T_ARM_TAPER_PROBE", "")
 	print("CLEAN RENDER CAPTURE: ", captured, " cuff hand probe images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
