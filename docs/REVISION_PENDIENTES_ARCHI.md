@@ -146,3 +146,12 @@ y [con ajuste gradual](clean_view_evidence/taperarm_taper_original_idle.png).
 [inspección Butterfly](clean_view_evidence/taperarm_taper_butterfly_inspect.png)
 y [detalle con fragmentos restantes](clean_view_evidence/taperarm_taper_push_inspect_r_side.png).
 El puño del AK sigue pendiente y no cambia con esta corrección de cuchillos.
+
+## Reversión solicitada
+
+El usuario rechazó el ajuste gradual de brazo y el puño enlazado a la mano en
+juego. Se restauró la selección anterior: guante original y brazo T `t_wrist`;
+los recursos de prueba permanecen solo para investigación, sin activarse en
+el montaje por defecto. Las capturas del ajuste gradual son evidencia histórica,
+no el estado actual. El borde levantado en Shadow Daggers y el puño del AK
+siguen pendientes.

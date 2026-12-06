@@ -10,11 +10,8 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	if option.is_empty(): return false
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
 	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
-	# The alternate knife cuff closes the lifted edge. Keep the original as a
-	# fallback if its optional asset is absent; no finger weights were changed.
-	if model_name == "v_knife" and OS.get_environment("CS15_CUFF_HAND_PROBE") != "0":
-		var candidate := "res://assets/models/archi_sleeves/glove_hand/v_knife.glb"
-		if ResourceLoader.exists(candidate): path = candidate
+	if model_name == "v_knife" and OS.get_environment("CS15_CUFF_HAND_PROBE") == "1":
+		path = "res://assets/models/archi_sleeves/glove_blend/v_knife.glb"
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
 	if packed == null: return false
@@ -86,10 +83,6 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 # If either model or texture is unavailable, preserve the existing agent sleeves.
 static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
 	var base := "res://assets/models/archi_sleeves/t/" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "res://assets/models/archi_sleeves/t_wrist/"
-	var is_knife := GameData.get_knife_glove_model(model_name) == "v_knife"
-	var tapered := "res://assets/models/archi_sleeves/t_taper/"
-	if is_knife and OS.get_environment("CS15_T_ARM_TAPER_PROBE") != "0" and ResourceLoader.exists(tapered + model_name + ".glb") and ResourceLoader.exists(tapered + "bare_arm_133.png"):
-		base = tapered
 	var model_path := base + model_name + ".glb"
 	var texture_path := base + "bare_arm_133.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false
@@ -108,9 +101,6 @@ static func install_source_sleeves(root: Node3D, model_name: String, assembly: C
 		var skin := SportGloves._mapped_skin(mesh.skin, target)
 		if skin == null:
 			_free(copies); original.free(); return false
-		# Diagnostic only: compare arm clearance with a radially smaller arm.
-		var arm_scale := OS.get_environment("CS15_T_ARM_SCALE_PROBE")
-		if arm_scale.is_valid_float(): shrink_cuff_binds(skin, target, clampf(float(arm_scale), 0.5, 1.0))
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
