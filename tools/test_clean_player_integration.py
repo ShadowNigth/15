@@ -56,16 +56,13 @@ def main():
         glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if (args.all_archi or args.animation_audit) else ('v_ak47', 'v_knife')
         for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
             shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
-        (project / 'assets/models/archi_sleeves/t').mkdir(parents=True, exist_ok=True)
         sleeve_names = sorted(weapon_names) if (args.all_archi or args.animation_audit) else (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names)
-        for name in sleeve_names:
-            shutil.copyfile(ROOT / f'assets/models/archi_sleeves/t/{name}.glb', project / f'assets/models/archi_sleeves/t/{name}.glb')
-        shutil.copyfile(ROOT / 'assets/models/archi_sleeves/t/bare_arm_133.png', project / 'assets/models/archi_sleeves/t/bare_arm_133.png')
-        if args.cuff_shrink_review:
-            (project / 'assets/models/archi_sleeves/t_wrist').mkdir(parents=True, exist_ok=True)
+        sleeve_families = ('t', 't_wrist') if args.cuff_shrink_review else ('t_wrist',)
+        for family in sleeve_families:
+            (project / f'assets/models/archi_sleeves/{family}').mkdir(parents=True, exist_ok=True)
             for name in sleeve_names:
-                shutil.copyfile(ROOT / f'assets/models/archi_sleeves/t_wrist/{name}.glb', project / f'assets/models/archi_sleeves/t_wrist/{name}.glb')
-            shutil.copyfile(ROOT / 'assets/models/archi_sleeves/t_wrist/bare_arm_133.png', project / 'assets/models/archi_sleeves/t_wrist/bare_arm_133.png')
+                shutil.copyfile(ROOT / f'assets/models/archi_sleeves/{family}/{name}.glb', project / f'assets/models/archi_sleeves/{family}/{name}.glb')
+            shutil.copyfile(ROOT / f'assets/models/archi_sleeves/{family}/bare_arm_133.png', project / f'assets/models/archi_sleeves/{family}/bare_arm_133.png')
         shutil.copytree(ROOT / 'assets/textures/sport_gloves/amphibious_ft', project / 'assets/textures/sport_gloves/amphibious_ft', ignore=shutil.ignore_patterns('*.import'))
         for name in ('amphibious_ft', '5033_10078'):
             shutil.copytree(ROOT / 'assets/textures/clean_gloves' / name, project / 'assets/textures/clean_gloves' / name, ignore=shutil.ignore_patterns('*.import'))

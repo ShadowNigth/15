@@ -98,3 +98,15 @@ La comparación visual inicial de la manga T se encuentra en
 [AK](clean_view_evidence/agent_sleeve_terror_t_ak47.png) y
 [cuchillo](clean_view_evidence/agent_sleeve_terror_t_knife.png); son muestras
 previas, no una validación de todos los movimientos ni de una partida.
+
+## Ajuste parcial de la muñeca T
+
+Los vértices del borde del brazo T que estaban vinculados a la mano se
+reasignaron al antebrazo antes de generar los 65 modelos. En la prueba visual
+elimina una punta de piel visible en Shadow Daggers, sin cambiar dedos,
+animaciones ni el giro exclusivo del AK. El ajuste no corrige las costuras del
+propio guante: siguen visibles deformaciones en AK y otros ángulos. No se
+afirma ausencia de solapes en todas las armas o movimientos.
+
+Comparación Shadow Daggers: [antes](clean_view_evidence/twrist_original_knife_push_idle.png)
+y [después](clean_view_evidence/twrist_fixed_knife_push_idle.png).
