@@ -129,3 +129,20 @@ poses; la mezcla también presenta penetraciones. Ninguna se habilitó en juego.
   son fotogramas aislados; no prueban ausencia de defectos en las animaciones.
 - El puño del AK sigue sin corregirse; su giro obligatorio continúa aplicado
   solo al AK. No se modificaron las poses de dedos ni se activaron las pruebas.
+
+## Ajuste gradual del brazo para cuchillos
+
+Tras la indicación del usuario se instaló la variante del puño enlazado a la
+mano en los cuchillos, combinada con un estrechamiento gradual de la geometría
+del brazo T cerca de la muñeca. Esto mejora el borde y evita el cruce grande
+de piel observado en las tomas comparadas sin adelgazar todo el antebrazo.
+Se mantienen el fallback a recursos anteriores y el giro solo en AK.
+Persisten pequeños fragmentos o intersecciones en algunos ángulos de inspección;
+no se garantiza ausencia de clipping en todos los clips, acabados o agentes.
+
+Comparación del cuchillo original: [sin ajustar brazo](clean_view_evidence/taperarm_original_original_idle.png)
+y [con ajuste gradual](clean_view_evidence/taperarm_taper_original_idle.png).
+[Shadow Daggers](clean_view_evidence/taperarm_taper_push_idle.png),
+[inspección Butterfly](clean_view_evidence/taperarm_taper_butterfly_inspect.png)
+y [detalle con fragmentos restantes](clean_view_evidence/taperarm_taper_push_inspect_r_side.png).
+El puño del AK sigue pendiente y no cambia con esta corrección de cuchillos.

@@ -89,6 +89,12 @@ func run() -> void:
 	OS.set_environment("CS15_ARCHI_SLEEVES", "")
 	player._rebuild_viewmodel("knife")
 	expect(player._vm_model_root.has_meta("archi_source_sleeves"), "knife source sleeves not installed")
+	var knife_source_meshes: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(player._vm_model_root, knife_source_meshes)
+	for knife_mesh in knife_source_meshes:
+		if knife_mesh.has_meta("archi_sleeve") and knife_mesh.visible:
+			var knife_material := knife_mesh.get_active_material(0) as BaseMaterial3D
+			expect(knife_material != null and knife_material.albedo_texture != null and knife_material.albedo_texture.resource_path.ends_with("/t_taper/bare_arm_133.png"), "knife does not use tapered T arm")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "1")
 	# Archi must fall back safely when the converted asset
 	# is absent from this reduced test project.
