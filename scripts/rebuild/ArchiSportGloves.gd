@@ -11,7 +11,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
 	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
 	if model_name == "v_knife" and OS.get_environment("CS15_CUFF_HAND_PROBE") == "1":
-		path = "res://assets/models/archi_sleeves/glove_blend/v_knife.glb"
+		path = "res://assets/models/archi_sleeves/glove_hand/v_knife.glb"
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
 	if packed == null: return false
@@ -83,6 +83,8 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 # If either model or texture is unavailable, preserve the existing agent sleeves.
 static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
 	var base := "res://assets/models/archi_sleeves/t/" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "res://assets/models/archi_sleeves/t_wrist/"
+	var offset_probe := OS.get_environment("CS15_T_ARM_OFFSET_PROBE")
+	if offset_probe in ["3", "6"]: base = "res://assets/models/archi_sleeves/t_offset" + offset_probe + "/"
 	var model_path := base + model_name + ".glb"
 	var texture_path := base + "bare_arm_133.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false
