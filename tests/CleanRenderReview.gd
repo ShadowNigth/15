@@ -568,9 +568,11 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 	player.class_id = "sas"; player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for shrink in ["1.00", "0.90", "0.80"]:
+	for shrink in ["0.90", "0.90"]:
+		var wrist_test := "1" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "0"
+		OS.set_environment("CS15_ARCHI_T_WRIST_TEST", wrist_test)
 		OS.set_environment("CS15_ARCHI_CUFF_SHRINK_TEST", shrink)
-		var amount := str(int(float(shrink) * 100.0))
+		var amount := "fixed" if wrist_test == "1" else "original"
 		for spec in [["ak47", ""], ["awp", ""], ["knife", "original"], ["knife", "push"]]:
 			var wid := String(spec[0]); var id := String(spec[1])
 			if wid == "knife" and not GameData.select_knife(id): failures += 1; continue
@@ -586,12 +588,13 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "tshrink_%s_%s_%s" % [amount, label, clip]
+				var name := "twrist_%s_%s_%s" % [amount, label, clip]
 				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
 				await capture(player, name)
 				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
 				await capture_archi_angle(player, assembly, name, "L", "side", Vector3(-0.22, 0.04, 0.05))
 	OS.set_environment("CS15_ARCHI_CUFF_SHRINK_TEST", "")
+	OS.set_environment("CS15_ARCHI_T_WRIST_TEST", "")
 	print("CLEAN RENDER CAPTURE: ", captured, " cuff shrink review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

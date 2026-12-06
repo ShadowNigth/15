@@ -21,6 +21,7 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--all', action='store_true', help='build every weapon viewmodel')
     parser.add_argument('--family', choices=('ct', 't', 'anarchist', 'balkan'), default='ct', help='source sleeve family')
+    parser.add_argument('--wrist-rigid', action='store_true', help='experimental: keep T arm wrist vertices on foretwist')
     args = parser.parse_args()
     refs, rig, inverse = _source_rig(args.source)
     names = {name.lower(): i for i, (name, _) in enumerate(refs[0]['nodes'])}
@@ -39,7 +40,10 @@ def main():
         for material, triangle in source['triangles']:
             vertices = []
             for bone, pos, normal, uv, links in triangle:
-                target = names[source['nodes'][bone][0].lower()]
+                bone_name = source['nodes'][bone][0].lower()
+                if args.wrist_rigid and args.family == 't' and bone_name.endswith('_hand'):
+                    bone_name = bone_name[:-5] + '_foretwist'
+                target = names[bone_name]
                 vertices.append((target, pos, normal, uv, [(target, 1.0)]))
             # Unlike the glove SMDs these sleeve faces have reversed winding.
             remapped['triangles'].append((material, [vertices[0], vertices[2], vertices[1]]))
