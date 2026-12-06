@@ -155,3 +155,17 @@ los recursos de prueba permanecen solo para investigación, sin activarse en
 el montaje por defecto. Las capturas del ajuste gradual son evidencia histórica,
 no el estado actual. El borde levantado en Shadow Daggers y el puño del AK
 siguen pendientes.
+
+## Prueba posterior a la reversión: retracción sin estrechar
+
+Se comparó la alternativa del puño enlazado a la mano con el brazo T sin
+estrechamiento, desplazado 3 y 6 cm hacia el antebrazo. Los 54 fotogramas
+capturados no registraron errores técnicos, pero el resultado visual no es
+aceptable: con 3 cm queda piel superpuesta y con 6 cm pueden verse huecos o
+el brazo separado del puño. Se mantiene solo como prueba bajo variables de
+entorno; no se habilitó en juego.
+
+[3 cm](clean_view_evidence/offsetarm_offset3_original_idle.png),
+[6 cm](clean_view_evidence/offsetarm_offset6_original_idle.png),
+[Shadow Daggers 3 cm](clean_view_evidence/offsetarm_offset3_push_idle.png).
+La versión activa permanece restaurada a la anterior al ajuste rechazado.
