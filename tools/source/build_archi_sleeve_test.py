@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert matching Rootns CT sleeves to weapon rigs.
+"""Convert matching Rootns sleeve families to weapon rigs.
 
 The exported parts use the same source/target foretwist mapping as Sport gloves.
---all generates the installed assets. The CT look is shared across agents and
+--all generates assets for all models. The installed T look is shared across agents and
 clipping and full animated compatibility still need review. Requires numpy/Pillow.
 """
 import argparse

@@ -17,8 +17,8 @@ def main():
         if not p.is_file() or p.stat().st_size == 0: errors.append(path)
     if weapon_models != expected_gloves: errors.append('sport_gloves.json models do not match weapons.json')
     for model in weapon_models: check('assets/models/sport_gloves/' + model + '.glb')
-    for model in weapon_models | knife_models: check('assets/models/archi_sleeves/' + model + '.glb')
-    check('assets/models/archi_sleeves/sleeve.png')
+    for model in weapon_models | knife_models: check('assets/models/archi_sleeves/t/' + model + '.glb')
+    check('assets/models/archi_sleeves/t/bare_arm_133.png')
     finishes = 0
     for option in gloves['options']:
         textures = option.get('textures', {})

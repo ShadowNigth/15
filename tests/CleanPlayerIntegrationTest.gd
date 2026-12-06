@@ -64,6 +64,7 @@ func run() -> void:
 	player._rebuild_viewmodel("ak47")
 	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_gloves_experimental"), "default Sport selection did not install Archi")
 	expect(player._vm_model_root != null and player._vm_model_root.has_meta("archi_source_sleeves"), "default Sport selection did not install source sleeves")
+	expect(player._vm_model_root.get_meta("archi_sleeve_family", "") == "t", "default Sport selection did not install T sleeves")
 	expect(player._vm_model_root.has_meta("archi_cuff_radial_fit"), "default cuff fit missing")
 	var source_root := player._vm_model_root
 	var source_assembly := source_root.get_meta("clean_view_assembly") as CleanViewAssembly
@@ -77,6 +78,7 @@ func run() -> void:
 			visible_source_sleeves += 1
 			var material := mesh.get_active_material(0) as BaseMaterial3D
 			expect(material != null and material.albedo_texture != null and material.roughness >= 0.79 and material.metallic == 0.0, "source sleeve material was restyled as weapon")
+			expect(material != null and material.albedo_texture != null and material.albedo_texture.resource_path.ends_with("/t/bare_arm_133.png"), "source sleeve is not the T texture")
 		if mesh.get_meta("clean_part", "") == "agent": expect(not mesh.visible, "old sleeves remain visible")
 	expect(visible_source_sleeves > 0, "source sleeves not visible")
 	expect(not preload("res://scripts/rebuild/ArchiSportGloves.gd").install_source_sleeves(source_root, "v_missing_test", source_assembly), "missing sleeve must not install")

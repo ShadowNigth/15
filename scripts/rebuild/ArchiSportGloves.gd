@@ -77,12 +77,12 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	original.free()
 	return true
 
-# Install the user-selected Rootns CT sleeves transactionally. Their CT look is
-# shared across agents; it is not a recreation of each agent's sleeve material.
+# Install the user-selected Rootns T bare arms transactionally across agents.
+# If either model or texture is unavailable, preserve the existing agent sleeves.
 static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
-	var base := "res://assets/models/archi_sleeves/"
+	var base := "res://assets/models/archi_sleeves/t/"
 	var model_path := base + model_name + ".glb"
-	var texture_path := base + "sleeve.png"
+	var texture_path := base + "bare_arm_133.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false
 	var packed := load(model_path) as PackedScene
 	var texture := load(texture_path) as Texture2D
@@ -121,6 +121,7 @@ static func install_source_sleeves(root: Node3D, model_name: String, assembly: C
 		copy.global_transform = target.global_transform
 		copy.skeleton = copy.get_path_to(target)
 	root.set_meta("archi_source_sleeves", true)
+	root.set_meta("archi_sleeve_family", "t")
 	original.free()
 	return true
 

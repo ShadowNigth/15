@@ -83,3 +83,18 @@ Ejemplos: [cuchillo con mangas T](clean_view_evidence/agent_sleeve_terror_t_knif
 [mangas Anarchist](clean_view_evidence/agent_sleeve_terror_anarchist_knife.png),
 [mangas Balkan](clean_view_evidence/agent_sleeve_arctic_balkan_knife.png),
 [comparación 90 % AK izquierda](clean_view_evidence/shrink_90_ak47_idle_l_side.png).
+
+## Manga T instalada en todas las armas y cuchillos
+
+Por solicitud posterior se instaló la familia T de Rootns (brazos descubiertos
+con textura `bare_arm_133`) en los 65 modelos, para todos los agentes cuando
+están activos los guantes Sport compatibles. La instalación conserva la
+alternativa de mangas originales si faltan recursos o falla el montaje, y
+no altera las animaciones, dedos, ni el giro exclusivo del AK. Los 65 GLB y
+la textura se guardan en un pack adicional verificado. Las observaciones
+anteriores sobre la manga CT uniforme describen el estado previo.
+
+La comparación visual inicial de la manga T se encuentra en
+[AK](clean_view_evidence/agent_sleeve_terror_t_ak47.png) y
+[cuchillo](clean_view_evidence/agent_sleeve_terror_t_knife.png); son muestras
+previas, no una validación de todos los movimientos ni de una partida.

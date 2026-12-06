@@ -12,7 +12,7 @@ PROYECTO EDITABLE PARA GODOT 4.3
 
 Este proyecto es experimental. Los guantes Sport y las mangas de origen se
 montan para armas y cuchillos; el giro de puño está limitado al AK. La reducción
-parcial de puños no elimina todas las intersecciones y las mangas CT no
+parcial de puños no elimina todas las intersecciones y las mangas T (brazos descubiertos) no
 reproducen los diseños individuales de todos los agentes. Las animaciones se
 comprobaron numéricamente, pero no se validó una partida gráfica completa.
 Consulta docs/REVISION_PENDIENTES_ARCHI.md para el detalle y las capturas.
