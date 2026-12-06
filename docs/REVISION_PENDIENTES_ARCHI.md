@@ -110,3 +110,22 @@ afirma ausencia de solapes en todas las armas o movimientos.
 
 Comparación Shadow Daggers: [antes](clean_view_evidence/twrist_original_knife_push_idle.png)
 y [después](clean_view_evidence/twrist_fixed_knife_push_idle.png).
+
+## Investigación adicional del borde del guante
+
+La captura señalada por el usuario corresponde al propio guante, no al pico de
+piel corregido anteriormente. Se probaron dos conversiones alternativas de los
+vértices de antebrazo del guante de cuchillo: reasignación a la mano (sin tocar
+los dedos) y una mezcla del 50 % entre ambos enlaces. La primera mejora el
+borde levantado en Shadow Daggers, pero el brazo atraviesa el guante en otras
+poses; la mezcla también presenta penetraciones. Ninguna se habilitó en juego.
+
+- [Shadow Daggers original](clean_view_evidence/handcuff_original_push_idle_l_side.png)
+  y [prueba con enlace a la mano](clean_view_evidence/handcuff_hand_push_idle_l_side.png).
+- [Cuchillo original con enlace a la mano](clean_view_evidence/handcuff_hand_original_idle.png)
+  y [mezcla 50 %](clean_view_evidence/blendcuff_hand_original_idle.png): se ve
+  piel atravesando el guante.
+- Las 36 imágenes de cada comparación se generaron sin errores técnicos, pero
+  son fotogramas aislados; no prueban ausencia de defectos en las animaciones.
+- El puño del AK sigue sin corregirse; su giro obligatorio continúa aplicado
+  solo al AK. No se modificaron las poses de dedos ni se activaron las pruebas.
