@@ -11,7 +11,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
 	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
 	if model_name == "v_knife" and OS.get_environment("CS15_CUFF_HAND_PROBE") == "1":
-		path = "res://assets/models/archi_sleeves/glove_blend/v_knife.glb"
+		path = "res://assets/models/archi_sleeves/glove_hand/v_knife.glb"
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
 	if packed == null: return false
@@ -101,6 +101,9 @@ static func install_source_sleeves(root: Node3D, model_name: String, assembly: C
 		var skin := SportGloves._mapped_skin(mesh.skin, target)
 		if skin == null:
 			_free(copies); original.free(); return false
+		# Diagnostic only: compare arm clearance with a radially smaller arm.
+		var arm_scale := OS.get_environment("CS15_T_ARM_SCALE_PROBE")
+		if arm_scale.is_valid_float(): shrink_cuff_binds(skin, target, clampf(float(arm_scale), 0.5, 1.0))
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
 		copy.skin = skin
