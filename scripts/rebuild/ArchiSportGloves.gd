@@ -11,7 +11,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
 	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
 	if model_name == "v_knife" and OS.get_environment("CS15_CUFF_HAND_PROBE") == "1":
-		path = "res://assets/models/archi_sleeves/glove_hand/v_knife.glb"
+		path = "res://assets/models/archi_sleeves/glove_blend/v_knife.glb"
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
 	if packed == null: return false

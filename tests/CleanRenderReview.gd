@@ -584,7 +584,7 @@ func capture_cuff_shrink_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "handcuff_%s_%s_%s" % [variant, id, clip]
+				var name := "blendcuff_%s_%s_%s" % [variant, id, clip]
 				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
 				await capture(player, name)
 				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
