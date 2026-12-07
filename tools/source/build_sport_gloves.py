@@ -157,7 +157,7 @@ def _original_glove_bounds(document, binary):
     return vertices.min(axis=0), vertices.max(axis=0)
 
 
-def _build_model(model_path, references, rig, source_inverse, validate_glove_bounds=True):
+def _build_model(model_path, references, rig, source_inverse, validate_glove_bounds=True, correct_handedness=False):
     document, binary = read_glb(str(model_path))
     target_names, target_globals, armature = _target(document, binary)
     axis_row, axis_error = _axis_calibration(references, rig, target_names, document["nodes"])
@@ -186,9 +186,23 @@ def _build_model(model_path, references, rig, source_inverse, validate_glove_bou
                 if vertex_index is None:
                     local = source_inverse[bone] @ np.array([*position, 1.0], dtype=np.float64)
                     local[:3] = axis_column @ (local[:3] * SCALE)
+                    local_normal = axis_column @ (source_inverse[bone][:3, :3] @ np.array(normal, dtype=np.float64))
+                    if correct_handedness and np.linalg.det(target_globals[target_node][:3, :3]) < 0:
+                        # The weapon skeleton carries a reflection. Mirror the
+                        # surface about the anatomical palm plane, per joint.
+                        side = 'l' if '_l_' in rig.names[bone].lower() else 'r'
+                        prefix = 'v_weapon.bip01_' + side + '_'
+                        pt = lambda name: target_globals[target_names[prefix + name]][:3, 3]
+                        normal_global = np.cross(pt('finger1') - pt('finger4'), pt('finger2') - pt('hand'))
+                        normal_global /= np.linalg.norm(normal_global)
+                        basis = target_globals[target_node][:3, :3]
+                        normal_local = basis.T @ normal_global
+                        normal_local /= np.linalg.norm(normal_local)
+                        reflection = np.eye(3) - 2 * np.outer(normal_local, normal_local)
+                        local[:3] = reflection @ local[:3]
+                        local_normal = reflection @ local_normal
                     target = target_globals[target_node] @ local
-                    local_normal = source_inverse[bone][:3, :3] @ np.array(normal, dtype=np.float64)
-                    target_normal = target_globals[target_node][:3, :3] @ (axis_column @ local_normal)
+                    target_normal = target_globals[target_node][:3, :3] @ local_normal
                     target_normal /= max(float(np.linalg.norm(target_normal)), 1e-10)
                     vertex_index = len(bucket["p"])
                     bucket["unique"][key] = vertex_index

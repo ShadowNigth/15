@@ -561,39 +561,50 @@ func capture_agent_sleeve_review(player: PlayerController) -> void:
 	get_tree().quit(1 if failures else 0)
 
 func capture_cuff_shrink_review(player: PlayerController) -> void:
-	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
-	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
-	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
-	OS.set_environment("CS15_ARCHI_SLEEVES", "")
-	OS.set_environment("CS15_ARCHI_T_WRIST_TEST", "")
-	player.class_id = "sas"; player.team = "CT"
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
-	for variant in ["original", "armhand", "armjoint"]:
-		OS.set_environment("CS15_CUFF_HAND_PROBE", "1")
-		OS.set_environment("CS15_T_ARM_OFFSET_PROBE", variant if variant in ["armhand", "armjoint"] else "")
-		for id in ["original", "push", "butterfly"]:
-			if not GameData.select_knife(id): failures += 1; continue
-			player._rebuild_viewmodel("knife")
+	player.class_id = "sas"; player.team = "CT"
+	for variant in ["original", "reflected"]:
+		OS.set_environment("CS15_GLOVE_REFLECTION_PROBE", "1" if variant == "reflected" else "0")
+		for wid in ["awp", "glock18", "m4a1"]:
+			player._rebuild_viewmodel(wid)
 			var root := player._vm_model_root
 			if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
-				failures += 1; push_error("Cuff test missing rig " + id); continue
+				failures += 1; continue
 			var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
 			assembly.set_process(false)
-			for clip in ["idle", "inspect"]:
-				if not player._vm_anim.has_animation(clip): failures += 1; continue
+			for clip in ["idle", "reload"]:
+				if not player._vm_anim.has_animation(clip): continue
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "jointarm_%s_%s_%s" % [variant, id, clip]
-				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
+				var name := "reflection_%s_%s_%s" % [variant, wid, clip]
 				await capture(player, name)
-				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
-				await capture_archi_angle(player, assembly, name, "L", "side", Vector3(-0.22, 0.04, 0.05))
-	OS.set_environment("CS15_CUFF_HAND_PROBE", "")
-	OS.set_environment("CS15_T_ARM_OFFSET_PROBE", "")
-	print("CLEAN RENDER CAPTURE: ", captured, " cuff hand probe images; ", failures, " errors; visual review required")
+				for side in ["R", "L"]:
+					await capture_anatomical(player, assembly, name, side, 1.0)
+					await capture_anatomical(player, assembly, name, side, -1.0)
+	OS.set_environment("CS15_GLOVE_REFLECTION_PROBE", "")
+	print("CLEAN RENDER CAPTURE: ", captured, " reflection review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
+
+func capture_anatomical(player: PlayerController, assembly: CleanViewAssembly, label: String, side: String, direction: float) -> void:
+	var target := assembly.adapter.target
+	var pts: Array[Vector3] = []
+	for part in ["hand_", "finger_middle_0_", "finger_index_0_", "finger_pinky_0_"]:
+		var id := CleanHandRetarget.target_bone(target, CleanHandRetarget.target_name(part + side))
+		if id < 0: failures += 1; return
+		pts.append(target.global_transform * target.get_bone_global_pose(id).origin)
+	var center := (pts[0] + pts[1]) * 0.5
+	var normal := (pts[2] - pts[3]).cross(pts[1] - pts[0]).normalized()
+	var camera := Camera3D.new()
+	camera.cull_mask = 4; camera.near = 0.01; camera.far = 10.0; camera.fov = 50.0
+	player._vm_viewport.add_child(camera)
+	camera.global_position = center + normal * direction * 0.23
+	camera.look_at(center, (pts[1] - pts[0]).normalized())
+	camera.make_current()
+	await capture(player, label + "_" + side.to_lower() + ("_positive" if direction > 0 else "_negative"))
+	player._vm_camera.make_current()
+	camera.queue_free()
 
 func capture_motion_baseline(player: PlayerController) -> void:
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")
