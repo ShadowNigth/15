@@ -1,0 +1,27 @@
+name: Performance regression checks
+on:
+  push:
+    paths:
+      - 'scripts/ai/BotNavigator.gd'
+      - 'scripts/rebuild/ArchiSportGloves.gd'
+      - 'scripts/rebuild/CleanHandRetarget.gd'
+      - 'tests/BotNavigationOptimizationTest.gd'
+      - 'tests/CleanPlayerIntegrationTest.gd'
+      - 'tools/test_bot_navigation_optimization.py'
+      - 'tools/test_clean_player_integration.py'
+      - '.github/workflows/performance-regression.yml'
+  workflow_dispatch:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore assets
+        run: python3 tools/pak.py unpack -j 2 -q
+      - name: Check navigation against previous algorithm
+        run: python3 tools/test_bot_navigation_optimization.py
+      - name: Check player and viewer cosmetics
+        env:
+          CLEAN_RETARGET_BENCHMARK: '1'
+        run: python3 tools/test_clean_player_integration.py --animation-audit

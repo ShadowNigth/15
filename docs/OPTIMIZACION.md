@@ -1,0 +1,14 @@
+# Optimización: primera pasada para gama media
+
+Se priorizó reducir trabajo de CPU sin cambiar la calidad gráfica ni modificar los modelos, las animaciones, el comportamiento de los botones o las mangas CT.
+
+* **Guantes Sport con mangas CT:** al instalar correctamente ambos sustitutos, las mallas originales de manos/mangas quedan ocultas; se desactiva la actualización de su adaptador de pose. Las mallas CT y los guantes usan el esqueleto nativo, que sigue animándose. Si no se instalan las mangas o se desactivan, se mantiene la actualización de las mangas originales visibles. El acabado clásico no cambia.
+* **Navegación de bots:** la búsqueda del punto cercano sin consulta de visibilidad selecciona el mínimo sin ordenar la lista completa. Ante empate exacto se usa el ordenamiento anterior, y con físicas se mantiene el algoritmo original. Las penalizaciones, restricciones, rutas y decisiones no se cambian.
+
+## Mediciones y comprobaciones
+
+- `python3 tools/test_bot_navigation_optimization.py`: compara 2108 resultados contra el algoritmo anterior en los datos de Dust2, Nuke e Inferno, incluidos empate, caída fuera de mapa, inicio de marcha y nodos prohibidos. En una ejecución headless en este entorno, el lote de 1053 búsquedas pasó de 507,9 ms a 214,5 ms; son **micropruebas de esa función**, no FPS de una partida.
+- `CLEAN_RETARGET_BENCHMARK=1 python3 tools/test_clean_player_integration.py --animation-audit`: 1654 comprobaciones de jugador y 59 del visor sin fallo; 65 modelos / 974 clips / 544877 comprobaciones de animación sin fallo. En una ejecución headless, 200 actualizaciones de retargeting que ahora se omiten tardaron 56,69 ms en conjunto; no es una medición de FPS ni una garantía del ahorro en otro equipo.
+- Los resultados pueden variar según equipo y mapa. La auditoría numérica no demuestra ausencia de clipping y no sustituye pruebas de partida real, GPU, latencia, memoria o tiempo de carga.
+
+No se ha reducido el tamaño de los paquetes ni se han medido todavía las cargas y la RAM del juego completo. Los recursos históricos de pruebas T permanecen inactivos dentro de los packs.

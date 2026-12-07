@@ -297,6 +297,24 @@ func get_nearest_node(
 				best_id = i
 		return best_id
 
+	# With no visibility queries the first sorted candidate always wins.
+	# Avoid a full sort and repeated GDScript comparator calls. Preserve the
+	# original tie behavior by using the old sort if equal minima are found.
+	if space == null:
+		var tied := false
+		for candidate in cands:
+			var score: float = float(candidate[0])
+			if score < best_cost:
+				best_cost = score
+				best_id = int(candidate[1])
+				tied = false
+			elif score == best_cost:
+				tied = true
+		if not tied and best_id >= 0:
+			return best_id
+		best_cost = 1e9
+		best_id = -1
+
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var check_n: int = mini(cands.size(), 10)
 	var shin_from: Vector3 = pos + Vector3(0.0, 0.42, 0.0)

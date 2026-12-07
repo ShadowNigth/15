@@ -86,6 +86,10 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		if radial_scale < 1.0:
 			for copy in copies: shrink_cuff_binds(copy.skin, target, radial_scale)
 			root.set_meta("archi_cuff_radial_fit", radial_scale)
+		# Both clean sources are now hidden. Their retargeting does not drive
+		# the native weapon rig or these new skins, so stop that per-frame work.
+		# Keep processing when sleeve installation failed or was opted out.
+		assembly.set_process(false)
 	original.free()
 	return true
 

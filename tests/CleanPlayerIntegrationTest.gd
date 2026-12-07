@@ -68,6 +68,12 @@ func run() -> void:
 	expect(player._vm_model_root.has_meta("archi_cuff_radial_fit"), "default cuff fit missing")
 	var source_root := player._vm_model_root
 	var source_assembly := source_root.get_meta("clean_view_assembly") as CleanViewAssembly
+	expect(not source_assembly.is_processing(), "hidden clean rigs should not retarget each frame")
+	if OS.get_environment("CLEAN_RETARGET_BENCHMARK") == "1":
+		var start_usec := Time.get_ticks_usec()
+		for i in 200: source_assembly.adapter.sync_pose()
+		var elapsed := Time.get_ticks_usec() - start_usec
+		print("CLEAN RETARGET BENCHMARK: 200 previously unnecessary updates in ", snappedf(elapsed / 1000.0, 0.01), " ms (headless CPU, not FPS)")
 	var source_meshes: Array[MeshInstance3D] = []
 	CleanViewAssembly.meshes(source_root, source_meshes)
 	var visible_source_sleeves := 0
@@ -86,6 +92,8 @@ func run() -> void:
 	player._rebuild_viewmodel("knife")
 	expect(not player._vm_model_root.has_meta("archi_source_sleeves"), "sleeve opt-out ignored")
 	expect(not player._vm_model_root.has_meta("archi_cuff_radial_fit"), "cuff fit applied without source sleeves")
+	var fallback_assembly := player._vm_model_root.get_meta("clean_view_assembly") as CleanViewAssembly
+	expect(fallback_assembly.is_processing(), "visible fallback sleeves must keep retargeting")
 	OS.set_environment("CS15_ARCHI_SLEEVES", "")
 	player._rebuild_viewmodel("knife")
 	expect(player._vm_model_root.has_meta("archi_source_sleeves"), "knife source sleeves not installed")
