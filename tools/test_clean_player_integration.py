@@ -60,7 +60,7 @@ def main():
         if args.cuff_shrink_review:
             (project / 'assets/models/archi_sleeves/glove_hand').mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / 'assets/models/archi_sleeves/glove_hand/v_knife.glb', project / 'assets/models/archi_sleeves/glove_hand/v_knife.glb')
-        sleeve_families = ('t_wrist', 't_offset3', 't_offset6') if args.cuff_shrink_review else ('t_wrist',)
+        sleeve_families = ('t_wrist', 't_armhand', 't_armjoint') if args.cuff_shrink_review else ('t_wrist',)
         for family in sleeve_families:
             (project / f'assets/models/archi_sleeves/{family}').mkdir(parents=True, exist_ok=True)
             for name in sleeve_names:

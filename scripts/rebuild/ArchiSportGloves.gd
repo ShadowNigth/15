@@ -84,7 +84,7 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
 	var base := "res://assets/models/archi_sleeves/t/" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "res://assets/models/archi_sleeves/t_wrist/"
 	var offset_probe := OS.get_environment("CS15_T_ARM_OFFSET_PROBE")
-	if offset_probe in ["3", "6"]: base = "res://assets/models/archi_sleeves/t_offset" + offset_probe + "/"
+	if offset_probe in ["armhand", "armjoint"]: base = "res://assets/models/archi_sleeves/t_" + offset_probe + "/"
 	var model_path := base + model_name + ".glb"
 	var texture_path := base + "bare_arm_133.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false

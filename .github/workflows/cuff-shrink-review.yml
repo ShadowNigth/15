@@ -31,8 +31,8 @@ jobs:
           set -euo pipefail
           if [ "$GITHUB_REF_NAME" != "arena/39b11b39-15" ]; then exit 0; fi
           mkdir -p docs/clean_view_evidence
-          if [ -d /tmp/cuff-shrink ]; then find /tmp/cuff-shrink -name 'offsetarm_*.png' -exec cp {} docs/clean_view_evidence/ \; ; fi
-          if [ -f /tmp/cuff-shrink.log ]; then grep -E 'ERROR:|Error:|failed|CLEAN RENDER CAPTURE|CLEAN PLAYER INTEGRATION|CLEAN VIEWER|ARCHI ANIMATION AUDIT|MOTION CLIP UNAVAILABLE|MOTION EMPTY FRAME' /tmp/cuff-shrink.log > docs/clean_view_evidence/arm_offset_status.txt || true; fi
+          if [ -d /tmp/cuff-shrink ]; then find /tmp/cuff-shrink -name 'jointarm_*.png' -exec cp {} docs/clean_view_evidence/ \; ; fi
+          if [ -f /tmp/cuff-shrink.log ]; then grep -E 'ERROR:|Error:|failed|CLEAN RENDER CAPTURE|CLEAN PLAYER INTEGRATION|CLEAN VIEWER|ARCHI ANIMATION AUDIT|MOTION CLIP UNAVAILABLE|MOTION EMPTY FRAME' /tmp/cuff-shrink.log > docs/clean_view_evidence/arm_joint_status.txt || true; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add docs/clean_view_evidence

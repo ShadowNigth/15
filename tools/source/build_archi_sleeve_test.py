@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--all', action='store_true', help='build every weapon viewmodel')
     parser.add_argument('--family', choices=('ct', 't', 'anarchist', 'balkan'), default='ct', help='source sleeve family')
     parser.add_argument('--wrist-rigid', action='store_true', help='experimental: keep T arm wrist vertices on foretwist')
+    parser.add_argument('--hand-attachment', action='store_true', help='experimental T arm following hand for authored cuff alignment')
     args = parser.parse_args()
     refs, rig, inverse = _source_rig(args.source)
     names = {name.lower(): i for i, (name, _) in enumerate(refs[0]['nodes'])}
@@ -43,6 +44,8 @@ def main():
                 bone_name = source['nodes'][bone][0].lower()
                 if args.wrist_rigid and args.family == 't' and bone_name.endswith('_hand'):
                     bone_name = bone_name[:-5] + '_foretwist'
+                if args.hand_attachment and args.family == 't' and bone_name.endswith('_foretwist'):
+                    bone_name = bone_name[:-10] + '_hand'
                 target = names[bone_name]
                 vertices.append((target, pos, normal, uv, [(target, 1.0)]))
             # Unlike the glove SMDs these sleeve faces have reversed winding.
