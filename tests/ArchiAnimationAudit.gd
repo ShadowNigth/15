@@ -37,6 +37,7 @@ func audit_model(player: PlayerController, wid: String, label: String) -> void:
 	var root := player._vm_model_root
 	expect(root != null and root.has_meta("archi_gloves_experimental") and root.has_meta("archi_source_sleeves") and player._vm_anim != null, "missing installed cosmetics or player " + label)
 	if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null: return
+	expect(root.get_meta("archi_hand_aligned", false), "hand-aligned arm/glove resources not selected " + label)
 	models += 1
 	var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
 	assembly.set_process(false)
