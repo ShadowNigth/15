@@ -187,3 +187,15 @@ El AK no se ha cambiado. [Reposo](clean_view_evidence/jointarm_armhand_original_
 [Karambit](clean_view_evidence/jointmotion_knife_karambit_inspect_90.png),
 [inspección Shadow Daggers](clean_view_evidence/jointmotion_knife_push_inspect_90.png),
 [transición parcial con pliegue](clean_view_evidence/jointarm_armjoint_original_idle.png).
+
+## Aspecto de brazos aprobado y extendido a todas las armas
+
+Por confirmación del usuario se activa la variante con brazo T enlazado a la
+mano y puño correspondiente en todos los modelos compatibles: 65 brazos y
+42 modelos de guante (los cuchillos comparten `v_knife`). El AK conserva su
+puño original con el giro exclusivo solicitado; también utiliza el brazo T
+aprobado. Si faltan recursos de la pareja, se utiliza el montaje anterior.
+Los huesos y clips de animación y las superficies de dedos no se modifican;
+el brazo sigue ahora la mano y puede moverse de forma distinta al rig anterior.
+Las pruebas numéricas y capturas aisladas no demuestran ausencia de solapes ni
+sustituyen una partida o revisión visual completa de las animaciones.
