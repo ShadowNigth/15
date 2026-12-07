@@ -1,5 +1,5 @@
 name: All weapon Archi gloves review
-# Capture default activation, per-knife sleeves and knife finish textures.
+# Capture CT sleeve defaults and verify cache reuse in all viewmodels.
 on:
   workflow_dispatch:
   push:
