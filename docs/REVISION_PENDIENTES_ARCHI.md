@@ -169,3 +169,21 @@ entorno; no se habilitó en juego.
 [6 cm](clean_view_evidence/offsetarm_offset6_original_idle.png),
 [Shadow Daggers 3 cm](clean_view_evidence/offsetarm_offset3_push_idle.png).
 La versión activa permanece restaurada a la anterior al ajuste rechazado.
+
+## Prueba con referencia de brazos y puños
+
+Se probó enlazar el brazo T y el borde del guante a la mano para que compartan
+la misma conversión, sin reducir el grosor del brazo ni dejarlo separado. La
+versión completamente enlazada a la mano produce un encaje más continuo en
+las muestras; una transición parcial al antebrazo generó un pliegue claramente
+visible. Ninguna variante está activa por defecto.
+
+Se capturaron 54 comparaciones en reposo/inspección y 105 muestras de acciones
+(13 casi vacías). Las pruebas numéricas pasaron, pero estas son muestras, no
+un vídeo ni una partida. En la variante completa, todo el antebrazo sigue la
+mano, por lo que puede moverse de forma distinta al rig anterior. Se requiere
+comprobar ese movimiento y la apariencia con el usuario antes de activarlo.
+El AK no se ha cambiado. [Reposo](clean_view_evidence/jointarm_armhand_original_idle.png),
+[Karambit](clean_view_evidence/jointmotion_knife_karambit_inspect_90.png),
+[inspección Shadow Daggers](clean_view_evidence/jointmotion_knife_push_inspect_90.png),
+[transición parcial con pliegue](clean_view_evidence/jointarm_armjoint_original_idle.png).
