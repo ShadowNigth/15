@@ -748,7 +748,7 @@ func capture_all_archi_weapon(player: PlayerController, wid: String, label: Stri
 	if not archi_skin_is_finite(player._vm_model_root):
 		push_error("Invalid Archi skin vertices: " + label)
 		failures += 1
-	await capture(player, "all_archi_" + label + "_idle")
+	await capture(player, "ct_archi_" + label + "_idle")
 
 func capture_alternative_arms(player: PlayerController) -> void:
 	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")

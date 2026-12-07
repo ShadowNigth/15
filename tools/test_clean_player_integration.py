@@ -62,6 +62,11 @@ def main():
             if name != 'v_ak47':
                 shutil.copyfile(ROOT / f'assets/models/archi_sleeves/glove_hand_all/{name}.glb', project / f'assets/models/archi_sleeves/glove_hand_all/{name}.glb')
         sleeve_names = sorted(weapon_names) if (args.all_archi or args.animation_audit) else (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names)
+        ct_sleeves = project / 'assets/models/archi_sleeves'
+        ct_sleeves.mkdir(parents=True, exist_ok=True)
+        for name in sleeve_names:
+            shutil.copyfile(ROOT / f'assets/models/archi_sleeves/{name}.glb', ct_sleeves / f'{name}.glb')
+        shutil.copyfile(ROOT / 'assets/models/archi_sleeves/sleeve.png', ct_sleeves / 'sleeve.png')
         if args.cuff_shrink_review or args.motion_review:
             (project / 'assets/models/archi_sleeves/glove_hand').mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / 'assets/models/archi_sleeves/glove_hand/v_knife.glb', project / 'assets/models/archi_sleeves/glove_hand/v_knife.glb')

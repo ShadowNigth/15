@@ -199,3 +199,7 @@ Los huesos y clips de animación y las superficies de dedos no se modifican;
 el brazo sigue ahora la mano y puede moverse de forma distinta al rig anterior.
 Las pruebas numéricas y capturas aisladas no demuestran ausencia de solapes ni
 sustituyen una partida o revisión visual completa de las animaciones.
+
+## Cambio solicitado: volver a mangas CT
+
+Se desactiva el montaje de brazos T y las pruebas de inversión de palma en el juego normal. Los acabados Sport vuelven a usar los modelos de guantes originales y las mangas Rootns CT para todos los agentes, armas y cuchillos; si falta el recurso CT se conserva la manga del agente. Se mantiene el giro del puño exclusivamente en la AK y el ajuste radial previo. Los datos históricos de las pruebas T permanecen empaquetados como recursos inactivos; no se instalan por defecto. El cambio no asegura que las manos ni los puños estén libres de intersecciones o deformaciones durante todas las animaciones.

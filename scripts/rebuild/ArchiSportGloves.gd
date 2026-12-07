@@ -1,6 +1,6 @@
 extends RefCounted
 ## Uses previously converted Archi Rootns sport gloves for Sport finishes;
-## does not alter the weapon skeleton or clips. Matching T sleeves are used
+## does not alter the weapon skeleton or clips. Matching CT sleeves are used
 ## for every agent when present, with fallback to the clean agent sleeves.
 const FLAG := "CS15_ARCHI_GLOVES_EXPERIMENTAL"
 
@@ -10,18 +10,9 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	if option.is_empty(): return false
 	var model_name := GameData.get_knife_glove_model(viewmodel_name)
 	var path := "res://assets/models/sport_gloves/" + model_name + ".glb"
-	var hand_arms := "res://assets/models/archi_sleeves/t_armhand/"
-	var aligned_glove := "res://assets/models/archi_sleeves/glove_hand_all/" + model_name + ".glb"
-	# Install matching hand-aligned arms/gloves together, or keep the original
-	# pair if any resource is missing. AK retains its rotated original cuff.
-	var use_aligned := OS.get_environment("CS15_ARCHI_SLEEVES") != "0" and OS.get_environment("CS15_CUFF_HAND_PROBE") != "0" and ResourceLoader.exists(path) and ResourceLoader.exists(hand_arms + viewmodel_name + ".glb") and ResourceLoader.exists(hand_arms + "bare_arm_133.png") and (model_name == "v_ak47" or ResourceLoader.exists(aligned_glove))
-	if use_aligned and model_name != "v_ak47": path = aligned_glove
 	if model_name == "v_ak47" and OS.get_environment("CS15_AK_FACE_TEST") == "1":
 		var face_probe := "res://assets/models/archi_sleeves/glove_face_test/v_ak47.glb"
 		if ResourceLoader.exists(face_probe): path = face_probe
-	if use_aligned and OS.get_environment("CS15_GLOVE_REFLECTION_PROBE") == "1":
-		var probe := "res://assets/models/archi_sleeves/glove_reflection_test/" + model_name + ".glb"
-		if ResourceLoader.exists(probe): path = probe
 	if not ResourceLoader.exists(path): return false
 	var packed := load(path) as PackedScene
 	if packed == null: return false
@@ -84,10 +75,9 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 		copy.global_transform = target.global_transform
 		copy.skeleton = copy.get_path_to(target)
 	root.set_meta("archi_gloves_experimental", true)
-	root.set_meta("archi_hand_aligned", use_aligned)
 	# Matching source sleeves retain the same rig for every weapon. On failure
 	# the existing agent sleeves stay visible. The glove/AK binds are untouched.
-	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0" and install_source_sleeves(root, viewmodel_name, assembly, use_aligned):
+	if OS.get_environment("CS15_ARCHI_SLEEVES") != "0" and install_source_sleeves(root, viewmodel_name, assembly):
 		# Reduce cuff-to-sleeve poke-through. Only foretwist binds change; the
 		# knife has no added rotation, and the AK half-turn is retained. Fallback
 		# sleeves are deliberately untouched. The comparison flag is diagnostic.
@@ -99,15 +89,12 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	original.free()
 	return true
 
-# Install the user-selected Rootns T bare arms transactionally across agents.
-# If either model or texture is unavailable, preserve the existing agent sleeves.
-static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly, use_aligned: bool = false) -> bool:
-	var base := "res://assets/models/archi_sleeves/t/" if OS.get_environment("CS15_ARCHI_T_WRIST_TEST") == "0" else "res://assets/models/archi_sleeves/t_wrist/"
-	if use_aligned: base = "res://assets/models/archi_sleeves/t_armhand/"
-	var offset_probe := OS.get_environment("CS15_T_ARM_OFFSET_PROBE")
-	if offset_probe in ["armhand", "armjoint"]: base = "res://assets/models/archi_sleeves/t_" + offset_probe + "/"
+# Use the Rootns CT sleeves for every agent, or retain the agent sleeves if
+# the matching resource is missing. T arm experiments are not installed.
+static func install_source_sleeves(root: Node3D, model_name: String, assembly: CleanViewAssembly) -> bool:
+	var base := "res://assets/models/archi_sleeves/"
 	var model_path := base + model_name + ".glb"
-	var texture_path := base + "bare_arm_133.png"
+	var texture_path := base + "sleeve.png"
 	if not ResourceLoader.exists(model_path) or not ResourceLoader.exists(texture_path): return false
 	var packed := load(model_path) as PackedScene
 	var texture := load(texture_path) as Texture2D
@@ -146,7 +133,7 @@ static func install_source_sleeves(root: Node3D, model_name: String, assembly: C
 		copy.global_transform = target.global_transform
 		copy.skeleton = copy.get_path_to(target)
 	root.set_meta("archi_source_sleeves", true)
-	root.set_meta("archi_sleeve_family", "t")
+	root.set_meta("archi_sleeve_family", "ct")
 	original.free()
 	return true
 
