@@ -244,6 +244,55 @@ func run() -> void:
 		if not spacing.has("error"):
 			expect(spacing.after_mm < spacing.before_mm, "finger samples did not approach spacing targets")
 	GameData.right_hand = previous_hand
+	# Real, warm weapon switches with the heaviest arm-filtering agent.
+	if OS.get_environment("CLEAN_EQUIP_BENCHMARK") == "1":
+		player.team = "T"; player.class_id = "leet"
+		OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+		GameData.select_glove("amphibious_ft")
+		OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+		player._rebuild_viewmodel("ak47")
+		await get_tree().process_frame
+		var elapsed_usec := 0
+		for i in 12:
+			var before_usec := Time.get_ticks_usec()
+			player._rebuild_viewmodel("knife" if i % 2 == 0 else "ak47")
+			expect(player._vm_model_root.has_meta("archi_source_sleeves"), "benchmark did not use CT gloves")
+			elapsed_usec += Time.get_ticks_usec() - before_usec
+			await get_tree().process_frame
+		print("CLEAN EQUIP BENCHMARK: 12 warm weapon switches; ", snappedf(elapsed_usec / 1000.0, 0.01), " ms (headless CPU)")
+		player.team = "CT"; player.class_id = "sas"
+	# Cached geometry must be reused without changing per-instance presentation.
+	CleanViewAssembly.clear_agent_mesh_cache()
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	GameData.select_glove("amphibious_ft")
+	player._rebuild_viewmodel("ak47")
+	var first_agents: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(player._vm_model_root, first_agents)
+	var first_mesh: Mesh
+	for item in first_agents:
+		if item.get_meta("clean_part", "") == "agent" and item.mesh != null:
+			first_mesh = item.mesh; break
+	expect(first_mesh != null and not CleanViewAssembly._agent_mesh_cache.is_empty(), "agent mesh cache was not populated")
+	player._rebuild_viewmodel("knife")
+	var second_agents: Array[MeshInstance3D] = []
+	CleanViewAssembly.meshes(player._vm_model_root, second_agents)
+	var second_mesh: Mesh
+	for item in second_agents:
+		if item.get_meta("clean_part", "") == "agent" and item.mesh != null:
+			second_mesh = item.mesh; break
+	expect(first_mesh != null and first_mesh == second_mesh, "repeated agent geometry was not reused")
+	expect(CleanViewAssembly._agent_mesh_cache.size() <= CleanViewAssembly.AGENT_MESH_CACHE_LIMIT, "agent geometry cache exceeded its limit")
+	expect(player._vm_model_root.get_meta("archi_sleeve_family", "") == "ct", "cached switch changed CT sleeves")
+	CleanViewAssembly.clear_agent_mesh_cache()
+	expect(CleanViewAssembly._agent_mesh_cache.is_empty(), "agent geometry cache did not clear")
+	var synthetic_mesh := ArrayMesh.new()
+	var synthetic_skin := Skin.new()
+	for i in CleanViewAssembly.AGENT_MESH_CACHE_LIMIT + 3:
+		CleanViewAssembly.remember_agent_mesh("test_" + str(i), synthetic_mesh, synthetic_skin, ArrayMesh.new())
+	expect(CleanViewAssembly._agent_mesh_cache.size() == CleanViewAssembly.AGENT_MESH_CACHE_LIMIT, "agent cache eviction limit failed")
+	expect(not CleanViewAssembly._agent_mesh_cache.has("test_0") and CleanViewAssembly._agent_mesh_cache.has("test_26"), "agent cache did not evict oldest entries")
+	CleanViewAssembly.clear_agent_mesh_cache()
 	# Disabled or invalid selections must retain the previous runtime.
 	GameData.select_glove("classic")
 	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "0")

@@ -5,6 +5,24 @@ extends Node3D
 var adapter: CleanHandRetarget
 ## True when the whole view is mirrored at presentation time.
 var presentation_mirrored := false
+# Reuse immutable filtered agent geometry for repeated weapon switches. This
+# bounded cache retains the source resources to prevent instance-ID reuse.
+const AGENT_MESH_CACHE_LIMIT := 24
+static var _agent_mesh_cache: Dictionary = {}
+static var _agent_mesh_cache_order: Array[String] = []
+
+static func clear_agent_mesh_cache() -> void:
+	_agent_mesh_cache.clear()
+	_agent_mesh_cache_order.clear()
+
+static func agent_cache_key(instance: MeshInstance3D, model_id: String, default_hands: bool) -> String:
+	return "%s:%s:%s:%s:%s" % [instance.mesh.get_instance_id(), instance.skin.get_instance_id(), instance.name, model_id, str(default_hands)]
+
+static func remember_agent_mesh(key: String, source_mesh: Mesh, source_skin: Skin, filtered: ArrayMesh) -> void:
+	if _agent_mesh_cache.size() >= AGENT_MESH_CACHE_LIMIT:
+		_agent_mesh_cache.erase(_agent_mesh_cache_order.pop_front())
+	_agent_mesh_cache[key] = {"mesh": source_mesh, "skin": source_skin, "filtered": filtered}
+	_agent_mesh_cache_order.append(key)
 
 static func meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 	if node is MeshInstance3D: out.append(node)
@@ -33,17 +51,24 @@ func prepare(kind: String, model_id: String, finish: String, catalog: Dictionary
 	var count := 0
 	for instance in source_meshes:
 		if instance.mesh == null or instance.skin == null: return false
-		var filtered := ArrayMesh.new()
-		for i in instance.mesh.get_surface_count():
-			var arrays := CleanSurfaceSelection.select(instance, i, kind, model_id, default_hands)
-			if arrays.is_empty(): continue
-			var original := instance.mesh.surface_get_material(i) as BaseMaterial3D
-			if original == null: return false
-			var material := CleanGloveMaterials.create(original, finish, catalog) if kind == "glove" else original.duplicate() as BaseMaterial3D
-			if material == null: return false
-			filtered.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			filtered.surface_set_material(filtered.get_surface_count() - 1, material)
-			count += 1
+		var key := agent_cache_key(instance, model_id, default_hands) if kind == "agent" else ""
+		var filtered: ArrayMesh
+		if kind == "agent" and _agent_mesh_cache.has(key):
+			filtered = _agent_mesh_cache[key].filtered
+			count += filtered.get_surface_count()
+		else:
+			filtered = ArrayMesh.new()
+			for i in instance.mesh.get_surface_count():
+				var arrays := CleanSurfaceSelection.select(instance, i, kind, model_id, default_hands)
+				if arrays.is_empty(): continue
+				var original := instance.mesh.surface_get_material(i) as BaseMaterial3D
+				if original == null: return false
+				var material := CleanGloveMaterials.create(original, finish, catalog) if kind == "glove" else original.duplicate() as BaseMaterial3D
+				if material == null: return false
+				filtered.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				filtered.surface_set_material(filtered.get_surface_count() - 1, material)
+				count += 1
+			if kind == "agent": remember_agent_mesh(key, instance.mesh, instance.skin, filtered)
 		if filtered.get_surface_count() == 0:
 			instance.visible = false
 			continue

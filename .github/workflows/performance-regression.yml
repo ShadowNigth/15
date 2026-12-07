@@ -5,6 +5,7 @@ on:
       - 'scripts/ai/BotNavigator.gd'
       - 'scripts/rebuild/ArchiSportGloves.gd'
       - 'scripts/rebuild/CleanHandRetarget.gd'
+      - 'scripts/rebuild/CleanViewAssembly.gd'
       - 'tests/BotNavigationOptimizationTest.gd'
       - 'tests/CleanPlayerIntegrationTest.gd'
       - 'tools/test_bot_navigation_optimization.py'
@@ -24,4 +25,5 @@ jobs:
       - name: Check player and viewer cosmetics
         env:
           CLEAN_RETARGET_BENCHMARK: '1'
+          CLEAN_EQUIP_BENCHMARK: '1'
         run: python3 tools/test_clean_player_integration.py --animation-audit

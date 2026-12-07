@@ -12,3 +12,9 @@ Se priorizó reducir trabajo de CPU sin cambiar la calidad gráfica ni modificar
 - Los resultados pueden variar según equipo y mapa. La auditoría numérica no demuestra ausencia de clipping y no sustituye pruebas de partida real, GPU, latencia, memoria o tiempo de carga.
 
 No se ha reducido el tamaño de los paquetes ni se han medido todavía las cargas y la RAM del juego completo. Los recursos históricos de pruebas T permanecen inactivos dentro de los packs.
+
+## Segunda pasada: cambio de arma
+
+La selección de superficies del agente (en especial el filtrado del modelo Leet) se repetía cada vez que se montaba un arma. Se reutilizan las mallas filtradas del agente para instancias equivalentes; la caché mantiene como máximo 24 entradas y expulsa las más antiguas. El modelo, el skin, el nombre de malla y la selección de manos forman parte de la clave. Los materiales de guantes y sus acabados siguen generándose por separado. La caché conserva recursos adicionales hasta el límite, por lo que no se afirma que reduzca el pico de RAM.
+
+Una prueba headless midió 12 cambios calientes entre AK y cuchillo, con Leet y Sport/CT: **2129,44 ms antes y 1214 ms después**, en ejecuciones separadas en este entorno. Incluye el montaje del visor, no una carga de mapa ni los FPS. La comparación es indicativa y puede variar. Se comprobaron instalación CT, reutilización, limpieza y expulsión de la caché; la prueba de animación de 65 modelos/974 clips terminó sin fallos numéricos. No se ha medido una partida completa ni la memoria total.
