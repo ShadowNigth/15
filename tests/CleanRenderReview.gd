@@ -602,9 +602,10 @@ func capture_palm_reflection_review(player: PlayerController) -> void:
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
 	player.class_id = "sas"; player.team = "CT"
-	for variant in ["textured", "faces"]:
-		OS.set_environment("CS15_GLOVE_FACES_PROBE", "1" if variant == "faces" else "0")
-		for wid in ["awp", "glock18", "m4a1", "ak47", "knife"]:
+	for variant in ["original", "flipped", "original_faces", "flipped_faces"]:
+		OS.set_environment("CS15_GLOVE_FACES_PROBE", "1" if variant.ends_with("_faces") else "0")
+		OS.set_environment("CS15_AK_FACE_TEST", "1" if variant.begins_with("flipped") else "0")
+		for wid in ["ak47"]:
 			player._rebuild_viewmodel(wid)
 			var root := player._vm_model_root
 			if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
@@ -616,12 +617,13 @@ func capture_palm_reflection_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "faces_%s_%s_%s" % [variant, wid, clip]
+				var name := "akface_%s_%s_%s" % [variant, wid, clip]
 				await capture(player, name)
 				for side in ["R", "L"]:
 					await capture_anatomical(player, assembly, name, side, 1.0)
 					await capture_anatomical(player, assembly, name, side, -1.0)
 	OS.set_environment("CS15_GLOVE_FACES_PROBE", "")
+	OS.set_environment("CS15_AK_FACE_TEST", "")
 	print("CLEAN RENDER CAPTURE: ", captured, " front/back review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

@@ -16,6 +16,9 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 	# pair if any resource is missing. AK retains its rotated original cuff.
 	var use_aligned := OS.get_environment("CS15_ARCHI_SLEEVES") != "0" and OS.get_environment("CS15_CUFF_HAND_PROBE") != "0" and ResourceLoader.exists(path) and ResourceLoader.exists(hand_arms + viewmodel_name + ".glb") and ResourceLoader.exists(hand_arms + "bare_arm_133.png") and (model_name == "v_ak47" or ResourceLoader.exists(aligned_glove))
 	if use_aligned and model_name != "v_ak47": path = aligned_glove
+	if model_name == "v_ak47" and OS.get_environment("CS15_AK_FACE_TEST") == "1":
+		var face_probe := "res://assets/models/archi_sleeves/glove_face_test/v_ak47.glb"
+		if ResourceLoader.exists(face_probe): path = face_probe
 	if use_aligned and OS.get_environment("CS15_GLOVE_REFLECTION_PROBE") == "1":
 		var probe := "res://assets/models/archi_sleeves/glove_reflection_test/" + model_name + ".glb"
 		if ResourceLoader.exists(probe): path = probe

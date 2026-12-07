@@ -112,6 +112,7 @@ def main():
                 copy_paths(json.loads((ROOT / 'data/weapon_skins.json').read_text()))
         if args.palm_reflection_review:
             shutil.copytree(ROOT / 'assets/models/archi_sleeves/glove_reflection_test', project / 'assets/models/archi_sleeves/glove_reflection_test')
+            shutil.copytree(ROOT / 'assets/models/archi_sleeves/glove_face_test', project / 'assets/models/archi_sleeves/glove_face_test')
         if args.agent_sleeve_review and os.environ.get('AGENT_SLEEVES_DIR'):
             shutil.copytree(os.environ['AGENT_SLEEVES_DIR'], project / 'assets/models/archi_family_test')
         if args.cuff_review and os.environ.get('CUFF_SLEEVES_DIR'):
