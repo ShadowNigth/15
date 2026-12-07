@@ -1,0 +1,9 @@
+# Diagnóstico de orientación y puños — prueba no activada
+
+La malla de guantes generada para los rigs de armas no AK presenta la relación dorso/palma invertida respecto al marco formado por muñeca y nudillos del cuchillo. En los rigs examinados los determinantes globales de los huesos de mano son negativos, mientras que en el cuchillo son positivos; esta diferencia puede introducir una inversión al convertir una malla de otro esqueleto. No se ha demostrado que sea el único problema visual.
+
+Se probó reflejar la malla alrededor del plano anatómico de cada articulación, en AWP, Glock y M4. Las normales del dorso/palma cambian al signo esperado, pero las capturas muestran dedos y uniones seriamente fragmentados, especialmente en Glock. **La prueba se descarta y no está activada por defecto**. No usarla como corrección del juego ni interpretarla como arreglo de los puños. Las animaciones, brazos aprobados y giro exclusivo AK permanecen igual que antes.
+
+Capturas reproducibles de la prueba: [Glock sin prueba](https://github.com/ShadowNigth/15/blob/8bb7e82/docs/clean_view_evidence/reflection_original_glock18_idle.png), [Glock reflejada, deformación](https://github.com/ShadowNigth/15/blob/8bb7e82/docs/clean_view_evidence/reflection_reflected_glock18_idle.png), [AWP primer plano reflejado](https://github.com/ShadowNigth/15/blob/8bb7e82/docs/clean_view_evidence/reflection_reflected_awp_idle_l_positive.png). El resultado numérico de integración fue 1653/59 comprobaciones sin fallos y 60 capturas sin errores de ejecución; esto no detecta las deformaciones visibles.
+
+La próxima solución debe preservar continuidad de costuras entre huesos y ajustar la unión brazo/guante por separado, validando ambas caras y agarres en animación. Se conserva el experimento bajo `CS15_GLOVE_REFLECTION_PROBE=1` solo para diagnóstico y el flujo visual específico, no como opción de producción.

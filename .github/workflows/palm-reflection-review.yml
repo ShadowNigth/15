@@ -24,7 +24,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           set -o pipefail
-          xvfb-run -a python3 -u tools/test_clean_player_integration.py --cuff-shrink-review --render-dir /tmp/cuff-shrink 2>&1 | tee /tmp/cuff-shrink.log
+          xvfb-run -a python3 -u tools/test_clean_player_integration.py --palm-reflection-review --render-dir /tmp/cuff-shrink 2>&1 | tee /tmp/cuff-shrink.log
       - name: Publish samples and diagnostics
         if: always()
         run: |

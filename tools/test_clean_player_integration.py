@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--render-dir', help='also capture real graphical frames to this directory (requires display)')
     parser.add_argument('--cuff-review', action='store_true', help='compare experimental cuff bindings')
     parser.add_argument('--agent-sleeve-review', action='store_true', help='compare source sleeve families against agent sleeves')
+    parser.add_argument('--palm-reflection-review', action='store_true', help='capture diagnostic palm orientation comparison')
     parser.add_argument('--cuff-shrink-review', action='store_true', help='capture diagnostic cuff radial adjustment')
     parser.add_argument('--motion-baseline', action='store_true', help='compare offscreen action frames with the previous rig')
     parser.add_argument('--motion-review', action='store_true', help='capture representative action frames using installed cosmetics')
@@ -37,8 +38,8 @@ def main():
     parser.add_argument('--all-archi', action='store_true', help='capture every weapon and knife with Archi gloves')
     parser.add_argument('--alternate-arms', action='store_true', help='fetch pinned arm candidates and run alternative visual review')
     args = parser.parse_args()
-    if (args.alternate_arms or args.all_archi or args.cuff_review or args.motion_review or args.motion_baseline or args.cuff_shrink_review or args.agent_sleeve_review) and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
-    if args.motion_review or args.motion_baseline or args.cuff_shrink_review or args.agent_sleeve_review: args.all_archi = True
+    if (args.alternate_arms or args.all_archi or args.cuff_review or args.motion_review or args.motion_baseline or args.cuff_shrink_review or args.palm_reflection_review or args.agent_sleeve_review) and not args.render_dir: parser.error('--alternate-arms requires --render-dir')
+    if args.motion_review or args.motion_baseline or args.cuff_shrink_review or args.palm_reflection_review or args.agent_sleeve_review: args.all_archi = True
     with tempfile.TemporaryDirectory(prefix='clean-real-player-') as temp:
         project = Path(temp)
         for name in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/models/clean_arms'):
@@ -109,7 +110,7 @@ def main():
             for name in names: copy_paths(catalog.get(name, {}))
             if args.all_archi:
                 copy_paths(json.loads((ROOT / 'data/weapon_skins.json').read_text()))
-        if args.cuff_shrink_review:
+        if args.palm_reflection_review:
             shutil.copytree(ROOT / 'assets/models/archi_sleeves/glove_reflection_test', project / 'assets/models/archi_sleeves/glove_reflection_test')
         if args.agent_sleeve_review and os.environ.get('AGENT_SLEEVES_DIR'):
             shutil.copytree(os.environ['AGENT_SLEEVES_DIR'], project / 'assets/models/archi_family_test')
@@ -140,7 +141,7 @@ def main():
         if args.render_dir:
             destination = Path(args.render_dir).resolve()
             destination.mkdir(parents=True, exist_ok=True)
-            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0', CLEAN_ALL_ARCHI='1' if args.all_archi else '0', CLEAN_CUFF_REVIEW='1' if args.cuff_review else '0', CLEAN_MOTION_REVIEW='1' if args.motion_review else '0', CLEAN_MOTION_BASELINE='1' if args.motion_baseline else '0', CLEAN_CUFF_SHRINK_REVIEW='1' if args.cuff_shrink_review else '0', CLEAN_AGENT_SLEEVE_REVIEW='1' if args.agent_sleeve_review else '0')
+            env = dict(os.environ, CLEAN_CAPTURE_DIR=str(destination), CLEAN_PALM_REFLECTION_REVIEW='1' if args.palm_reflection_review else '0', CLEAN_ALTERNATE_ARMS='1' if args.alternate_arms else '0', CLEAN_ALL_ARCHI='1' if args.all_archi else '0', CLEAN_CUFF_REVIEW='1' if args.cuff_review else '0', CLEAN_MOTION_REVIEW='1' if args.motion_review else '0', CLEAN_MOTION_BASELINE='1' if args.motion_baseline else '0', CLEAN_CUFF_SHRINK_REVIEW='1' if args.cuff_shrink_review else '0', CLEAN_AGENT_SLEEVE_REVIEW='1' if args.agent_sleeve_review else '0')
             command = [args.godot, '--path', str(project), '--audio-driver', 'Dummy', '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--resolution', '960x540', 'res://tests/CleanRenderReview.tscn']
             result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=1200, env=env)
             if result.returncode or any(x in result.stdout for x in ('SCRIPT ERROR:', 'Parse Error:', 'Compile Error:')):

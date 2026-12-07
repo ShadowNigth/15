@@ -57,6 +57,9 @@ func run() -> void:
 	if OS.get_environment("CLEAN_AGENT_SLEEVE_REVIEW") == "1":
 		await capture_agent_sleeve_review(player)
 		return
+	if OS.get_environment("CLEAN_PALM_REFLECTION_REVIEW") == "1":
+		await capture_palm_reflection_review(player)
+		return
 	if OS.get_environment("CLEAN_CUFF_SHRINK_REVIEW") == "1":
 		await capture_cuff_shrink_review(player)
 		return
@@ -561,6 +564,41 @@ func capture_agent_sleeve_review(player: PlayerController) -> void:
 	get_tree().quit(1 if failures else 0)
 
 func capture_cuff_shrink_review(player: PlayerController) -> void:
+	OS.set_environment("CLEAN_EXPERIMENTAL_SWAP_HANDS", "")
+	OS.set_environment(CleanViewRuntime.ENVIRONMENT_FLAG, "")
+	OS.set_environment("CS15_ARCHI_GLOVES_EXPERIMENTAL", "")
+	OS.set_environment("CS15_ARCHI_SLEEVES", "")
+	OS.set_environment("CS15_ARCHI_T_WRIST_TEST", "")
+	player.class_id = "sas"; player.team = "CT"
+	GameData.right_hand = true
+	GameData.select_glove("amphibious_ft")
+	for variant in ["original", "armhand", "armjoint"]:
+		OS.set_environment("CS15_CUFF_HAND_PROBE", "1")
+		OS.set_environment("CS15_T_ARM_OFFSET_PROBE", variant if variant in ["armhand", "armjoint"] else "")
+		for id in ["original", "push", "butterfly"]:
+			if not GameData.select_knife(id): failures += 1; continue
+			player._rebuild_viewmodel("knife")
+			var root := player._vm_model_root
+			if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
+				failures += 1; push_error("Cuff test missing rig " + id); continue
+			var assembly := root.get_meta("clean_view_assembly") as CleanViewAssembly
+			assembly.set_process(false)
+			for clip in ["idle", "inspect"]:
+				if not player._vm_anim.has_animation(clip): failures += 1; continue
+				player._vm_anim.play(clip); player._vm_anim.pause()
+				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
+				assembly.adapter.sync_pose()
+				var name := "jointarm_%s_%s_%s" % [variant, id, clip]
+				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid cuff skin " + name)
+				await capture(player, name)
+				await capture_archi_angle(player, assembly, name, "R", "side", Vector3(-0.22, 0.04, 0.05))
+				await capture_archi_angle(player, assembly, name, "L", "side", Vector3(-0.22, 0.04, 0.05))
+	OS.set_environment("CS15_CUFF_HAND_PROBE", "")
+	OS.set_environment("CS15_T_ARM_OFFSET_PROBE", "")
+	print("CLEAN RENDER CAPTURE: ", captured, " cuff hand probe images; ", failures, " errors; visual review required")
+	get_tree().quit(1 if failures else 0)
+
+func capture_palm_reflection_review(player: PlayerController) -> void:
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
 	player.class_id = "sas"; player.team = "CT"
