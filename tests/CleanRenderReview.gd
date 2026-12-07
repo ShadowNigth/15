@@ -630,6 +630,8 @@ func capture_motion_review(player: PlayerController) -> void:
 		var id := String(spec[1])
 		if wid == "knife" and not GameData.select_knife(id):
 			failures += 1; continue
+		OS.set_environment("CS15_CUFF_HAND_PROBE", "1" if wid == "knife" else "")
+		OS.set_environment("CS15_T_ARM_OFFSET_PROBE", "armhand" if wid == "knife" else "")
 		player._rebuild_viewmodel(wid)
 		var root := player._vm_model_root
 		var label := "knife_" + id if wid == "knife" else wid
@@ -647,9 +649,11 @@ func capture_motion_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(animation.length * float(fraction), true)
 				assembly.adapter.sync_pose()
-				var name := "motion_%s_%s_%02d" % [label, clip, int(fraction * 100)]
+				var name := "jointmotion_%s_%s_%02d" % [label, clip, int(fraction * 100)]
 				if not archi_skin_is_finite(root): failures += 1; push_error("Invalid glove skin " + name)
 				await capture(player, name, true)
+	OS.set_environment("CS15_CUFF_HAND_PROBE", "")
+	OS.set_environment("CS15_T_ARM_OFFSET_PROBE", "")
 	print("CLEAN RENDER CAPTURE: ", captured, " motion review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 

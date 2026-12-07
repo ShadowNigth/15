@@ -57,10 +57,10 @@ def main():
         for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
             shutil.copyfile(ROOT / f'assets/models/sport_gloves/{name}.glb', project / f'assets/models/sport_gloves/{name}.glb')
         sleeve_names = sorted(weapon_names) if (args.all_archi or args.animation_audit) else (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names)
-        if args.cuff_shrink_review:
+        if args.cuff_shrink_review or args.motion_review:
             (project / 'assets/models/archi_sleeves/glove_hand').mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / 'assets/models/archi_sleeves/glove_hand/v_knife.glb', project / 'assets/models/archi_sleeves/glove_hand/v_knife.glb')
-        sleeve_families = ('t_wrist', 't_armhand', 't_armjoint') if args.cuff_shrink_review else ('t_wrist',)
+        sleeve_families = ('t_wrist', 't_armhand', 't_armjoint') if (args.cuff_shrink_review or args.motion_review) else ('t_wrist',)
         for family in sleeve_families:
             (project / f'assets/models/archi_sleeves/{family}').mkdir(parents=True, exist_ok=True)
             for name in sleeve_names:
