@@ -602,9 +602,9 @@ func capture_palm_reflection_review(player: PlayerController) -> void:
 	GameData.right_hand = true
 	GameData.select_glove("amphibious_ft")
 	player.class_id = "sas"; player.team = "CT"
-	for variant in ["original", "reflected"]:
-		OS.set_environment("CS15_GLOVE_REFLECTION_PROBE", "1" if variant == "reflected" else "0")
-		for wid in ["awp", "glock18", "m4a1"]:
+	for variant in ["textured", "faces"]:
+		OS.set_environment("CS15_GLOVE_FACES_PROBE", "1" if variant == "faces" else "0")
+		for wid in ["awp", "glock18", "m4a1", "ak47", "knife"]:
 			player._rebuild_viewmodel(wid)
 			var root := player._vm_model_root
 			if root == null or not root.has_meta("archi_source_sleeves") or player._vm_anim == null:
@@ -616,13 +616,13 @@ func capture_palm_reflection_review(player: PlayerController) -> void:
 				player._vm_anim.play(clip); player._vm_anim.pause()
 				player._vm_anim.seek(player._vm_anim.get_animation(clip).length * 0.5, true)
 				assembly.adapter.sync_pose()
-				var name := "reflection_%s_%s_%s" % [variant, wid, clip]
+				var name := "faces_%s_%s_%s" % [variant, wid, clip]
 				await capture(player, name)
 				for side in ["R", "L"]:
 					await capture_anatomical(player, assembly, name, side, 1.0)
 					await capture_anatomical(player, assembly, name, side, -1.0)
-	OS.set_environment("CS15_GLOVE_REFLECTION_PROBE", "")
-	print("CLEAN RENDER CAPTURE: ", captured, " reflection review images; ", failures, " errors; visual review required")
+	OS.set_environment("CS15_GLOVE_FACES_PROBE", "")
+	print("CLEAN RENDER CAPTURE: ", captured, " front/back review images; ", failures, " errors; visual review required")
 	get_tree().quit(1 if failures else 0)
 
 func capture_anatomical(player: PlayerController, assembly: CleanViewAssembly, label: String, side: String, direction: float) -> void:

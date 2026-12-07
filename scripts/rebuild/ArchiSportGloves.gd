@@ -53,7 +53,16 @@ static func install(root: Node3D, viewmodel_name: String) -> bool:
 			var material := GameData.get_sport_glove_source_material(copy.mesh.surface_get_material(surface), option)
 			if material == null:
 				copy.free(); _free(copies); original.free(); return false
-			copy.set_surface_override_material(surface, material)
+			# Face-direction probe: green is raster front, red is raster back.
+			# Diagnostic only; production materials remain unchanged.
+			if OS.get_environment("CS15_GLOVE_FACES_PROBE") == "1":
+				var debug_shader := Shader.new()
+				debug_shader.code = "shader_type spatial; render_mode unshaded, cull_disabled; void fragment() { ALBEDO = FRONT_FACING ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0); }"
+				var debug_material := ShaderMaterial.new()
+				debug_material.shader = debug_shader
+				copy.set_surface_override_material(surface, debug_material)
+			else:
+				copy.set_surface_override_material(surface, material)
 		copies.append(copy)
 	if copies.is_empty(): original.free(); return false
 	# Hide the clean gloves only after all meshes, binds and finishes validated.
