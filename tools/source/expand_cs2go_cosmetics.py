@@ -31,16 +31,15 @@ def decode(relative):
     if not out.exists():subprocess.run(['node','tools/source/modern_agents/decode.mjs',str(src),str(out)],cwd=ROOT,check=True)
     return out
 
-def prepare():
+def prepare(count=1):
     CACHE.mkdir(parents=True,exist_ok=True)
     skins=json.loads(fetch(PUBLIC+'skins/catalog.json').read_text())
-    gloves=json.loads(fetch(PUBLIC+'skins/gloves/catalog.json').read_text())
     old=json.loads((ROOT/'data/weapon_skins.json').read_text())
     selected=[]
     for item,(wid,model) in GUNS.items():
-        existing={o.get('finish','').casefold() for o in old['weapons'].get(wid,{}).get('options',[]) if not o['id'].startswith('cs2go_')}
+        existing={o.get('finish','').casefold() for o in old['weapons'].get(wid,{}).get('options',[])}
         rows=[s for s in skins if int(s['id'].split('_')[0])==item and s['body']=='hd' and s['name'].casefold() not in existing]
-        for s in rows[:2]:selected.append(dict(s,kind='weapon',wid=wid,model=model,paint_path='skins/paints/'+s['id']+'.json'))
+        for s in rows[:count]:selected.append(dict(s,kind='weapon',wid=wid,model=model,paint_path='skins/paints/'+s['id']+'.json'))
     def load(s):return json.loads(fetch(PUBLIC+s['paint_path']).read_text())
     with futures.ThreadPoolExecutor(max_workers=8) as pool: paints=list(pool.map(load,selected))
     assets=set()
@@ -221,11 +220,10 @@ def weapons(selected,report):
         preserve,hardware=uv.hardware_mask(target_path,entry['materials'],512)
         default_path=ROOT/json.loads((ROOT/'data/archi_materials.json').read_text())['materials'][entry['materials'][0]]['color'].removeprefix('res://')
         default=np.array(Image.open(default_path).convert('RGB').resize((512,512)))
-        entry['options']=[o for o in entry['options'] if not o['id'].startswith('cs2go_')]
         for row in rows:
             maps=painted_images(row);image=sample(next(iter(maps.values())),mapping)
             pixels=np.array(image);pixels[preserve]=default[preserve];image=Image.fromarray(pixels)
-            relative=Path('assets/textures/cs2go/weapons')/wid/(row['id']+'.png');(ROOT/relative).parent.mkdir(parents=True,exist_ok=True);image.save(ROOT/relative,optimize=True)
+            relative=Path('assets/textures/cs2go_extra/weapons')/wid/(row['id']+'.png');(ROOT/relative).parent.mkdir(parents=True,exist_ok=True);image.save(ROOT/relative,optimize=True)
             option={'id':'cs2go_'+row['id'],'name':entry['display_name']+' | '+row['name'],'finish':row['name'],'menu_label':row['name']+' (cs2go)','texture':'res://'+relative.as_posix(),'paint_id':row['paint'],'uv_layout':'cs2go_hd_to_current','uv_algorithm':'cs2go-hd-surface-v1','source_sha256':hashlib.sha256(fetch(PUBLIC+row['paint_path']).read_bytes()).hexdigest(),'source':SOURCE+'@'+PIN,'wear':.07,'seed':1}
             entry['options'].append(option);report['weapons'].append(dict(option,weapon=wid,uv_report=stats,hardware_preserved=hardware))
         print('WEAPON',wid,stats['median_distance'],stats['p99_distance'],flush=True)
@@ -341,9 +339,16 @@ def agents(report):
     (ROOT/'data/modern_agent_sockets.json').write_text(json.dumps(sockets,indent=2)+'\n')
 
 def build():
-    selected=prepare()
-    report={'source':SOURCE,'commit':PIN,'wear':.07,'seed':1,'weapons':[],'gloves':[],'agents':[],'rights':'Valve/asset author rights remain separate. No general cs2go root license identified. Public access does not grant redistribution permission.','conversion':'Offline WebGPU paint compositing and geometric UV reprojection; fixed seed/wear; original runtime geometry/animations preserved.'}
-    weapons(selected,report);agents(report)
-    (ROOT/'data/cs2go_cosmetics.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
+    import argparse
+    parser = argparse.ArgumentParser(description="Add new pinned cs2go firearm finishes without replacing existing cosmetics")
+    parser.add_argument('--per-weapon', type=int, default=1)
+    args = parser.parse_args()
+    if args.per_weapon < 1:
+        parser.error('--per-weapon must be positive')
+    selected = prepare(args.per_weapon)
+    report_path = ROOT / 'data/cs2go_cosmetics.json'
+    report = json.loads(report_path.read_text())
+    weapons(selected, report)
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False)+'\n')
 
 if __name__=='__main__':build()

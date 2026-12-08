@@ -20,7 +20,8 @@ Restore the editable `assets/` tree with `python tools/pak.py unpack`.
 | `sounds_native_NNN.pak` | 1 | 649 | 17.5 MB | 11.2 MB | `sounds/native` (649) |
 | `sounds_world_NNN.pak` | 1 | 225 | 11.5 MB | 4.8 MB | `sounds/ambience` (57), `sounds/buttons` (1), `sounds/de_torn` (11), `sounds/doors` (2), `sounds/hostage` (5), `sounds/items` (5), `sounds/misc` (5), `sounds/plats` (9), `sounds/player` (79), `sounds/radio` (43), `sounds/storm` (1), `sounds/ui` (7) |
 | `ui_NNN.pak` | 1 | 429 | 12.9 MB | 12.8 MB | `polish` (55), `sprites` (226), `ui/knives` (23), `ui/native` (8), `ui/overviews` (15), `ui/shell` (40), `ui/teams` (2), `ui/vgui` (60) |
-| **Total** | **36** | **6985** | **1.3 GB** | **719.4 MB** | |
+| `textures_cs2go_extra_NNN.pak` | 1 | 34 | 9.5 MB | 9.5 MB | `textures/cs2go_extra` (34) |
+| **Total** | **37** | **7019** | **1.3 GB** | **728.9 MB** | |
 
 An archive may be smaller than its share of the content: a piece that is
 identical to one already stored by an earlier archive (for example the arm

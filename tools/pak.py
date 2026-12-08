@@ -69,6 +69,7 @@ ARCHIVES = [
     ("sounds_native", ["sounds/native/"]),
     ("sounds_world", ["sounds/"]),
     ("ui", ["ui/", "sprites/", "polish/"]),
+    ("textures_cs2go_extra", ["textures/cs2go_extra/"]),
     ("misc", [""]),
 ]
 # Kept as normal, diffable files in git (never packed).

@@ -171,6 +171,20 @@
           "seed": 1,
           "source_sha256": "02413f29ea919845f2c4c451d9afbc0ffd77de0658c9fb97d66df6abbed3f7e9",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_7_1425",
+          "name": "AK-47 | Crane Flight",
+          "finish": "Crane Flight",
+          "menu_label": "Crane Flight (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/ak47/7_1425.png",
+          "paint_id": 1425,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "b8e0fa77eefa075d01a256d824613254becdc02911082a576da3d29e624e0a16",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -281,6 +295,20 @@
           "seed": 1,
           "source_sha256": "2de0c6ba920b13462c3ddd4c6c8489f2f50e94da1649d50b98e8658660e5cfb2",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_8_1362",
+          "name": "AUG | Creep",
+          "finish": "Creep",
+          "menu_label": "Creep (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/aug/8_1362.png",
+          "paint_id": 1362,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "6b4aa9ff3256e776da59d81ab1bf6720412ac50dbc2ff18d53f7f37d122284ab",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -416,6 +444,20 @@
           "seed": 1,
           "source_sha256": "27aa58773d94ce2d731f0f3001662285a222afac1223660ce95a6af1805fb7c8",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_9_1422",
+          "name": "AWP | Queen's Gambit",
+          "finish": "Queen's Gambit",
+          "menu_label": "Queen's Gambit (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/awp/9_1422.png",
+          "paint_id": 1422,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "64d7db847407d47d62d0006d04b0c10939e54f40cbd39d425296951c8a4433ad",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -525,6 +567,20 @@
           "seed": 1,
           "source_sha256": "a19bfd4b04fdf9eaa99beb9b348a7744900e0054903f4a353e60cad7e049f978",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_1_1360",
+          "name": "Desert Eagle | The Daily Deagle",
+          "finish": "The Daily Deagle",
+          "menu_label": "The Daily Deagle (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/deagle/1_1360.png",
+          "paint_id": 1360,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "1ef80b1a9253dafe24d206dc71f5ced7e8ad8528b349db14d8f2bb9189b06395",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -634,6 +690,20 @@
           "seed": 1,
           "source_sha256": "69d74261b6ecbdf4b97e28d637646171cd25ccc4bc1442e7afcc0d2c08f6060c",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_2_1347",
+          "name": "Dual Berettas | Angel Eyes",
+          "finish": "Angel Eyes",
+          "menu_label": "Angel Eyes (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/elite/2_1347.png",
+          "paint_id": 1347,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "a62a07fb18eef43964e4a83d37115561172537254d57b95a3c732d9ffffcd280",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -743,6 +813,20 @@
           "seed": 1,
           "source_sha256": "dcf30016e4596427351345f6ba40c17b082f4fc49520e14a32aea45901f572ea",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_10_1365",
+          "name": "FAMAS | Vendetta",
+          "finish": "Vendetta",
+          "menu_label": "Vendetta (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/famas/10_1365.png",
+          "paint_id": 1365,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "673ba5e4c76e7963a8548f2147ede15f086ad9203a86c8aff1129489d7616d2d",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -852,6 +936,20 @@
           "seed": 1,
           "source_sha256": "83b31bb04c5ee57e7ac376309a0510d64ddc4639a4034e216e4c2023f6326538",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_3_1380",
+          "name": "Five-SeveN | Fraise Crane",
+          "finish": "Fraise Crane",
+          "menu_label": "Fraise Crane (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/fiveseven/3_1380.png",
+          "paint_id": 1380,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "9c52e4efadeb32b2f24547585adef879c62fc88ed1724f7dc8acf4fc7df9e324",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -961,6 +1059,20 @@
           "seed": 1,
           "source_sha256": "e606b07a7288b4caef04caf2562e07b8ea58b0e132bcf1627f88fb72e0e2c596",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_11_930",
+          "name": "G3SG1 | New Roots",
+          "finish": "New Roots",
+          "menu_label": "New Roots (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/g3sg1/11_930.png",
+          "paint_id": 930,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "53db370842e13cacf836072bc4b3c695f559ec1640d458b1863c25f07f938c5c",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1070,6 +1182,20 @@
           "seed": 1,
           "source_sha256": "6d4369b25efef9703e37a15456b8213346ad8a3397d288bec9e4ce814f848401",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_13_294",
+          "name": "Galil AR | Green Apple",
+          "finish": "Green Apple",
+          "menu_label": "Green Apple (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/galil/13_294.png",
+          "paint_id": 294,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "8409bfa71092bc4b913fb7f28ff4f0b0c144706fdbadfbff3df7d2dc7b98d81f",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1179,6 +1305,20 @@
           "seed": 1,
           "source_sha256": "6b5e2cca35b17729923a175f6e45e0ebfeb501246b87edf6f5e4f74b23e4e96d",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_4_1421",
+          "name": "Glock-18 | Fully Tuned",
+          "finish": "Fully Tuned",
+          "menu_label": "Fully Tuned (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/glock18/4_1421.png",
+          "paint_id": 1421,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "c26912a2cd26242646dceb652faab64f677ffdf366af768e98b89f5fa521ba3e",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1288,6 +1428,20 @@
           "seed": 1,
           "source_sha256": "e66f7f7eb30425129b8a1be52150c116d004a2a58f04b1719838d93bf47e530e",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_14_1298",
+          "name": "M249 | Sage Camo",
+          "finish": "Sage Camo",
+          "menu_label": "Sage Camo (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/m249/14_1298.png",
+          "paint_id": 1298,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "dc78701b90146a9aec6025900004a037d305dcab7dd8349bd3358c3bc0ca5094",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1436,6 +1590,20 @@
           "seed": 1,
           "source_sha256": "2f482f3800f529ce7364f10f725559181bdea6ad3c2d540ec31314fb99adfe73",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_60_1376",
+          "name": "M4A1-S | Party Animal",
+          "finish": "Party Animal",
+          "menu_label": "Party Animal (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/m4a1/60_1376.png",
+          "paint_id": 1376,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "16f4eac5d7282c4233037e3fe4e0752ff78ecd197dfd9b0dcfbf96a24a232654",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1545,6 +1713,20 @@
           "seed": 1,
           "source_sha256": "8e7a934458c91fcd375c9cf75ea5ad1263d2802de28d30c1f416700c4bfdb304",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_17_1367",
+          "name": "MAC-10 | Snow Splash",
+          "finish": "Snow Splash",
+          "menu_label": "Snow Splash (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/mac10/17_1367.png",
+          "paint_id": 1367,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "43aca47af2e9a7f9e4d23c81762a2bdb14b612b2fa39b1be52b33f4f3ba76a2c",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1654,6 +1836,20 @@
           "seed": 1,
           "source_sha256": "2dbbd704305f740e07c3d3cc745718eb9cc4227385e12d48f5ad112f39c17ca1",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_33_1386",
+          "name": "MP7 | Coral Paisley",
+          "finish": "Coral Paisley",
+          "menu_label": "Coral Paisley (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/mp7/33_1386.png",
+          "paint_id": 1386,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "2a564e8a80ff3cca162a3470aa1c4b9e7fcb82997a359fe0aa0ebf25768a03a5",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1763,6 +1959,20 @@
           "seed": 1,
           "source_sha256": "22386b034fc2a60a1b444c7ce4df173e689013b8f814fe9972ecbe2550946c1b",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_34_1423",
+          "name": "MP9 | Urban Sovereign",
+          "finish": "Urban Sovereign",
+          "menu_label": "Urban Sovereign (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/tmp/34_1423.png",
+          "paint_id": 1423,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "2bea99ddb1bc3bd35d918b7dd0545452f6c8ec12a7104174c0835f395221ebd0",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1872,6 +2082,20 @@
           "seed": 1,
           "source_sha256": "3141096bade0838ed82ca83770e25e5e28ce6c6e046f710b4a1f265d9d812f90",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_35_1368",
+          "name": "Nova | Currents",
+          "finish": "Currents",
+          "menu_label": "Currents (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/m3/35_1368.png",
+          "paint_id": 1368,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "38024adca285353210155b4574eb1ae0278b64ab9aefc8c7bb508a668bf66581",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -1981,6 +2205,20 @@
           "seed": 1,
           "source_sha256": "af850752306decd5eb26e5bea65fa108d5df059b3cf851e4fc6843bacb1bdf68",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_36_1369",
+          "name": "P250 | Sleet",
+          "finish": "Sleet",
+          "menu_label": "Sleet (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/p228/36_1369.png",
+          "paint_id": 1369,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "abf7a035dd3929076e6e0c770e46e74b515941a078c9bb03f9a4d2fc4868de1b",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -2091,6 +2329,20 @@
           "seed": 1,
           "source_sha256": "6b1762b507969f910a404a57ed532a4e622be58b275cb75f0cd02243bf04e375",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_19_1199",
+          "name": "P90 | Straight Dimes",
+          "finish": "Straight Dimes",
+          "menu_label": "Straight Dimes (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/p90/19_1199.png",
+          "paint_id": 1199,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "711999a11faf84356bc0d61463f2b710d7cf1763be8df35ef92a1570cde2d684",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -2200,6 +2452,20 @@
           "seed": 1,
           "source_sha256": "c6c9a1a1c1d95025776fa1cceeb1468ab45595c6921feff452792c31bb9e6152",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_38_1371",
+          "name": "SCAR-20 | Zinc",
+          "finish": "Zinc",
+          "menu_label": "Zinc (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/sg550/38_1371.png",
+          "paint_id": 1371,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "198f07a4a0682c24be2a506f5375c9274e7198d02ae2ccd85a44ca1f986664e0",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -2309,6 +2575,20 @@
           "seed": 1,
           "source_sha256": "3d461f4e6f497cf76ec3f78b6ee8322bfdc56e7712981869ad56d56aaafcd380",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_61_1377",
+          "name": "USP-S | Sleeping Potion",
+          "finish": "Sleeping Potion",
+          "menu_label": "Sleeping Potion (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/usp/61_1377.png",
+          "paint_id": 1377,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "24405a022635c1a9421aa26f04479dd83ff8dc180e1bc1f30cce3a842854f0ea",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -2965,6 +3245,20 @@
           "seed": 1,
           "source_sha256": "1449f397b5944276e05daa4520c34c321628baf473f692b711e4e0b6981b9c69",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_16_1432",
+          "name": "M4A4 | Zubastick",
+          "finish": "Zubastick",
+          "menu_label": "Zubastick (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/m4a4/16_1432.png",
+          "paint_id": 1432,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "39d95aacf29ae5bca90c0811a6551fc76e93e12708fccc78ef17582c6d5b25eb",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3014,6 +3308,20 @@
           "seed": 1,
           "source_sha256": "ec50f39539aca1ce52cc47a05b70ebe893ff717cb09494882237c974f5153164",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_40_1187",
+          "name": "Steyr Scout | Memorial",
+          "finish": "Memorial",
+          "menu_label": "Memorial (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/scout/40_1187.png",
+          "paint_id": 1187,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "b8f2a1de7728dcb9d7242672829e1ef67aa44ebb16fda3e467f9045b7a0ff493",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3063,6 +3371,20 @@
           "seed": 1,
           "source_sha256": "4ab3c3128395ea5ddc2dc8b8960d8969a969c081a3aafa7ed088920e7f107d25",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_32_1259",
+          "name": "P2000 | Royal Baroque",
+          "finish": "Royal Baroque",
+          "menu_label": "Royal Baroque (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/p2000/32_1259.png",
+          "paint_id": 1259,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "8155facc2234424599fc4238e3144565e9a7e5085001aaab58dc84349ed3eaf4",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3112,6 +3434,20 @@
           "seed": 1,
           "source_sha256": "d56628cf83ae6d328819cb1111836daf39f607de6ea84e75292416ebf23fb6c3",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_30_1384",
+          "name": "Tec-9 | Banana Leaf",
+          "finish": "Banana Leaf",
+          "menu_label": "Banana Leaf (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/tec9/30_1384.png",
+          "paint_id": 1384,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "abaf082387209160994b07a6fd28d52a1fcbc398d662421affb605d91401789d",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3161,6 +3497,20 @@
           "seed": 1,
           "source_sha256": "4888abfb12f8ea182c75e7fbdf1ca9e7cb6c38593eadad447122fe33f816482c",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_63_1329",
+          "name": "CZ75-Auto | Pink Pearl",
+          "finish": "Pink Pearl",
+          "menu_label": "Pink Pearl (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/cz75/63_1329.png",
+          "paint_id": 1329,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "ed06b4a7dc3aa4acdfee5122cfd4b9f5d47ef4d97fe14687e501b1b85d304399",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3210,6 +3560,20 @@
           "seed": 1,
           "source_sha256": "e6e0f1babe87d1ed0ee4cf8844eb5c1d11b859a0ba105003297a12fcf83b0221",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_24_1351",
+          "name": "H&K UMP45 | Continuum",
+          "finish": "Continuum",
+          "menu_label": "Continuum (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/ump45/24_1351.png",
+          "paint_id": 1351,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "e5d61e137424dde5688278a28b12233858890a91809ace333826e8acbfe87ad6",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3259,6 +3623,20 @@
           "seed": 1,
           "source_sha256": "95ced8dbca2a766fe8f7e1cc98002190c77354869030f9011e421286fe6e95f6",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_26_1392",
+          "name": "PP-Bizon | Thermal Currents",
+          "finish": "Thermal Currents",
+          "menu_label": "Thermal Currents (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/bizon/26_1392.png",
+          "paint_id": 1392,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "99ed55b82a9e813d34307b1e9c1c27d903c24d6f052da85ef8d1e21e08803b9a",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3308,6 +3686,20 @@
           "seed": 1,
           "source_sha256": "ba562a8e5248412f498ec7b5c11f1e9bae35a0701513678a0f47e013db535726",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_23_1344",
+          "name": "H&K MP5-Navy | Focus",
+          "finish": "Focus",
+          "menu_label": "Focus (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/mp5navy/23_1344.png",
+          "paint_id": 1344,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "da54e0ab96474f39b5991bb45d6f06760d41c820791646a6c53dbcb808bcf781",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3357,6 +3749,20 @@
           "seed": 1,
           "source_sha256": "dfe05608cf013d05b783ef5006444028c0d6dddb78bb003f1ada298cebb4ab7c",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_39_1320",
+          "name": "SIG SG-552 Commando | Basket Halftone",
+          "finish": "Basket Halftone",
+          "menu_label": "Basket Halftone (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/sg552/39_1320.png",
+          "paint_id": 1320,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "f8d06343729d33021617684dff4e280e2188089ddd1dadc5469a75a87626f9b4",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3406,6 +3812,20 @@
           "seed": 1,
           "source_sha256": "c0c539bfdff45bc1bdf43fa0e8a84e55a2ffefdc46acb4b3ee5043a8d8f40a77",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_25_1182",
+          "name": "Benelli XM1014 | Mockingbird",
+          "finish": "Mockingbird",
+          "menu_label": "Mockingbird (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/xm1014/25_1182.png",
+          "paint_id": 1182,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "9c11254b7ec44b323eae2ab494ad8b6a0bd3692498dd8df416163da768ec770b",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3455,6 +3875,20 @@
           "seed": 1,
           "source_sha256": "86c760ab8467e5c927bef6c48400d59d5168782571d58d3c8a56dfce772d2d81",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_29_1391",
+          "name": "Sawed-Off | Crimson Batik",
+          "finish": "Crimson Batik",
+          "menu_label": "Crimson Batik (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/sawedoff/29_1391.png",
+          "paint_id": 1391,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "5f5cf609a1e5eef722083aec9d025b8d336aff975696f5fbee24b4c973690300",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3504,6 +3938,20 @@
           "seed": 1,
           "source_sha256": "d09ae2cfed14acdbe9ba8aabd22701ba003611cdcae1c95e4a6a9fbce89e0afb",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_27_1188",
+          "name": "MAG-7 | Resupply",
+          "finish": "Resupply",
+          "menu_label": "Resupply (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/mag7/27_1188.png",
+          "paint_id": 1188,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "3739ada77cd0e396a0816dd62b320ff8c803f059a2c369a969a54bd7a72f2420",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3553,6 +4001,20 @@
           "seed": 1,
           "source_sha256": "ae551729a1bbc2c683e85c044c4a9dab8cc05cf151e9f108d066ca0a60bb7f98",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_28_144",
+          "name": "Negev | Wall Bang",
+          "finish": "Wall Bang",
+          "menu_label": "Wall Bang (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/negev/28_144.png",
+          "paint_id": 144,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "dbc94df8410348c538e4f57fb663908e89c97aea6fce3fc99a0559a32563734e",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3602,6 +4064,20 @@
           "seed": 1,
           "source_sha256": "4c0c723f7ebef0dc6f7a86a6da2fe358776afd852b6aaee18aaa4c671899e9df",
           "uv_algorithm": "cs2go-hd-surface-v1"
+        },
+        {
+          "id": "cs2go_64_1389",
+          "name": "R8 Revolver | Mauve Aside",
+          "finish": "Mauve Aside",
+          "menu_label": "Mauve Aside (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/weapons/revolver/64_1389.png",
+          "paint_id": 1389,
+          "uv_layout": "cs2go_hd_to_current",
+          "uv_algorithm": "cs2go-hd-surface-v1",
+          "source_sha256": "bac25cc811b07346f1823a513324bc53b8ad117e7d0924d5ca0b6bc89231ebc9",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "wear": 0.07,
+          "seed": 1
         }
       ]
     },
@@ -3638,7 +4114,7 @@
   },
   "cs2go_batch": {
     "commit": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
-    "count": 68,
+    "count": 102,
     "report": "res://data/cs2go_cosmetics.json",
     "wear": 0.07,
     "seed": 1,

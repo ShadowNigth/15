@@ -1,5 +1,7 @@
 # Compatible cs2go cosmetic batch
 
+> Histórico: el lote original descrito abajo se amplió a 102 acabados de armas. Los 19 guantes Sport mencionados se retiraron posteriormente; la ampliación actual y su proceso están en `docs/NUEVAS_SKINS_CS2.md`.
+
 Approved scope: two new finishes per compatible gun, all 19 Sport finishes in the
 pinned catalog, and three additional agents per faction. Not the complete 2,005
 weapon / 96 glove catalog, and no new glove geometry families.

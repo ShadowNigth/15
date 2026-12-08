@@ -21,7 +21,11 @@ func run() -> void:
 	RoundManager.state = RoundManager.State.LIVE
 	RoundManager.game_world = self
 	var report: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cs2go_cosmetics.json"))
-	expect(report.weapons.size() == 68, "68 new gun finishes")
+	expect(report.weapons.size() >= 102, "at least 102 imported gun finishes")
+	var counts := {}
+	for row in report.weapons: counts[row.weapon] = counts.get(row.weapon, 0) + 1
+	expect(counts.size() == 34, "all compatible firearms covered")
+	for wid in counts: expect(counts[wid] >= 3, "three imported finishes for " + wid)
 	expect(report.gloves.is_empty(), "new native Sport finishes removed")
 	expect(report.agents.size() == 6, "six additional agents")
 	var selected := GameData.selected_weapon_skins.duplicate()

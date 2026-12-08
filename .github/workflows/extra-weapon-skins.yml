@@ -1,0 +1,29 @@
+name: Extra weapon skins QA
+on:
+  push:
+    paths:
+      - 'data/weapon_skins.json'
+      - 'data/cs2go_cosmetics.json'
+      - 'packs/**'
+      - 'scripts/core/GameData.gd'
+      - 'tests/ExtraWeaponSkinsTest*'
+      - 'tools/test_extra_weapon_skins.py'
+      - '.github/workflows/extra-weapon-skins.yml'
+  workflow_dispatch:
+concurrency:
+  group: extra-skins-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/pak.py unpack -j 2 -q
+      - name: Install Godot 4.3
+        run: |
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          mkdir -p tools/godot
+          unzip -p /tmp/godot.zip Godot_v4.3-stable_linux.x86_64 > tools/godot/godot
+          chmod +x tools/godot/godot
+      - run: python3 tools/test_extra_weapon_skins.py
