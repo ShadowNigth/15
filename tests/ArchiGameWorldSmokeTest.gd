@@ -82,13 +82,13 @@ func _run() -> void:
 	player.team = "CT"
 	_place_in_buyzone("CT")
 	_world.buy_menu.open_menu(player)
-	_expect(_world.buy_menu.is_open, "Circular buy menu opens in the real buy zone")
+	_expect(_world.buy_menu.is_open, "Grid buy menu opens in the real buy zone")
 	_expect(_world.buy_menu._pv_model != null and _world.buy_menu._pv_skel != null, "Buy menu creates its character preview")
 	for i in range(6):
 		await get_tree().process_frame
 	_expect(_world.buy_menu._pv_anim_t > 0.0 and not String(_world.buy_menu._pv_lower_name).is_empty(), "Buy menu preview advances a real animation instead of a T-pose")
 	_world.buy_menu.open_category(4)
-	_expect(_world.buy_menu.current_category == 4, "Circular weapon category navigation works")
+	_expect(_world.buy_menu.current_category == 4, "Weapon category shortcuts work")
 	_world.buy_menu.close_menu()
 	player.ui_blocking_input = false
 

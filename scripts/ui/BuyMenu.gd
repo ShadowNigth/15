@@ -1,24 +1,11 @@
 class_name BuyMenu
 extends CanvasLayer
-## CS:GO-style buy screen (task 23):
-##   LEFT   - radial wheel with white weapon silhouettes, gold centre emblem
-##   CENTRE - live 3D preview of your own character holding the hovered weapon
-##   RIGHT  - weapon card: name + rarity bar, price, ammo, CS:GO stat bars
-##            (with green/red difference against the weapon you already own)
-##   TOP    - money, "Buy Time Remaining", team
-##   BOTTOM - current loadout strip + control hints
-## Mouse: hover a sector, LEFT click buys / opens, RIGHT click or the centre
-## emblem goes back, the wheel rotates the selection. Number keys still work.
+## CS2-inspired purchase grid with five columns and a live character preview.
+## All purchases still use the existing gameplay rules; number shortcuts remain.
 
 signal menu_closed()
 
-const WHEEL_BG := Color(0.055, 0.062, 0.075, 0.84)
-const WHEEL_BG_ALT := Color(0.072, 0.080, 0.095, 0.84)
-const WHEEL_HOVER := Color(0.30, 0.33, 0.38, 0.90)
-const WHEEL_LINE := Color(0.62, 0.66, 0.72, 0.22)
 const GOLD := Color(0.86, 0.70, 0.33, 1.0)
-const GOLD_DARK := Color(0.42, 0.33, 0.14, 1.0)
-const ACCENT := Color(0.95, 0.70, 0.22, 1.0)
 const GREEN_MONEY := Color(0.47, 0.86, 0.38, 1.0)
 const RED_PRICE := Color(0.93, 0.33, 0.30, 1.0)
 const TEXT_WHITE := Color(0.94, 0.95, 0.97, 1.0)
@@ -27,22 +14,17 @@ const TEXT_FAINT := Color(0.50, 0.54, 0.60, 0.85)
 const SHADOW := Color(0.0, 0.0, 0.0, 0.75)
 const PANEL_BG := Color(0.035, 0.042, 0.054, 0.86)
 const PANEL_LINE := Color(0.60, 0.65, 0.72, 0.16)
-const BAR_BG := Color(0.17, 0.19, 0.22, 0.95)
-const BAR_FILL := Color(0.86, 0.88, 0.91, 1.0)
-const CT_TINT := Color(0.40, 0.62, 0.92, 1.0)
-const T_TINT := Color(0.90, 0.66, 0.26, 1.0)
 
 ## [id, title, icon vgui, rarity colour]
 const CATEGORIES: Array = [
-	[1, "PISTOLS", "640_deagle", Color(0.37, 0.60, 0.85, 1.0)],
-	[2, "HEAVY", "640_m249", Color(0.55, 0.40, 0.88, 1.0)],
-	[3, "SMGS", "640_mp5", Color(0.29, 0.41, 0.95, 1.0)],
+	[1, "PISTOLAS", "640_deagle", Color(0.37, 0.60, 0.85, 1.0)],
+	[2, "PESADAS", "640_m249", Color(0.55, 0.40, 0.88, 1.0)],
+	[3, "SUBFUSILES", "640_mp5", Color(0.29, 0.41, 0.95, 1.0)],
 	[4, "RIFLES", "640_ak47", Color(0.80, 0.33, 0.85, 1.0)],
-	[5, "EQUIPMENT", "", Color(0.68, 0.72, 0.78, 1.0)],
-	[6, "GRENADES", "640_hegrenade", Color(0.45, 0.72, 0.42, 1.0)],
+	[5, "EQUIPO", "", Color(0.68, 0.72, 0.78, 1.0)],
+	[6, "GRANADAS", "640_hegrenade", Color(0.45, 0.72, 0.42, 1.0)],
 ]
 
-const STAT_NAMES: Array = ["FIREPOWER", "RATE OF FIRE", "ACCURACY", "RECOIL CONTROL", "MOBILITY", "ARMOR PENETRATION"]
 
 var player: PlayerController = null
 var is_open: bool = false
@@ -68,10 +50,7 @@ var _pv_lower_name: String = ""
 var _pv_upper_name: String = ""
 
 var _entries: Array = []  # {num, id, kind, name, price, vgui, desc, owned, action}
-var _hover: int = -1
-var _hover_center: bool = false
 var _sel: int = -1  # last hovered entry: drives preview + stats card
-var _hover_amt: PackedFloat32Array = PackedFloat32Array()
 var _time: float = 0.0
 var _open_t: float = 1.0
 var _toast_t: float = 0.0
@@ -80,8 +59,14 @@ var _toast_col: Color = Color.WHITE
 var _mouse_pos: Vector2 = Vector2.ZERO
 var _icon_cache: Dictionary = {}
 var _sil_cache: Dictionary = {}
-var _stat_max: Dictionary = {}
 var _warm_queue: Array = []
+# Each cell keeps its original category and purchase action for keyboard parity.
+var _grid_items: Array = []
+var _grid_hover := -1
+var _grid_scroll := 0
+var _hover_entry: Dictionary = {}
+const GRID_COLUMNS := [[5], [1], [2, 3], [4], [6]]
+const GRID_NAMES := ["EQUIPO", "PISTOLAS", "INTERMEDIO", "RIFLES", "GRANADAS"]
 
 
 func _ready() -> void:
@@ -105,7 +90,6 @@ func _ready() -> void:
 	_wheel.gui_input.connect(_on_wheel_gui_input)
 	add_child(_wheel)
 
-	_compute_stat_ranges()
 	# pre-build the white silhouettes a few per frame so opening never hitches
 	for rc in CATEGORIES:
 		_warm_queue.append(String(rc[2]))
@@ -118,7 +102,7 @@ func _ready() -> void:
 func open_menu(p: PlayerController) -> void:
 	player = p
 	if not is_instance_valid(player) or not player.can_use_buy_menu():
-		RoundManager.center_message.emit("You are not in a buy zone or buy time has expired!", 1.8)
+		RoundManager.center_message.emit("No estás en la zona de compra o el tiempo ha terminado.", 1.8)
 		return
 	is_open = true
 	visible = true
@@ -130,6 +114,9 @@ func open_menu(p: PlayerController) -> void:
 	AudioManager.play_ui("launch_upmenu1.wav")
 	_pv_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_ensure_preview_model()
+	_grid_scroll = 0
+	_grid_hover = -1
+	_hover_entry = {}
 	_show_category(0)
 	_mouse_pos = get_viewport().get_mouse_position()
 	_update_hover(_mouse_pos)
@@ -168,11 +155,6 @@ func _process(delta: float) -> void:
 		_open_t = minf(1.0, _open_t + delta * 5.0)
 	if _toast_t > 0.0:
 		_toast_t = maxf(0.0, _toast_t - delta)
-	# smooth per-sector hover pop
-	var k := clampf(delta * 14.0, 0.0, 1.0)
-	for i in range(_hover_amt.size()):
-		var target := 1.0 if i == _hover else 0.0
-		_hover_amt[i] = lerpf(_hover_amt[i], target, k)
 	_layout_preview()
 	_animate_preview(delta)
 	_bg.queue_redraw()
@@ -196,17 +178,21 @@ func _on_wheel_gui_input(event: InputEvent) -> void:
 		_mouse_pos = mb.position
 		match mb.button_index:
 			MOUSE_BUTTON_LEFT:
+				if _close_rect().has_point(_mouse_pos):
+					close_menu()
+					return
 				_update_hover(_mouse_pos)
-				if _hover >= 0:
-					_activate(_hover)
-				elif _hover_center:
-					_go_back()
+				if _grid_hover >= 0 and _grid_hover < _grid_items.size():
+					var entry: Dictionary = _grid_items[_grid_hover]["entry"]
+					(entry["action"] as Callable).call()
+					_update_hover(_mouse_pos)
+					_refresh_preview_weapon()
 			MOUSE_BUTTON_RIGHT:
 				_go_back()
 			MOUSE_BUTTON_WHEEL_UP:
-				_rotate_hover(-1)
+				_scroll_grid(-1)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				_rotate_hover(1)
+				_scroll_grid(1)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -238,20 +224,6 @@ func _go_back() -> void:
 		close_menu()
 
 
-func _rotate_hover(dir: int) -> void:
-	var n := _entries.size()
-	if n <= 0:
-		return
-	if _hover < 0:
-		_hover = 0 if dir > 0 else n - 1
-	else:
-		_hover = (_hover + dir + n) % n
-	_hover_center = false
-	_sel = _hover
-	AudioManager.play_ui("launch_glow1.wav")
-	_refresh_preview_weapon()
-
-
 func _activate(idx: int) -> void:
 	if idx < 0 or idx >= _entries.size():
 		return
@@ -266,28 +238,52 @@ func _screen() -> Vector2:
 	return _wheel.size if _wheel != null else Vector2(1280.0, 720.0)
 
 
-func _wheel_center() -> Vector2:
-	var sz := _screen()
-	return Vector2(sz.x * 0.235, sz.y * 0.50)
-
-
-func _ring_out() -> float:
-	var sz := _screen()
-	return minf(sz.y * 0.335, sz.x * 0.205)
-
-
-func _ring_in() -> float:
-	return _ring_out() * 0.33
-
-
 func _preview_rect() -> Rect2:
 	var sz := _screen()
-	return Rect2(Vector2(sz.x * 0.445, sz.y * 0.09), Vector2(sz.x * 0.25, sz.y * 0.76))
+	return Rect2(Vector2(sz.x * 0.755, sz.y * 0.16), Vector2(sz.x * 0.225, sz.y * 0.60))
 
 
-func _panel_rect() -> Rect2:
+func _grid_bounds() -> Rect2:
 	var sz := _screen()
-	return Rect2(Vector2(sz.x * 0.705, sz.y * 0.30), Vector2(sz.x * 0.27, sz.y * 0.52))
+	return Rect2(Vector2(22.0, 110.0), Vector2(sz.x * 0.715 - 22.0, maxf(80.0, sz.y - 210.0)))
+
+
+func _card_height() -> float:
+	return clampf((_screen().y - 210.0) / 5.0, 64.0, 100.0)
+
+
+func _visible_rows() -> int:
+	return maxi(1, int(floor(_grid_bounds().size.y / _card_height())))
+
+
+func _card_rect(column: int, row: int) -> Rect2:
+	var bounds := _grid_bounds()
+	var gap := 5.0
+	var width := (bounds.size.x - gap * 4.0) / 5.0
+	return Rect2(Vector2(bounds.position.x + float(column) * (width + gap), bounds.position.y + float(row - _grid_scroll) * _card_height()), Vector2(width, _card_height() - 5.0))
+
+
+func _close_rect() -> Rect2:
+	return Rect2(Vector2(_screen().x - 60.0, 14.0), Vector2(42.0, 34.0))
+
+
+func _scroll_grid(amount: int) -> void:
+	var max_row := 0
+	for item in _grid_items:
+		max_row = maxi(max_row, int(item["row"]) + 1)
+	_grid_scroll = clampi(_grid_scroll + amount, 0, maxi(0, max_row - _visible_rows()))
+	_update_hover(_mouse_pos)
+
+
+func _rebuild_grid() -> void:
+	_grid_items.clear()
+	for column in range(GRID_COLUMNS.size()):
+		var row := 0
+		for cat in GRID_COLUMNS[column]:
+			var specs := _category_specs(int(cat))
+			for i in range(specs.size()):
+				_grid_items.append({"column": column, "row": row, "category": int(cat), "number": i + 1, "entry": specs[i]})
+				row += 1
 
 
 # --- Wheel state -------------------------------------------------------------------
@@ -295,8 +291,6 @@ func _panel_rect() -> Rect2:
 func _show_category(cat: int) -> void:
 	current_category = cat
 	_entries.clear()
-	_hover = -1
-	_hover_center = false
 	_sel = -1
 	if cat == 0:
 		for rc in CATEGORIES:
@@ -318,32 +312,25 @@ func _show_category(cat: int) -> void:
 			var e: Dictionary = specs[i]
 			e["num"] = i + 1
 			_entries.append(e)
-	_hover_amt.resize(_entries.size())
-	_hover_amt.fill(0.0)
+	_rebuild_grid()
 
 
 func _update_hover(mouse_pos: Vector2) -> void:
-	var new_hover := -1
-	var new_center := false
-	var n := _entries.size()
-	if n > 0 and _wheel != null:
-		var rel := mouse_pos - _wheel_center()
-		var r := rel.length()
-		if r <= _ring_in() - 2.0:
-			new_center = true
-		elif r <= _ring_out() + 34.0:
-			var ang := atan2(rel.y, rel.x) + PI * 0.5
-			if ang < 0.0:
-				ang += TAU
-			new_hover = int(floor(ang / (TAU / float(n)))) % n
-	var changed := new_hover != _hover or new_center != _hover_center
-	_hover = new_hover
-	_hover_center = new_center
-	if changed and _hover >= 0:
-		AudioManager.play_ui("launch_glow1.wav")
-		if _sel != _hover:
-			_sel = _hover
-			_refresh_preview_weapon()
+	var found := -1
+	for i in range(_grid_items.size()):
+		var item: Dictionary = _grid_items[i]
+		var row := int(item["row"])
+		if row < _grid_scroll or row >= _grid_scroll + _visible_rows():
+			continue
+		if _card_rect(int(item["column"]), row).has_point(mouse_pos):
+			found = i
+			break
+	if found != _grid_hover:
+		_grid_hover = found
+		_hover_entry = _grid_items[found]["entry"] if found >= 0 else {}
+		if found >= 0:
+			AudioManager.play_ui("launch_glow1.wav")
+		_refresh_preview_weapon()
 
 
 # --- Icons ---------------------------------------------------------------------------
@@ -471,393 +458,124 @@ func _text(ci: Control, pos: Vector2, txt: String, fs: int, col: Color, width: f
 	ci.draw_string(font, pos, txt, align, width, fs, col)
 
 
-func _sector_poly(a0: float, a1: float, r0: float, r1: float, c: Vector2) -> PackedVector2Array:
-	var poly := PackedVector2Array()
-	var segs := 20
-	for s2 in range(segs + 1):
-		var ang := lerpf(a0, a1, float(s2) / float(segs))
-		poly.append(c + Vector2(cos(ang), sin(ang)) * r1)
-	for s2 in range(segs, -1, -1):
-		var ang := lerpf(a0, a1, float(s2) / float(segs))
-		poly.append(c + Vector2(cos(ang), sin(ang)) * r0)
-	return poly
-
-
-# --- Drawing: background layer (below the 3D preview) ------------------------------------
+# --- Drawing: CS2-inspired grid ---------------------------------------------------
 
 func _draw_bg() -> void:
 	var sz := _bg.size
-	var fade := _ease_open()
-	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.010, 0.013, 0.020, 0.66 * fade))
-	# soft vignette
-	var c := sz * 0.5
-	var vr := maxf(sz.x, sz.y) * 0.60
-	for i in range(6):
-		var rr := vr - float(i) * vr * 0.08
-		_bg.draw_arc(c, rr, 0.0, TAU, 64, Color(0.0, 0.0, 0.0, 0.05 * fade), 30.0)
-
-	# top bar
-	_bg.draw_rect(Rect2(Vector2.ZERO, Vector2(sz.x, 54.0)), Color(0.02, 0.025, 0.035, 0.78 * fade))
-	_bg.draw_line(Vector2(0.0, 54.0), Vector2(sz.x, 54.0), PANEL_LINE, 1.0)
-
-	# preview stage: floor glow + ellipse shadow under the character
-	var pr := _preview_rect()
-	var floor_c := Vector2(pr.get_center().x, pr.position.y + pr.size.y * 0.885)
-	for i in range(8):
-		var t := float(i) / 7.0
-		var rx := pr.size.x * (0.46 - t * 0.30)
-		_draw_ellipse(_bg, floor_c, rx, rx * 0.16, Color(0.30, 0.34, 0.40, 0.035 * fade))
-	_draw_ellipse(_bg, floor_c, pr.size.x * 0.20, pr.size.x * 0.035, Color(0.0, 0.0, 0.0, 0.45 * fade))
-
-	# stats panel
-	var pn := _panel_rect()
-	_bg.draw_rect(pn, Color(PANEL_BG.r, PANEL_BG.g, PANEL_BG.b, PANEL_BG.a * fade))
-	_bg.draw_rect(pn, PANEL_LINE, false, 1.0)
-
-	# bottom loadout strip
-	_bg.draw_rect(Rect2(Vector2(0.0, sz.y - 92.0), Vector2(sz.x, 92.0)), Color(0.02, 0.025, 0.035, 0.74 * fade))
-	_bg.draw_line(Vector2(0.0, sz.y - 92.0), Vector2(sz.x, sz.y - 92.0), PANEL_LINE, 1.0)
-
-
-func _draw_ellipse(ci: Control, c: Vector2, rx: float, ry: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in range(40):
-		var a := TAU * float(i) / 40.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	ci.draw_colored_polygon(pts, col)
+	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.025, 0.032, 0.040, 0.94))
+	_bg.draw_rect(Rect2(Vector2(0, 0), Vector2(sz.x, 62)), Color(0.055, 0.065, 0.075, 0.97))
+	_bg.draw_line(Vector2(0, 62), Vector2(sz.x, 62), PANEL_LINE)
+	_bg.draw_rect(Rect2(Vector2(sz.x * 0.735, 62), Vector2(sz.x * 0.265, sz.y - 132)), Color(0.06, 0.075, 0.083, 0.75))
+	_bg.draw_rect(Rect2(Vector2(0, sz.y - 70), Vector2(sz.x, 70)), Color(0.035, 0.045, 0.052, 0.98))
+	_bg.draw_line(Vector2(0, sz.y - 70), Vector2(sz.x, sz.y - 70), PANEL_LINE)
 
 
 func _ease_open() -> float:
 	return 1.0 - pow(1.0 - _open_t, 3.0)
 
 
-# --- Drawing: foreground (wheel, header, stats, loadout) ------------------------------------
-
 func _draw_fg() -> void:
 	var sz := _wheel.size
-	_draw_header(sz)
-	_draw_wheel_ring()
-	_draw_stats_panel()
-	_draw_loadout(sz)
+	_draw_grid_header(sz)
+	_draw_purchase_grid()
+	_draw_preview_info()
+	_draw_grid_footer(sz)
 	_draw_toast(sz)
 
 
-func _draw_header(sz: Vector2) -> void:
+func _fit_text(value: String, width: float, size: int) -> String:
+	var font := _wheel.get_theme_default_font()
+	if font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x <= width:
+		return value
+	var text := value
+	while text.length() > 1 and font.get_string_size(text + "…", HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x > width:
+		text = text.left(text.length() - 1)
+	return text + "…"
+
+
+func _draw_grid_header(sz: Vector2) -> void:
 	var money := int(player.money) if is_instance_valid(player) else 0
-	_text(_wheel, Vector2(26.0, 37.0), "$%d" % money, 26, GREEN_MONEY)
-
-	var bt := float(RoundManager.buy_time_left)
-	var title := "Buy Time Remaining  %d:%02d" % [int(bt / 60.0), int(bt) % 60]
-	var tcol := TEXT_WHITE
-	if bt <= 0.0:
-		title = "Buy Time Expired"
-		tcol = RED_PRICE
-	_text(_wheel, Vector2(0.0, 34.0), title, 17, tcol, sz.x, HORIZONTAL_ALIGNMENT_CENTER)
-
-	var team_ct := not is_instance_valid(player) or player.team == "CT"
-	var team_txt := "COUNTER-TERRORISTS" if team_ct else "TERRORISTS"
-	var team_col := CT_TINT if team_ct else T_TINT
-	_wheel.draw_rect(Rect2(Vector2(sz.x - 236.0, 18.0), Vector2(4.0, 22.0)), team_col)
-	_text(_wheel, Vector2(sz.x - 226.0, 35.0), team_txt, 15, team_col, 210.0)
-
-	# section breadcrumb above the wheel
-	var crumb := "BUY MENU"
+	_text(_wheel, Vector2(22, 38), "$%d" % money, 26, GREEN_MONEY)
+	var seconds := maxi(0, int(ceil(RoundManager.buy_time_left)))
+	var time_label := "TIEMPO DE COMPRA  %d:%02d" % [seconds / 60, seconds % 60] if seconds > 0 else "TIEMPO DE COMPRA AGOTADO"
+	_text(_wheel, Vector2(0, 37), time_label, 16, TEXT_WHITE if seconds > 0 else RED_PRICE, sz.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var team := "ANTITERRORISTAS" if not is_instance_valid(player) or player.team == "CT" else "TERRORISTAS"
+	_text(_wheel, Vector2(sz.x - 260, 36), team, 13, TEXT_DIM, 190, HORIZONTAL_ALIGNMENT_RIGHT)
+	var close := _close_rect()
+	_wheel.draw_rect(close, Color(0.20, 0.23, 0.25, 0.9))
+	_text(_wheel, close.position + Vector2(0, 24), "×", 21, TEXT_WHITE, close.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	if current_category > 0:
-		crumb = "BUY MENU  /  " + _category_title(current_category)
-	var wc := _wheel_center()
-	_text(_wheel, Vector2(wc.x - 220.0, wc.y - _ring_out() - 30.0), crumb, 16, TEXT_DIM, 440.0,
-		HORIZONTAL_ALIGNMENT_CENTER)
+		_text(_wheel, Vector2(22, sz.y - 81), "ATAJO: " + _category_title(current_category) + "  /  1–9 PARA COMPRAR", 12, GOLD)
 
 
-func _draw_wheel_ring() -> void:
-	var c := _wheel_center()
-	var eo := _ease_open()
-	var r_out := _ring_out() * (0.86 + 0.14 * eo)
-	var r_in := _ring_in() * (0.86 + 0.14 * eo)
-	var n := _entries.size()
-
-	# outer shadow + base disc
-	_wheel.draw_circle(c, r_out + 8.0, Color(0.0, 0.0, 0.0, 0.40 * eo))
-	if n == 0:
-		_wheel.draw_circle(c, r_out, WHEEL_BG)
-		_text(_wheel, c + Vector2(-120.0, r_in + 40.0), "Nothing to buy here", 15, TEXT_DIM, 240.0,
-			HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		var step := TAU / float(n)
-		var cat_col := _category_color(current_category)
-		for i in range(n):
-			var e: Dictionary = _entries[i]
-			var ha := _hover_amt[i] if i < _hover_amt.size() else 0.0
-			var a0 := -PI * 0.5 + float(i) * step
-			var a1 := a0 + step
-			var a_mid := (a0 + a1) * 0.5
-			var dir := Vector2(cos(a_mid), sin(a_mid))
-			var pop := dir * (6.0 * ha)
-			var base_col := WHEEL_BG if i % 2 == 0 else WHEEL_BG_ALT
-			var fill := base_col.lerp(WHEEL_HOVER, ha)
-			_wheel.draw_colored_polygon(_sector_poly(a0, a1, r_in, r_out + 4.0 * ha, c + pop), fill)
-			# separators
-			var rad := Vector2(cos(a0), sin(a0))
-			_wheel.draw_line(c + rad * r_in, c + rad * r_out, WHEEL_LINE, 1.0)
-			# hover rim (category coloured on item wheels, gold on sections)
-			if ha > 0.02:
-				var rim := GOLD if current_category == 0 else cat_col
-				_wheel.draw_arc(c + pop, r_out + 4.0 * ha, a0 + 0.01, a1 - 0.01, 24,
-					Color(rim.r, rim.g, rim.b, ha), 3.0, true)
-				_wheel.draw_arc(c + pop, r_in + 1.0, a0 + 0.01, a1 - 0.01, 16,
-					Color(1.0, 1.0, 1.0, 0.25 * ha), 1.5, true)
-
-			# content
-			var mid := c + pop + dir * lerpf(r_in, r_out, 0.56)
-			var price := int(e["price"])
-			var affordable := price < 0 or (is_instance_valid(player) and player.money >= price)
-			var owned := bool(e["owned"])
-			var icon_col := Color(1.0, 1.0, 1.0, 0.80 + 0.20 * ha)
-			if owned:
-				icon_col = Color(0.55, 0.60, 0.66, 0.85)
-			elif not affordable:
-				icon_col = Color(0.85, 0.42, 0.40, 0.80)
-			var span := minf(r_out - r_in, 2.0 * lerpf(r_in, r_out, 0.56) * sin(step * 0.5)) * 0.92
-			var iw := clampf(span, 60.0, 150.0) * (1.0 + 0.08 * ha)
-			var icon_box := Rect2(mid - Vector2(iw * 0.5, iw * 0.24) + Vector2(0.0, -8.0), Vector2(iw, iw * 0.42))
-			_draw_entry_icon(_wheel, e, icon_box, icon_col)
-
-			var label := String(e["name"])
-			var label_col := TEXT_WHITE.lerp(ACCENT, ha) if not owned else TEXT_FAINT
-			_text(_wheel, Vector2(mid.x - 85.0, icon_box.end.y + 15.0), label, 13, label_col, 170.0,
-				HORIZONTAL_ALIGNMENT_CENTER)
-			var sub := ""
-			var sub_col := TEXT_DIM
-			if String(e["kind"]) == "section":
-				sub = String(e["desc"])
-			elif owned:
-				sub = "OWNED"
-				sub_col = TEXT_FAINT
-			elif price >= 0:
-				sub = "$%d" % price
-				sub_col = GREEN_MONEY if affordable else RED_PRICE
-			if not sub.is_empty():
-				_text(_wheel, Vector2(mid.x - 85.0, icon_box.end.y + 31.0), sub, 12, sub_col, 170.0,
-					HORIZONTAL_ALIGNMENT_CENTER)
-			# hotkey number near the inner rim
-			var kp := c + pop + dir * (r_in + 15.0)
-			_text(_wheel, kp + Vector2(-10.0, 5.0), str(int(e["num"])), 12,
-				ACCENT if ha > 0.5 else TEXT_FAINT, 20.0, HORIZONTAL_ALIGNMENT_CENTER, false)
-		# outer ring line
-		_wheel.draw_arc(c, r_out, 0.0, TAU, 96, WHEEL_LINE, 1.2, true)
-
-	# centre emblem (gold coin)
-	var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-	var er := r_in - 6.0
-	_wheel.draw_circle(c, r_in, Color(0.02, 0.025, 0.03, 0.92))
-	_wheel.draw_circle(c, er, GOLD_DARK)
-	_wheel.draw_circle(c, er * 0.88, GOLD.lerp(Color.WHITE, 0.15 if _hover_center else 0.0))
-	_wheel.draw_circle(c, er * 0.70, GOLD_DARK)
-	_wheel.draw_arc(c, er, 0.0, TAU, 64, Color(1.0, 0.92, 0.65, 0.65), 1.5, true)
-	if _hover_center:
-		_wheel.draw_arc(c, r_in + 2.0, 0.0, TAU, 64, Color(GOLD.r, GOLD.g, GOLD.b, 0.45 + 0.4 * pulse), 3.0, true)
-	var emb_col := Color(1.0, 0.93, 0.70, 1.0)
-	if current_category > 0:
-		var ar := er * 0.36
-		_wheel.draw_colored_polygon(PackedVector2Array([
-			c + Vector2(-ar, 0.0), c + Vector2(ar * 0.55, -ar * 0.85), c + Vector2(ar * 0.55, ar * 0.85),
-		]), emb_col)
-	elif is_instance_valid(player):
-		var emb := "CT" if player.team == "CT" else "T"
-		_text(_wheel, c + Vector2(-er, 7.0), emb, int(clampf(er * 0.55, 12.0, 26.0)),
-			emb_col, er * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
-	if _hover_center:
-		var tip := "BACK" if current_category > 0 else "CLOSE"
-		_text(_wheel, c + Vector2(-60.0, er + 22.0), tip, 12, ACCENT, 120.0, HORIZONTAL_ALIGNMENT_CENTER)
+func _draw_purchase_grid() -> void:
+	var bounds := _grid_bounds()
+	var cell_width := (bounds.size.x - 20.0) / 5.0
+	for col in range(5):
+		var x := bounds.position.x + float(col) * (cell_width + 5.0)
+		var fs := 12 if cell_width >= 130.0 else 10
+		_text(_wheel, Vector2(x + 2, 91), _fit_text(String(GRID_NAMES[col]), cell_width - 4, fs), fs, TEXT_DIM)
+		_wheel.draw_line(Vector2(x, 98), Vector2(x + cell_width, 98), PANEL_LINE)
+	for i in range(_grid_items.size()):
+		var item: Dictionary = _grid_items[i]
+		var row := int(item["row"])
+		if row < _grid_scroll or row >= _grid_scroll + _visible_rows():
+			continue
+		var rect := _card_rect(int(item["column"]), row)
+		var e: Dictionary = item["entry"]
+		var hovered := i == _grid_hover
+		var affordable := int(e["price"]) < 0 or (is_instance_valid(player) and player.money >= int(e["price"]))
+		_wheel.draw_rect(rect, Color(0.25, 0.30, 0.32, 0.96) if hovered else Color(0.12, 0.15, 0.17, 0.93))
+		_wheel.draw_rect(rect, GOLD if hovered else Color(0.60, 0.67, 0.70, 0.18), false, 1.0)
+		var fs := 12 if rect.size.x >= 130.0 else 10
+		_text(_wheel, rect.position + Vector2(7, 17), _fit_text(String(e["name"]), rect.size.x - 14, fs), fs, TEXT_WHITE if affordable else TEXT_DIM)
+		var icon_box := Rect2(rect.position + Vector2(8, 20), Vector2(rect.size.x - 16, maxf(18.0, rect.size.y - 47)))
+		_draw_entry_icon(_wheel, e, icon_box, Color(0.86, 0.89, 0.89, 0.95 if affordable else 0.40))
+		var price := int(e["price"])
+		var price_text := "EN USO" if bool(e["owned"]) else ("$%d" % price if price >= 0 else "MUNICIÓN")
+		_text(_wheel, rect.position + Vector2(7, rect.size.y - 7), price_text, fs, GREEN_MONEY if affordable else RED_PRICE)
+		var hint := "%d·%d" % [int(item["category"]), int(item["number"])]
+		_text(_wheel, rect.position + Vector2(0, rect.size.y - 7), hint, fs, TEXT_FAINT, rect.size.x - 7, HORIZONTAL_ALIGNMENT_RIGHT)
+	var max_row := 0
+	for item in _grid_items: max_row = maxi(max_row, int(item["row"]) + 1)
+	if max_row > _visible_rows():
+		_text(_wheel, Vector2(bounds.position.x, _screen().y - 82), "RUEDA DEL RATÓN  ·  MÁS EQUIPAMIENTO", 11, TEXT_DIM)
 
 
-func _draw_stats_panel() -> void:
-	var pn := _panel_rect()
-	var x0 := pn.position.x + 18.0
-	var w := pn.size.x - 36.0
-	var y := pn.position.y + 34.0
+func _selected_entry() -> Dictionary:
+	if not _hover_entry.is_empty(): return _hover_entry
+	if current_category > 0 and _sel >= 0 and _sel < _entries.size(): return _entries[_sel]
+	return {}
 
-	var e: Dictionary = {}
-	if _sel >= 0 and _sel < _entries.size():
-		e = _entries[_sel]
-	var wid := ""
-	if not e.is_empty() and String(e["kind"]) == "weapon":
-		wid = String(e["id"])
-	elif e.is_empty() and is_instance_valid(player) and player.weapon_ctrl != null:
-		wid = String(player.weapon_ctrl.current_weapon_id)
 
-	if e.is_empty() and wid.is_empty():
-		_text(_wheel, Vector2(x0, y), "Hover an item to inspect it", 15, TEXT_DIM, w)
-		return
-
-	# header: name + rarity bar
-	var title := ""
-	var subtitle := ""
-	var rarity := _category_color(current_category)
+func _draw_preview_info() -> void:
+	var sz := _screen()
+	var x := sz.x * 0.755
+	var width := sz.x * 0.225
+	var e := _selected_entry()
+	var title := "TU EQUIPAMIENTO"
+	var subtitle := "Pasa el cursor sobre un artículo"
 	if not e.is_empty():
 		title = String(e["name"])
-		if String(e["kind"]) == "section":
-			subtitle = String(e["desc"])
-			rarity = _category_color(int(e["num"]))
-		else:
-			subtitle = _category_title(current_category)
-	else:
-		var spec0: Dictionary = GameData.weapons.get(wid, {})
-		title = String(spec0.get("name", wid))
-		subtitle = "CURRENTLY EQUIPPED"
-		rarity = _category_color(_cat_for_weapon(wid))
-	_text(_wheel, Vector2(x0, y), title.to_upper(), 22, TEXT_WHITE, w)
-	_wheel.draw_rect(Rect2(Vector2(x0, y + 10.0), Vector2(w, 4.0)), rarity)
-	_text(_wheel, Vector2(x0, y + 32.0), subtitle, 12, TEXT_DIM, w)
-	y += 50.0
+		var price := int(e["price"])
+		subtitle = ("$%d" % price if price >= 0 else "MUNICIÓN") + ("  ·  EQUIPADO" if bool(e["owned"]) else "")
+	_text(_wheel, Vector2(x, sz.y * 0.79), _fit_text(title.to_upper(), width, 16), 16, TEXT_WHITE)
+	_text(_wheel, Vector2(x, sz.y * 0.79 + 22), _fit_text(subtitle, width, 12), 12, TEXT_DIM)
 
-	if not e.is_empty() and String(e["kind"]) == "section":
-		var sv := _silhouette(String(e["vgui"]))
-		var box := Rect2(Vector2(x0, y), Vector2(w, 80.0))
-		if sv != null:
-			_wheel.draw_texture_rect(sv, _fit_rect(sv, box), false, Color(1.0, 1.0, 1.0, 0.9))
-		else:
-			_draw_glyph(_wheel, "kevlar_helmet", box, Color(1.0, 1.0, 1.0, 0.9))
-		_text(_wheel, Vector2(x0, y + 112.0), "Click to open this section", 13, TEXT_DIM, w)
-		return
 
-	# price / ownership line
-	var price := int(e["price"]) if not e.is_empty() else -1
-	if price >= 0:
-		var ok := is_instance_valid(player) and player.money >= price
-		_text(_wheel, Vector2(x0, y), "$%d" % price, 20, GREEN_MONEY if ok else RED_PRICE, w)
-		if not e.is_empty() and bool(e["owned"]):
-			_text(_wheel, Vector2(x0, y), "OWNED", 14, TEXT_FAINT, w, HORIZONTAL_ALIGNMENT_RIGHT)
-		elif not ok:
-			_text(_wheel, Vector2(x0, y), "NOT ENOUGH MONEY", 12, RED_PRICE, w, HORIZONTAL_ALIGNMENT_RIGHT)
-		y += 26.0
-
-	if wid.is_empty():
-		# gear / ammo description
-		var box2 := Rect2(Vector2(x0, y), Vector2(w, 70.0))
-		_draw_entry_icon(_wheel, e, box2, Color(1.0, 1.0, 1.0, 0.9))
-		_text_wrapped(Vector2(x0, y + 98.0), String(e["desc"]), 13, TEXT_DIM, w, 4)
-		return
-
-	var spec: Dictionary = GameData.weapons.get(wid, {})
-	if bool(spec.get("grenade", false)) or int(spec.get("buy_cat", 0)) == 8:
-		var box3 := Rect2(Vector2(x0, y), Vector2(w, 64.0))
-		var sg := _silhouette(String(spec.get("vgui", "")))
-		if sg != null:
-			_wheel.draw_texture_rect(sg, _fit_rect(sg, box3), false, Color(1.0, 1.0, 1.0, 0.9))
-		var have := 0
-		if is_instance_valid(player) and player.weapon_ctrl != null:
-			have = int(player.weapon_ctrl.grenades.get(wid, 0))
-		_text(_wheel, Vector2(x0, y + 92.0), "CARRYING  %d / %d" % [have, int(spec.get("max_ammo", 1))],
-			13, TEXT_DIM, w)
-		return
-
-	# ammo line
-	var clip := int(spec.get("clip_size", 0))
-	var reserve := int(spec.get("max_ammo", 0))
-	if clip > 0:
-		_text(_wheel, Vector2(x0, y), "AMMO", 12, TEXT_DIM, w)
-		_text(_wheel, Vector2(x0, y), "%d / %d" % [clip, reserve], 13, TEXT_WHITE, w, HORIZONTAL_ALIGNMENT_RIGHT)
-		y += 22.0
-
-	# stat bars with diff against the weapon owned in the same slot
-	var vals := _weapon_stats(spec)
-	var cmp: Array = []
-	var owned_id := ""
+func _draw_grid_footer(sz: Vector2) -> void:
+	var held: Array[String] = []
 	if is_instance_valid(player) and player.weapon_ctrl != null:
-		owned_id = String(player.weapon_ctrl.slots.get(int(spec.get("slot", 1)), ""))
-	if not owned_id.is_empty() and owned_id != wid and GameData.weapons.has(owned_id):
-		cmp = _weapon_stats(GameData.weapons[owned_id])
-	var bar_h := 7.0
-	for si in range(STAT_NAMES.size()):
-		_text(_wheel, Vector2(x0, y + 4.0), String(STAT_NAMES[si]), 11, TEXT_DIM, w)
-		var by := y + 10.0
-		var br := Rect2(Vector2(x0, by), Vector2(w, bar_h))
-		_wheel.draw_rect(br, BAR_BG)
-		var v: float = vals[si]
-		if cmp.is_empty():
-			_wheel.draw_rect(Rect2(br.position, Vector2(w * v, bar_h)), BAR_FILL)
-		else:
-			var ov: float = cmp[si]
-			var lo := minf(v, ov)
-			_wheel.draw_rect(Rect2(br.position, Vector2(w * lo, bar_h)), BAR_FILL)
-			if v > ov:
-				_wheel.draw_rect(Rect2(br.position + Vector2(w * ov, 0.0), Vector2(w * (v - ov), bar_h)), GREEN_MONEY)
-			elif ov > v:
-				_wheel.draw_rect(Rect2(br.position + Vector2(w * v, 0.0), Vector2(w * (ov - v), bar_h)),
-					Color(RED_PRICE.r, RED_PRICE.g, RED_PRICE.b, 0.75))
-		# 10% ticks
-		for t in range(1, 10):
-			var tx := x0 + w * float(t) / 10.0
-			_wheel.draw_line(Vector2(tx, by), Vector2(tx, by + bar_h), Color(0.0, 0.0, 0.0, 0.45), 1.0)
-		y += 30.0
-	if not cmp.is_empty():
-		var oname := String((GameData.weapons[owned_id] as Dictionary).get("name", owned_id))
-		_text(_wheel, Vector2(x0, y + 6.0), "Compared with your " + oname, 11, TEXT_FAINT, w)
-
-
-func _text_wrapped(pos: Vector2, txt: String, fs: int, col: Color, width: float, max_lines: int) -> void:
-	var font := _wheel.get_theme_default_font()
-	var words := txt.split(" ", false)
-	var line := ""
-	var lines: Array = []
-	for wd in words:
-		var trial := wd if line.is_empty() else line + " " + wd
-		if font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fs).x > width and not line.is_empty():
-			lines.append(line)
-			line = wd
-		else:
-			line = trial
-	if not line.is_empty():
-		lines.append(line)
-	for i in range(mini(lines.size(), max_lines)):
-		_text(_wheel, pos + Vector2(0.0, float(i) * (float(fs) + 5.0)), String(lines[i]), fs, col, width)
-
-
-func _draw_loadout(sz: Vector2) -> void:
-	var y0 := sz.y - 92.0
-	_text(_wheel, Vector2(26.0, y0 + 22.0), "YOUR LOADOUT", 11, TEXT_FAINT, 200.0)
-	if is_instance_valid(player) and player.weapon_ctrl != null:
-		var wc: WeaponController = player.weapon_ctrl
-		var items: Array = []
-		for sl in [1, 2, 4]:
-			var id := String(wc.slots.get(sl, ""))
-			if not id.is_empty() and GameData.weapons.has(id):
-				items.append([String((GameData.weapons[id] as Dictionary).get("vgui", "")), "", id])
-		for gid in ["hegrenade", "flashbang", "smokegrenade", "decoy", "molotov", "incendiary"]:
-			var cnt := int(wc.grenades.get(gid, 0))
-			if cnt > 0 and GameData.weapons.has(gid):
-				items.append([String((GameData.weapons[gid] as Dictionary).get("vgui", "")),
-					("x%d" % cnt) if cnt > 1 else "", gid])
-		var x := 26.0
-		for it in items:
-			var sil := _silhouette(String(it[0]))
-			var box := Rect2(Vector2(x, y0 + 30.0), Vector2(110.0, 34.0))
-			if sil != null:
-				_wheel.draw_texture_rect(sil, _fit_rect(sil, box), false, Color(1.0, 1.0, 1.0, 0.85))
-			if not String(it[1]).is_empty():
-				_text(_wheel, Vector2(x + 96.0, y0 + 66.0), String(it[1]), 12, TEXT_DIM)
-			x += 124.0
-		# gear status
-		var gear: Array = []
+		for slot in [1, 2]:
+			var wid := String(player.weapon_ctrl.slots.get(slot, ""))
+			if not wid.is_empty() and GameData.weapons.has(wid):
+				held.append(String(GameData.weapons[wid].get("name", wid)))
 		if player.armor > 0:
-			gear.append("kevlar_helmet" if player.has_helmet else "kevlar")
-		if player.has_defuser:
-			gear.append("defuser")
-		if player.has_nvg:
-			gear.append("nightvision")
-		for g in gear:
-			_draw_glyph(_wheel, String(g), Rect2(Vector2(x, y0 + 32.0), Vector2(60.0, 30.0)),
-				Color(1.0, 1.0, 1.0, 0.85))
-			x += 70.0
-		if player.armor > 0:
-			_text(_wheel, Vector2(x, y0 + 54.0), "ARMOR %d" % player.armor, 12, TEXT_DIM)
-
-	var hint := "LEFT CLICK  buy    ·    RIGHT CLICK / CENTRE  back    ·    WHEEL  rotate    ·    B  close" \
-		if current_category > 0 else \
-		"LEFT CLICK  open section    ·    RIGHT CLICK  close    ·    1-6  quick select    ·    B / ESC  close"
-	_text(_wheel, Vector2(sz.x * 0.42, sz.y - 22.0), hint, 12, TEXT_FAINT, sz.x * 0.56,
-		HORIZONTAL_ALIGNMENT_RIGHT, false)
+			held.append("Chaleco %d" % player.armor)
+	var summary := "EQUIPADO  /  " + ("  ·  ".join(held) if not held.is_empty() else "Sin equipamiento")
+	_text(_wheel, Vector2(22, sz.y - 43), _fit_text(summary, sz.x * 0.62, 12), 12, TEXT_WHITE)
+	_text(_wheel, Vector2(22, sz.y - 20), "CLIC IZQUIERDO COMPRAR  ·  1–6 CATEGORÍA  ·  1–9 ARTÍCULO  ·  B / ESC CERRAR", 11, TEXT_DIM)
+	_text(_wheel, Vector2(sz.x * 0.70, sz.y - 26), "ZONA DE COMPRA", 10, TEXT_FAINT, sz.x * 0.28, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_toast(sz: Vector2) -> void:
@@ -879,37 +597,7 @@ func _toast(txt: String, col: Color) -> void:
 	_toast_t = 1.6
 
 
-# --- Stats -------------------------------------------------------------------------------
-
-func _compute_stat_ranges() -> void:
-	var mx := {"dmg": 1.0, "rof": 1.0, "spread": 0.001, "recoil": 0.001, "speed": 1.0, "pen": 1.0}
-	for wid in GameData.weapons.keys():
-		var s: Dictionary = GameData.weapons[wid]
-		if int(s.get("price", 0)) <= 0 or int(s.get("buy_cat", 0)) == 8:
-			continue
-		mx["dmg"] = maxf(float(mx["dmg"]), float(s.get("damage", 0)))
-		mx["rof"] = maxf(float(mx["rof"]), 1.0 / maxf(0.03, float(s.get("cycle_time", 0.1))))
-		mx["spread"] = maxf(float(mx["spread"]), float(s.get("spread_base", 0.01)))
-		mx["recoil"] = maxf(float(mx["recoil"]), float(s.get("recoil_up", 0.0)))
-		mx["speed"] = maxf(float(mx["speed"]), float(s.get("max_speed", 250.0)))
-		mx["pen"] = maxf(float(mx["pen"]), float(s.get("armor_ratio", 1.0)))
-	_stat_max = mx
-
-
-func _weapon_stats(s: Dictionary) -> Array:
-	if _stat_max.is_empty():
-		_compute_stat_ranges()
-	var dmg := float(s.get("damage", 0)) / float(_stat_max["dmg"])
-	var rof := (1.0 / maxf(0.03, float(s.get("cycle_time", 0.1)))) / float(_stat_max["rof"])
-	var acc := 1.0 - float(s.get("spread_base", 0.01)) / float(_stat_max["spread"]) * 0.9
-	var rec := 1.0 - float(s.get("recoil_up", 0.0)) / float(_stat_max["recoil"]) * 0.9
-	var mob := float(s.get("max_speed", 250.0)) / float(_stat_max["speed"])
-	var pen := float(s.get("armor_ratio", 1.0)) / float(_stat_max["pen"])
-	return [clampf(dmg, 0.04, 1.0), clampf(rof, 0.04, 1.0), clampf(acc, 0.04, 1.0),
-		clampf(rec, 0.04, 1.0), clampf(mob, 0.04, 1.0), clampf(pen, 0.04, 1.0)]
-
-
-# --- 3D character preview ---------------------------------------------------------------
+# --- Character preview --------------------------------------------------------------
 
 func _build_preview_viewport() -> void:
 	_pv_container = SubViewportContainer.new()
@@ -1061,10 +749,9 @@ func _anim_named(ap: AnimationPlayer, short_name: String) -> String:
 ## Weapon shown in the character's hand: hovered weapon, else what you hold.
 func _refresh_preview_weapon() -> void:
 	var wid := ""
-	if _sel >= 0 and _sel < _entries.size():
-		var e: Dictionary = _entries[_sel]
-		if String(e["kind"]) == "weapon":
-			wid = String(e["id"])
+	var e := _selected_entry()
+	if not e.is_empty() and String(e["kind"]) == "weapon":
+		wid = String(e["id"])
 	if wid.is_empty() and is_instance_valid(player) and player.weapon_ctrl != null:
 		wid = String(player.weapon_ctrl.current_weapon_id)
 	_set_preview_weapon(wid)
@@ -1350,7 +1037,7 @@ func _purchase_weapon(wid: String) -> void:
 		player.buy_ammo_for_slot(2, true)
 		AudioManager.play_ui("launch_select2.wav")
 		var nm := String((GameData.weapons[wid] as Dictionary).get("name", wid))
-		_toast("PURCHASED  " + nm.to_upper(), GREEN_MONEY)
+		_toast("COMPRADO  " + nm.to_upper(), GREEN_MONEY)
 		_rebuild_keep_selection()
 	else:
 		_flash_deny(wid)
@@ -1360,7 +1047,7 @@ func _purchase_eq(eid: String) -> void:
 	if is_instance_valid(player) and player.buy_equipment(eid):
 		AudioManager.play_ui("launch_select2.wav")
 		var nm := String((GameData.equipment[eid] as Dictionary).get("name", eid))
-		_toast("PURCHASED  " + nm.to_upper(), GREEN_MONEY)
+		_toast("COMPRADO  " + nm.to_upper(), GREEN_MONEY)
 		_rebuild_keep_selection()
 	else:
 		_deny_eq(eid)
@@ -1369,7 +1056,7 @@ func _purchase_eq(eid: String) -> void:
 func _buy_ammo(sl: int) -> void:
 	if is_instance_valid(player) and player.buy_ammo_for_slot(sl, true):
 		AudioManager.play_ui("launch_select2.wav")
-		_toast("AMMO REFILLED", GREEN_MONEY)
+		_toast("MUNICIÓN REPUESTA", GREEN_MONEY)
 	else:
 		_set_deny(0)
 	_rebuild_keep_selection()
@@ -1377,13 +1064,11 @@ func _buy_ammo(sl: int) -> void:
 
 func _rebuild_keep_selection() -> void:
 	var keep_sel := _sel
-	var keep_hover := _hover
 	_show_category(current_category)
+	_grid_hover = -1
+	_hover_entry = {}
 	if keep_sel >= 0 and keep_sel < _entries.size():
 		_sel = keep_sel
-	if keep_hover >= 0 and keep_hover < _entries.size():
-		_hover = keep_hover
-		_hover_amt[keep_hover] = 1.0
 	_pv_weapon = "?"
 
 
@@ -1404,6 +1089,6 @@ func _flash_deny(wid: String) -> void:
 func _set_deny(price: int) -> void:
 	AudioManager.play_ui("launch_deny2.wav")
 	if is_instance_valid(player) and price > 0 and player.money < price:
-		_toast("NOT ENOUGH MONEY", RED_PRICE)
+		_toast("DINERO INSUFICIENTE", RED_PRICE)
 	else:
-		_toast("CAN'T BUY THAT NOW", RED_PRICE)
+		_toast("NO PUEDES COMPRAR AHORA", RED_PRICE)
