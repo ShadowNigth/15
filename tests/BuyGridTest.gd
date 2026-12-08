@@ -119,6 +119,7 @@ func run() -> void:
 	get_tree().root.size = Vector2i(1280, 720)
 	await settle()
 	player.set_team_and_class("T", "terror")
+	player.spawn_for_round(Vector3(0, 0, 0), 0, true)
 	player.money = 16000
 	menu.open_menu(player)
 	expect(find_item(menu, "ak47") >= 0 and find_item(menu, "m4a1") < 0 and find_item(menu, "defuser") < 0, "T team restrictions")

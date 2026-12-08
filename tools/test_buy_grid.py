@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='buy-grid-') as tmp:
              'assets/models/native_view/sas.glb', 'assets/models/native_view/fbi.glb', 'assets/models/native_view/sport_native.glb',
              'assets/models/weapons/v_ak47.glb', 'assets/models/weapons/v_m4a1.glb', 'assets/models/weapons/p_m4a1.glb',
              'assets/models/weapons/v_usp.glb', 'assets/models/weapons/v_glock18.glb',
-             'assets/models/weapons/p_ak47.glb', 'assets/models/weapons/p_usp.glb', 'assets/models/weapons/p_glock18.glb']
+             'assets/models/weapons/p_ak47.glb', 'assets/models/weapons/p_scout.glb', 'assets/models/weapons/p_usp.glb', 'assets/models/weapons/p_glock18.glb']
     for path in files:
         (dest / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, dest / path)

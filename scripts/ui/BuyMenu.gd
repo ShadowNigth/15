@@ -635,7 +635,7 @@ func _build_preview_viewport() -> void:
 	_pv_viewport.add_child(rim)
 
 	_pv_camera = Camera3D.new()
-	_pv_camera.fov = 30.0
+	_pv_camera.fov = 25.0
 	_pv_camera.near = 0.05
 	_pv_camera.far = 50.0
 	_pv_camera.position = Vector3(0.0, 0.10, 5.6)
