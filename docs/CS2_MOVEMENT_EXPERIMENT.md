@@ -1,3 +1,5 @@
+> Nota: este experimento se retiró del juego; GoldSrc es ahora el único movimiento.
+
 # Experimental CS2-style movement — ground and airborne physics
 
 Create Game offers **Estilo CS2 — experimental** (default) and **GoldSrc — clásico**.

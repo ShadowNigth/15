@@ -43,8 +43,7 @@ var selected_knife_id: String = "original"
 var _original_knife_spec: Dictionary = {}
 
 # Match / User settings
-# Phase one: only grounded acceleration/braking. Air, jump and BSP movement remain classic.
-var movement_profile: String = "cs2_experimental"
+# Movement is fixed to the GoldSrc implementation; there is no alternate profile.
 # Cosmetic preview context, independent from selected gloves and match team.
 var view_agent_class: String = "sas"
 var view_agent_team: String = "CT"

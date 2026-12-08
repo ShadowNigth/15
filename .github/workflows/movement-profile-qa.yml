@@ -1,8 +1,10 @@
-name: Experimental movement QA
+name: GoldSrc movement QA
 on:
   push:
     paths:
       - 'scripts/actors/**'
+      - 'scripts/ai/CSBot.gd'
+      - 'tests/DropRagdollTest.gd'
       - 'scripts/world/GrenadeProjectile.gd'
       - 'scripts/world/DroppedWeapon.gd'
       - 'scripts/core/GameData.gd'
@@ -31,7 +33,7 @@ jobs:
           set -o pipefail
           godot --headless --path . --import 2>&1 | tee /tmp/movement-import.log
           ! grep -Eq 'SCRIPT ERROR:|Parse Error:|Compile Error:' /tmp/movement-import.log
-      - name: Equations and physical actors under both profiles
+      - name: GoldSrc equations and physical actors
         run: |
           set -o pipefail
           timeout 240s godot --headless --path . --fixed-fps 60 res://tests/MovementProfileTest.tscn 2>&1 | tee /tmp/movement.log

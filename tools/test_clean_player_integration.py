@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--cuff-shrink-review', action='store_true', help='capture diagnostic cuff radial adjustment')
     parser.add_argument('--motion-baseline', action='store_true', help='compare offscreen action frames with the previous rig')
     parser.add_argument('--motion-review', action='store_true', help='capture representative action frames using installed cosmetics')
+    parser.add_argument('--movement-audit', action='store_true', help='check GoldSrc movement and fixed menu setting')
     parser.add_argument('--animation-audit', action='store_true', help='audit animation poses with installed Archi skins on all weapons')
     parser.add_argument('--all-archi', action='store_true', help='capture every weapon and knife with Archi gloves')
     parser.add_argument('--alternate-arms', action='store_true', help='fetch pinned arm candidates and run alternative visual review')
@@ -53,6 +54,14 @@ def main():
         for name in sorted(weapon_names):
             shutil.copyfile(ROOT / f'assets/models/weapons/{name}.glb', project / f'assets/models/weapons/{name}.glb')
         shutil.copyfile(ROOT / 'assets/models/native_view/sas.glb', project / 'assets/models/native_view/sas.glb')
+        if args.movement_audit:
+            (project / 'assets/models/modern').mkdir(parents=True, exist_ok=True)
+            for name in ('sas', 'phoenix'):
+                shutil.copyfile(ROOT / f'assets/models/modern/{name}.glb', project / f'assets/models/modern/{name}.glb')
+            (project / 'assets/maps').mkdir(parents=True, exist_ok=True)
+            for name in ('de_dust2.glb', 'de_dust2_lm.png'):
+                shutil.copyfile(ROOT / f'assets/maps/{name}', project / f'assets/maps/{name}')
+            shutil.copytree(ROOT / 'assets/textures/sky', project / 'assets/textures/sky', ignore=shutil.ignore_patterns('*.import'))
         (project / 'assets/models/sport_gloves').mkdir(parents=True, exist_ok=True)
         glove_names = json.loads((ROOT / 'data/sport_gloves.json').read_text())['models'] if (args.all_archi or args.animation_audit) else ('v_ak47', 'v_knife')
         for name in (('v_ak47', 'v_knife', 'v_glock18', 'v_awp') if args.cuff_review else glove_names):
@@ -128,6 +137,9 @@ def main():
             helper = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(helper)
             helper.prepare(project / 'assets/models/alternative_arms')
+        if args.movement_audit:
+            for name in ('MovementProfileTest.gd', 'MovementProfileTest.tscn'):
+                shutil.copyfile(ROOT / 'tests' / name, project / 'tests' / name)
         run([args.godot, '--headless', '--editor', '--path', str(project), '--import'], 600)
         output = run([args.godot, '--headless', '--path', str(project), 'res://tests/CleanPlayerIntegrationTest.tscn'], 600)
         marker = next((line for line in output.splitlines() if 'CLEAN PLAYER INTEGRATION:' in line), '')
@@ -140,6 +152,11 @@ def main():
         marker = next((line for line in output.splitlines() if 'CLEAN VIEWER INTEGRATION:' in line), '')
         if not marker: raise RuntimeError('Missing viewer result:\n' + output[-16000:])
         print(marker)
+        if args.movement_audit:
+            output = run([args.godot, '--headless', '--path', str(project), '--fixed-fps', '60', 'res://tests/MovementProfileTest.tscn'], 600)
+            marker = next((line for line in output.splitlines() if '[MOVEMENT] PASS:' in line), '')
+            if not marker: raise RuntimeError('Missing movement result:\n' + output[-16000:])
+            print(marker)
         if args.animation_audit:
             output = run([args.godot, '--headless', '--path', str(project), 'res://tests/ArchiAnimationAudit.tscn'], 1200)
             marker = next((line for line in output.splitlines() if 'ARCHI ANIMATION AUDIT:' in line), '')

@@ -439,7 +439,7 @@ func _tick_corpse_grounding(delta: float) -> void:
 		_corpse_settled = true
 		return
 	var space := w3d.direct_space_state
-	_corpse_vel.y -= (CS2ExperimentalPhysics.GRAVITY if CS2ExperimentalPhysics.enabled() else GRAVITY_MPS2) * delta
+	_corpse_vel.y -= GRAVITY_MPS2 * delta
 	var cur := global_position
 	var step := _corpse_vel * delta
 	if step.length_squared() > 0.00001:
@@ -449,11 +449,8 @@ func _tick_corpse_grounding(delta: float) -> void:
 		if not h_move.is_empty():
 			var nrm: Vector3 = h_move["normal"]
 			if nrm.y < 0.55:
-				if CS2ExperimentalPhysics.enabled():
-					_corpse_vel = CS2ExperimentalPhysics.impact(_corpse_vel, nrm, 0.12, 0.35)
-				else:
-					_corpse_vel.x = 0.0
-					_corpse_vel.z = 0.0
+				_corpse_vel.x = 0.0
+				_corpse_vel.z = 0.0
 			else:
 				global_position = (h_move["position"] as Vector3) - Vector3(0.0, 0.42, 0.0)
 		else:
@@ -467,7 +464,7 @@ func _tick_corpse_grounding(delta: float) -> void:
 		var fn: Vector3 = h_flr["normal"]
 		global_position.y = fp.y + 0.02
 		_corpse_vel.y = 0.0
-		var drag: float = exp(-CS2ExperimentalPhysics.CORPSE_DRAG * delta) if CS2ExperimentalPhysics.enabled() else maxf(0.0, 1.0 - 9.5 * delta)
+		var drag: float = maxf(0.0, 1.0 - 9.5 * delta)
 		_corpse_vel.x *= drag
 		_corpse_vel.z *= drag
 		if not _corpse_blood_spawned and is_instance_valid(RoundManager.game_world):
@@ -885,7 +882,7 @@ func apply_goldsrc_movement(wish_dir_world: Vector3, want_jump: bool, want_crouc
 		velocity.x = 0.0
 		velocity.z = 0.0
 		if not is_on_floor():
-			velocity.y -= (CS2ExperimentalPhysics.GRAVITY if CS2ExperimentalPhysics.enabled() else GRAVITY_MPS2) * delta
+			velocity.y -= GRAVITY_MPS2 * delta
 		move_and_slide()
 		return
 
@@ -1000,36 +997,31 @@ func apply_goldsrc_movement(wish_dir_world: Vector3, want_jump: bool, want_crouc
 
 	var grounded := is_on_floor()
 	if grounded:
-		if GameData.movement_profile == "cs2_experimental":
-			velocity = CS2GroundMovement.step(velocity, wish_dir_world, max_spd, delta)
-		else:
-			# PM_Friction
-			var hvel := Vector2(velocity.x, velocity.z)
-			var spd := hvel.length()
-			if spd > 0.001:
-				var ctrl := maxf(spd, STOP_SPEED_MPS)
-				var drop := ctrl * FRICTION * delta
-				var news := maxf(0.0, spd - drop) / spd
-				velocity.x *= news
-				velocity.z *= news
+		# PM_Friction
+		var hvel := Vector2(velocity.x, velocity.z)
+		var spd := hvel.length()
+		if spd > 0.001:
+			var ctrl := maxf(spd, STOP_SPEED_MPS)
+			var drop := ctrl * FRICTION * delta
+			var news := maxf(0.0, spd - drop) / spd
+			velocity.x *= news
+			velocity.z *= news
 
-			# SV_Accelerate
-			if wish_dir_world.length_squared() > 0.001:
-				var cur_proj := velocity.dot(wish_dir_world)
-				var add_spd := max_spd - cur_proj
-				if add_spd > 0.0:
-					var acc_spd := minf(add_spd, GROUND_ACCEL * max_spd * delta)
-					velocity.x += wish_dir_world.x * acc_spd
-					velocity.z += wish_dir_world.z * acc_spd
+		# SV_Accelerate
+		if wish_dir_world.length_squared() > 0.001:
+			var cur_proj := velocity.dot(wish_dir_world)
+			var add_spd := max_spd - cur_proj
+			if add_spd > 0.0:
+				var acc_spd := minf(add_spd, GROUND_ACCEL * max_spd * delta)
+				velocity.x += wish_dir_world.x * acc_spd
+				velocity.z += wish_dir_world.z * acc_spd
 
 		if want_jump:
-			velocity.y = CS2ExperimentalPhysics.JUMP_SPEED if CS2ExperimentalPhysics.enabled() else JUMP_VEL_MPS * stamina_factor
+			velocity.y = JUMP_VEL_MPS * stamina_factor
 			stamina_factor = maxf(0.68, stamina_factor - 0.22)  # CS 1.5 stamina anti-bhop cap!
 	else:
 		# SV_AirAccelerate (GoldSrc air-strafe physics!)
-		if CS2ExperimentalPhysics.enabled() and not in_water:
-			velocity = CS2ExperimentalPhysics.air_step(velocity, wish_dir_world, max_spd, delta)
-		elif wish_dir_world.length_squared() > 0.001:
+		if wish_dir_world.length_squared() > 0.001:
 			var air_cap := minf(max_spd, 30.0 * GameData.SCALE)
 			var cur_proj := velocity.dot(wish_dir_world)
 			var add_spd := air_cap - cur_proj
@@ -1047,7 +1039,7 @@ func apply_goldsrc_movement(wish_dir_world: Vector3, want_jump: bool, want_crouc
 			if want_jump:
 				velocity.y = 3.4
 		else:
-			velocity.y -= (CS2ExperimentalPhysics.GRAVITY if CS2ExperimentalPhysics.enabled() else GRAVITY_MPS2) * delta
+			velocity.y -= GRAVITY_MPS2 * delta
 
 	var prev_vy := velocity.y
 	var pre_move_y := global_position.y
@@ -1061,13 +1053,7 @@ func apply_goldsrc_movement(wish_dir_world: Vector3, want_jump: bool, want_crouc
 			_step_smooth_y = clampf(_step_smooth_y - drop_dy, -0.62, 0.62)
 
 	# GoldSrc PM_StepMove: smoothly climb 90-degree BSP stairs, curbs & crate ledges (up to 18u = 0.54m)
-	var step_supported := grounded
-	if CS2ExperimentalPhysics.enabled() and not grounded and is_on_wall() and velocity.y <= 0.1 and prev_vy <= 0.1:
-		# A capsule can rest on sloped BSP trim classified as a wall after a
-		# higher experimental jump. Permit the ordinary bounded step only with
-		# verified support directly under the feet, never while freely airborne.
-		step_supported = _has_nearby_step_support()
-	if step_supported and is_on_wall() and pre_step_vel.length_squared() > 0.02:
+	if grounded and is_on_wall() and pre_step_vel.length_squared() > 0.02:
 		_try_step_up(pre_step_vel * delta, pre_step_vel)
 
 	# Fall damage & landing sound (GoldSrc > 580u/s = 18.1 m/s)

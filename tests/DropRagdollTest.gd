@@ -132,7 +132,7 @@ func actor_at(cid: String, pos: Vector3, classic: bool = false) -> CSBot:
 		expect(actor._ragdoll.links.size()==11,"all eleven body segments " + cid)
 		expect(actor._ragdoll.get_children().filter(func(n):return n is ConeTwistJoint3D).size()==10,"ten limited joints " + cid)
 		for link in actor._ragdoll.links:
-			var gravity: float = CS2ExperimentalPhysics.GRAVITY if CS2ExperimentalPhysics.enabled() else CSActor.GRAVITY_MPS2
+			var gravity: float = CSActor.GRAVITY_MPS2
 			expect(is_equal_approx(link.body.gravity_scale * float(ProjectSettings.get_setting("physics/3d/default_gravity",9.8)),gravity),"selected gravity retained " + cid)
 			expect(link.body.global_basis.get_scale().is_equal_approx(Vector3.ONE),"metric physics body " + cid)
 	return actor
