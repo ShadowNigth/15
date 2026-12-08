@@ -1,14 +1,14 @@
 class_name MainMenu
 extends Control
-## CS2-inspired local main menu and categorized arsenal; classic gameplay/assets preserved.
+## Local menu inspired by CS 1.6 with a modern, minimal layout.
 ##   - Full uncropped splash.png artwork + authentic UI sounds (launch_glow1.wav, launch_select1.wav)
 ##   - Compact Create Game dialog across ALL 26 CS 1.5 maps with side-by-side radar, scrollable briefing & Bot setup
 ##   - 3D Arsenal & Model Inspector turntable (preview extracted v_* weapons & player models)
 ##   - Configuration & Controls dialog (sensitivity, Invert Mouse Y, cl_righthand, dynamic crosshair, volume)
 
-const AMBER := Color(1.0, 0.72, 0.16)
-const AMBER_DIM := Color(0.88, 0.60, 0.15)
-const PANEL_BG := Color(0.055, 0.070, 0.085, 0.99)
+const AMBER := Color(0.88, 0.70, 0.35)
+const AMBER_DIM := Color(0.67, 0.58, 0.36)
+const PANEL_BG := Color(0.105, 0.12, 0.095, 0.99)
 
 var _starting_match := false
 var _play_panel: PanelContainer = null
@@ -76,36 +76,36 @@ func _ready() -> void:
 	_build_options_dialog()
 
 
-func _menu_box(color: Color, border: Color = Color(0.22, 0.27, 0.31)) -> StyleBoxFlat:
+func _menu_box(color: Color, border: Color = Color(0.32, 0.34, 0.27)) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
 	box.border_color = border
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(4)
-	box.set_content_margin_all(12)
+	box.set_corner_radius_all(2)
+	box.set_content_margin_all(9)
 	return box
 
 func _install_menu_theme() -> void:
 	theme = Theme.new()
 	theme.default_font_size = 15
 	for type_name in ["Button", "OptionButton", "LineEdit", "SpinBox", "ItemList", "TabContainer"]:
-		theme.set_color("font_color", type_name, Color(0.89, 0.92, 0.94))
+		theme.set_color("font_color", type_name, Color(0.91, 0.90, 0.83))
 	for type_name in ["Button", "OptionButton"]:
-		theme.set_stylebox("normal", type_name, _menu_box(Color(0.10, 0.13, 0.16)))
-		theme.set_stylebox("hover", type_name, _menu_box(Color(0.18, 0.22, 0.25), AMBER))
-		theme.set_stylebox("pressed", type_name, _menu_box(Color(0.27, 0.23, 0.15), AMBER))
+		theme.set_stylebox("normal", type_name, _menu_box(Color(0.18, 0.20, 0.16)))
+		theme.set_stylebox("hover", type_name, _menu_box(Color(0.26, 0.28, 0.21), AMBER))
+		theme.set_stylebox("pressed", type_name, _menu_box(Color(0.31, 0.30, 0.20), AMBER))
 		theme.set_stylebox("focus", type_name, _menu_box(Color(0, 0, 0, 0), AMBER))
 		theme.set_color("font_hover_color", type_name, AMBER)
-	theme.set_stylebox("normal", "LineEdit", _menu_box(Color(0.04, 0.06, 0.08)))
+	theme.set_stylebox("normal", "LineEdit", _menu_box(Color(0.075, 0.085, 0.065)))
 	theme.set_stylebox("focus", "LineEdit", _menu_box(Color(0, 0, 0, 0), AMBER))
-	theme.set_stylebox("panel", "ItemList", _menu_box(Color(0.045, 0.06, 0.075)))
-	theme.set_stylebox("selected", "ItemList", _menu_box(Color(0.32, 0.25, 0.13), AMBER))
-	theme.set_stylebox("selected_focus", "ItemList", _menu_box(Color(0.32, 0.25, 0.13), AMBER))
-	theme.set_stylebox("panel", "TabContainer", _menu_box(Color(0.07, 0.09, 0.11)))
-	theme.set_stylebox("tab_selected", "TabContainer", _menu_box(Color(0.23, 0.20, 0.13), AMBER))
-	theme.set_stylebox("tab_unselected", "TabContainer", _menu_box(Color(0.10, 0.13, 0.16)))
+	theme.set_stylebox("panel", "ItemList", _menu_box(Color(0.075, 0.085, 0.065)))
+	theme.set_stylebox("selected", "ItemList", _menu_box(Color(0.33, 0.32, 0.22), AMBER))
+	theme.set_stylebox("selected_focus", "ItemList", _menu_box(Color(0.33, 0.32, 0.22), AMBER))
+	theme.set_stylebox("panel", "TabContainer", _menu_box(Color(0.13, 0.15, 0.115)))
+	theme.set_stylebox("tab_selected", "TabContainer", _menu_box(Color(0.29, 0.29, 0.20), AMBER))
+	theme.set_stylebox("tab_unselected", "TabContainer", _menu_box(Color(0.18, 0.20, 0.16)))
 
-func _menu_label(text: String, font_size: int, color: Color = Color(0.9, 0.93, 0.95)) -> Label:
+func _menu_label(text: String, font_size: int, color: Color = Color(0.92, 0.91, 0.84)) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
@@ -138,86 +138,106 @@ func _build_main_screen() -> void:
 	_home_background = MenuBackdrop.new()
 	_home_background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_home_background)
+	_build_home_agent()
+
+	# A dark olive veil gives the navigation reliable contrast over every map.
 	var atmosphere := ColorRect.new()
+	atmosphere.name = "HomeAtmosphere"
 	atmosphere.set_anchors_preset(Control.PRESET_FULL_RECT)
 	atmosphere.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var gradient := Shader.new()
-	gradient.code = "shader_type canvas_item; void fragment(){float edge=pow(abs(UV.x-0.5)*2.0,2.0); float bottom=smoothstep(0.55,1.0,UV.y); COLOR=vec4(0.015,0.025,0.035,0.16+edge*0.3+bottom*0.2);}"
+	gradient.code = "shader_type canvas_item; void fragment(){float left=1.0-smoothstep(0.18,0.67,UV.x); float bottom=smoothstep(0.6,1.0,UV.y); COLOR=vec4(0.035,0.045,0.026,0.28+left*0.60+bottom*0.12);}"
 	var atmosphere_material := ShaderMaterial.new()
 	atmosphere_material.shader = gradient
 	atmosphere.material = atmosphere_material
 	add_child(atmosphere)
-	_build_home_agent()
-	var top := PanelContainer.new()
-	top.anchor_right = 1.0
-	top.offset_bottom = 76
-	top.add_theme_stylebox_override("panel", _menu_box(Color(0.09, 0.11, 0.12, 0.65), Color(1, 1, 1, 0.08)))
-	add_child(top)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	top.add_child(row)
-	row.add_child(_home_nav("INICIO", _close_panels))
-	row.add_child(_home_nav("AJUSTES", func(): _show_subpanel(_options_panel)))
-	row.add_child(_home_nav("SALIR", func(): get_tree().quit()))
+
+	var rail := VBoxContainer.new()
+	rail.name = "HomeNavigation"
+	rail.offset_left = 54
+	rail.offset_right = 378
+	rail.offset_top = 48
+	rail.anchor_bottom = 1.0
+	rail.offset_bottom = -40
+	rail.add_theme_constant_override("separation", 0)
+	add_child(rail)
+
+	var eyebrow := _menu_label("C S   /   EDICIÓN LOCAL", 12, AMBER)
+	eyebrow.add_theme_constant_override("outline_size", 0)
+	rail.add_child(eyebrow)
+	var title := _menu_label("COUNTER-STRIKE", 31)
+	title.name = "HomeTitle"
+	title.add_theme_constant_override("outline_size", 2)
+	title.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.02, 0.7))
+	rail.add_child(title)
+	var subtitle := _menu_label("EL CLÁSICO, A TU MANERA", 12, Color(0.69, 0.70, 0.62))
+	rail.add_child(subtitle)
+	var top_gap := Control.new()
+	top_gap.custom_minimum_size.y = 52
+	rail.add_child(top_gap)
+	var section := _menu_label("MENÚ PRINCIPAL", 11, AMBER_DIM)
+	rail.add_child(section)
+	var rule := ColorRect.new()
+	rule.color = Color(0.69, 0.66, 0.46, 0.30)
+	rule.custom_minimum_size.y = 1
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.add_child(rule)
+	var nav_gap := Control.new()
+	nav_gap.custom_minimum_size.y = 12
+	rail.add_child(nav_gap)
+	rail.add_child(_home_nav("01", "JUGAR", "Mapas y partida local", func(): _show_subpanel(_play_panel), true))
+	rail.add_child(_home_nav("02", "ARSENAL", "Armas, cuchillos y guantes", _open_arsenal))
+	rail.add_child(_home_nav("03", "AJUSTES", "Controles y preferencias", func(): _show_subpanel(_options_panel)))
+	rail.add_child(_home_nav("04", "SALIR", "Cerrar el juego", func(): get_tree().quit()))
 	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-	row.add_child(_home_nav("ARSENAL", _open_arsenal))
-	row.add_child(_home_nav("JUGAR", func(): _show_subpanel(_play_panel)))
-	var end := Control.new()
-	end.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(end)
-	var profile := PanelContainer.new()
-	profile.anchor_left = 0.0
-	profile.anchor_right = 0.0
-	profile.anchor_top = 1.0
-	profile.anchor_bottom = 1.0
-	profile.offset_left = 30
-	profile.offset_right = 325
-	profile.offset_top = -132
-	profile.offset_bottom = -42
-	profile.add_theme_stylebox_override("panel", _menu_box(Color(0.10, 0.12, 0.13, 0.6), Color(1, 1, 1, 0.12)))
-	add_child(profile)
-	var identity := _menu_label("COUNTER-STRIKE / RETAIL\nPARTIDAS LOCALES · JUEGA A TU RITMO", 15)
-	identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	profile.add_child(identity)
-	var launch := _nav_button("JUGAR  →", func(): _show_subpanel(_play_panel), true)
-	launch.anchor_left = 1.0
-	launch.anchor_right = 1.0
-	launch.anchor_top = 1.0
-	launch.anchor_bottom = 1.0
-	launch.offset_left = -260
-	launch.offset_right = -30
-	launch.offset_top = -118
-	launch.offset_bottom = -46
-	launch.add_theme_font_size_override("font_size", 24)
-	add_child(launch)
-	var scene_name := _menu_label("ESCENARIO EN VIVO  /  PERSONALÍZALO EN AJUSTES", 12, Color(0.8, 0.85, 0.88))
-	scene_name.offset_left = 30
-	scene_name.offset_top = 92
-	add_child(scene_name)
-	var footer := _menu_label("CS / RETAIL     •     SIN CONEXIÓN", 11)
-	footer.anchor_top = 1.0
-	footer.anchor_bottom = 1.0
-	footer.offset_left = 20
-	footer.offset_top = -26
-	add_child(footer)
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rail.add_child(spacer)
+	var footer_rule := ColorRect.new()
+	footer_rule.color = Color(0.69, 0.66, 0.46, 0.25)
+	footer_rule.custom_minimum_size.y = 1
+	footer_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rail.add_child(footer_rule)
+	var footer := _menu_label("SIN CONEXIÓN   /   MOVIMIENTO GOLDSRC", 10, Color(0.69, 0.70, 0.61))
+	footer.offset_top = 8
+	rail.add_child(footer)
+
+	var mark := _menu_label("CS  /  1.6", 12, Color(0.90, 0.87, 0.72, 0.75))
+	mark.name = "ClassicMark"
+	mark.anchor_left = 1.0
+	mark.anchor_right = 1.0
+	mark.offset_left = -140
+	mark.offset_right = -40
+	mark.offset_top = 35
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(mark)
+
 	_modal_shade = ColorRect.new()
 	_modal_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_modal_shade.color = Color(0.01, 0.02, 0.03, 0.55)
+	_modal_shade.color = Color(0.02, 0.03, 0.02, 0.68)
 	var blur := Shader.new()
-	blur.code = "shader_type canvas_item; uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap; uniform float strength = 2.0; void fragment(){ vec3 scene = textureLod(screen_texture, SCREEN_UV, strength).rgb; COLOR = vec4(scene * 0.48, 1.0); }"
+	blur.code = "shader_type canvas_item; uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap; uniform float strength = 2.0; void fragment(){ vec3 scene = textureLod(screen_texture, SCREEN_UV, strength).rgb; COLOR = vec4(scene * vec3(0.36,0.38,0.31), 1.0); }"
 	var blur_material := ShaderMaterial.new()
 	blur_material.shader = blur
 	_modal_shade.material = blur_material
 	_modal_shade.visible = false
 	add_child(_modal_shade)
 
-func _home_nav(text: String, callback: Callable) -> Button:
-	var button := _nav_button(text, callback)
-	button.custom_minimum_size = Vector2(0, 38)
-	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+
+func _home_nav(number: String, text: String, description: String, callback: Callable, primary: bool = false) -> Button:
+	var button := _nav_button(number + "    " + text, callback)
+	button.name = "Home" + text.capitalize()
+	button.tooltip_text = description
+	button.custom_minimum_size = Vector2(0, 54)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 17)
+	var normal := _menu_box(Color(0.42, 0.43, 0.31, 0.32) if primary else Color(0, 0, 0, 0), Color(0.73, 0.65, 0.42, 0.55) if primary else Color(0, 0, 0, 0))
+	normal.content_margin_left = 16
+	var hover := _menu_box(Color(0.34, 0.35, 0.25, 0.82), AMBER)
+	hover.content_margin_left = 16
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_color_override("font_color", AMBER if primary else Color(0.88, 0.88, 0.80))
 	return button
 
 func _build_home_agent() -> void:
@@ -305,7 +325,7 @@ func _make_modal_panel(title_txt: String) -> Array:
 	panel.clip_contents = true
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PANEL_BG
-	sb.border_color = Color(0.27, 0.32, 0.36)
+	sb.border_color = Color(0.37, 0.38, 0.29)
 	sb.set_border_width_all(1)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
@@ -359,18 +379,28 @@ func _build_play_dialog() -> void:
 	_play_panel = res[0]
 	var vbox: VBoxContainer = res[1]
 
-	# Mode filter bar
-	var filter_row := HBoxContainer.new()
-	filter_row.add_theme_constant_override("separation", 6)
-	vbox.add_child(filter_row)
-	for f in [["ALL", "All Maps (26)"], ["de", "Bomb/Defuse (DE)"], ["cs", "Hostage (CS)"], ["as", "VIP Escort (AS)"]]:
-		var fb := Button.new()
-		fb.text = f[1]
-		fb.add_theme_font_size_override("font_size", 13)
-		fb.custom_minimum_size = Vector2(0, 28)
-		var mode_code: String = f[0]
-		fb.pressed.connect(func(): _populate_map_list(mode_code))
-		filter_row.add_child(fb)
+	# Only offer filters for modes that actually exist in the installed maps.
+	var available_modes := {}
+	for map_entry in GameData.maps_index:
+		available_modes[String(map_entry.get("mode", ""))] = true
+	if available_modes.size() > 1:
+		var filter_row := HBoxContainer.new()
+		filter_row.add_theme_constant_override("separation", 6)
+		vbox.add_child(filter_row)
+		var filter_group := ButtonGroup.new()
+		for f in [["ALL", "TODOS"], ["de", "BOMBA"], ["cs", "REHENES"], ["as", "VIP"]]:
+			if f[0] != "ALL" and not available_modes.has(f[0]):
+				continue
+			var fb := Button.new()
+			fb.text = f[1]
+			fb.name = "MapFilter_" + String(f[0])
+			fb.toggle_mode = true
+			fb.button_group = filter_group
+			fb.button_pressed = f[0] == "ALL"
+			fb.add_theme_font_size_override("font_size", 13)
+			fb.custom_minimum_size = Vector2(0, 28)
+			fb.pressed.connect(_populate_map_list.bind(String(f[0])))
+			filter_row.add_child(fb)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -444,8 +474,8 @@ func _build_play_dialog() -> void:
 	mode_label.text = "Modo de juego:"
 	settings_grid.add_child(mode_label)
 	_game_mode_opt = OptionButton.new()
-	_game_mode_opt.add_item("Classic — DE / CS / AS")
-	_game_mode_opt.add_item("Team Deathmatch (bots)")
+	_game_mode_opt.add_item("Clásico — DE / CS / AS")
+	_game_mode_opt.add_item("Deathmatch por equipos")
 	_game_mode_opt.selected = 1 if GameData.game_mode == "deathmatch" else 0
 	settings_grid.add_child(_game_mode_opt)
 
@@ -471,7 +501,7 @@ func _build_play_dialog() -> void:
 	settings_grid.add_child(_dm_weapon_opt)
 	_dm_weapon_opt.disabled = _game_mode_opt.selected != 1
 	_game_mode_opt.item_selected.connect(func(index: int): _dm_weapon_opt.disabled = index != 1)
-	_game_mode_opt.tooltip_text = "Team DM: 40 team frags or 10 minutes; respawn after 3 seconds, 2 seconds of protection."
+	_game_mode_opt.tooltip_text = "40 bajas por equipo o 10 minutos. Reaparición a los 3 segundos con 2 segundos de protección."
 
 	var bl := Label.new()
 	bl.text = "Cantidad de bots:"
@@ -488,7 +518,7 @@ func _build_play_dialog() -> void:
 	dl.add_theme_font_size_override("font_size", 13)
 	settings_grid.add_child(dl)
 	_diff_opt = OptionButton.new()
-	for s in ["Easy", "Normal", "Hard", "Expert"]:
+	for s in ["Fácil", "Normal", "Difícil", "Experto"]:
 		_diff_opt.add_item(s)
 	_diff_opt.selected = GameData.bot_difficulty
 	settings_grid.add_child(_diff_opt)
@@ -498,9 +528,9 @@ func _build_play_dialog() -> void:
 	ml.add_theme_font_size_override("font_size", 13)
 	settings_grid.add_child(ml)
 	_money_opt = OptionButton.new()
-	_money_opt.add_item("$800 (Classic Competitive)", 800)
-	_money_opt.add_item("$3500 (Mid Round)", 3500)
-	_money_opt.add_item("$16000 (Full Buy Practice)", 16000)
+	_money_opt.add_item("$800 · Clásico", 800)
+	_money_opt.add_item("$3500 · Intermedio", 3500)
+	_money_opt.add_item("$16000 · Práctica", 16000)
 	_money_opt.selected = 0
 	settings_grid.add_child(_money_opt)
 
@@ -581,11 +611,7 @@ func _on_map_selected(idx: int) -> void:
 	var m: Dictionary = _filtered_maps[idx]
 	var mname := String(m["name"])
 	GameData.selected_map = mname
-	_map_title_lbl.text = "%s  —  Mode: %s  (Nav Waypoints: %d)" % [
-		mname.to_upper(),
-		String(m.get("mode", "de")).to_upper(),
-		int(m.get("waypoints", 0)),
-	]
+	_map_title_lbl.text = "%s  /  %s" % [mname.to_upper(), String(m.get("mode", "de")).to_upper()]
 	_map_briefing_lbl.text = String(m.get("briefing", "Counter-Strike 1.5 classic map."))
 	var ov: Dictionary = GameData.overviews.get(mname, {})
 	_overview_tex_rect.texture = GameData.get_texture(String(ov.get("image", "")))
@@ -595,7 +621,7 @@ func _populate_glove_options(button: OptionButton) -> void:
 	button.clear()
 	var classic_id := String(GameData.sport_gloves.get("classic_id", "classic"))
 	var classic_index := button.item_count
-	button.add_item("Original Counter-Strike Gloves")
+	button.add_item("Guantes originales")
 	button.set_item_metadata(classic_index, classic_id)
 	for raw in GameData.get_glove_options():
 		var option := raw as Dictionary
@@ -659,7 +685,7 @@ func _build_arsenal_dialog() -> void:
 	for category in ["TODO", "RIFLES", "PISTOLAS", "SUBFUSILES", "FRANCOTIRADORES", "ESCOPETAS", "AMETRALLADORAS", "UTILIDAD", "CUCHILLOS", "GUANTES", "AGENTES"]:
 		_arsenal_category.add_item(category)
 	library.add_child(_arsenal_category)
-	_arsenal_count = _menu_label("", 12, Color(0.57, 0.66, 0.72))
+	_arsenal_count = _menu_label("", 12, Color(0.68, 0.70, 0.61))
 	library.add_child(_arsenal_count)
 	_arsenal_list = ItemList.new()
 	_arsenal_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -698,9 +724,9 @@ func _build_arsenal_dialog() -> void:
 	var studio := WorldEnvironment.new()
 	studio.environment = Environment.new()
 	studio.environment.background_mode = Environment.BG_COLOR
-	studio.environment.background_color = Color(0.14, 0.18, 0.22)
+	studio.environment.background_color = Color(0.15, 0.17, 0.13)
 	studio.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	studio.environment.ambient_light_color = Color(0.65, 0.73, 0.80)
+	studio.environment.ambient_light_color = Color(0.76, 0.76, 0.67)
 	studio.environment.ambient_light_energy = 1.0
 	_viewer_viewport.add_child(studio)
 	svc.add_child(_viewer_viewport)
@@ -1047,14 +1073,12 @@ func _build_options_dialog() -> void:
 	keys_lbl.add_theme_font_size_override("font_size", 12)
 	keys_lbl.add_theme_color_override("font_color", Color(0.9, 0.86, 0.72))
 	keys_lbl.text = (
-		"CLASSIC CS 1.5 KEYBINDS:\n" +
-		"• WASD: Move   |   Space: Jump   |   Ctrl: Crouch   |   Shift: Silent Walk\n" +
-		"• Mouse1: Fire / Plant C4   |   Mouse2: Zoom / Silencer (M4A1, USP) / Burst (Glock18) / Stab\n" +
-		"• R: Reload   |   G: Drop Weapon   |   Q: Last Weapon   |   1-5: Weapon Slots\n" +
-		"• B: Buy Menu (supports hotkeys e.g. B-4-1 AK47, B-4-3 M4A1, B-8-2 Kevlar+Helmet)\n" +
-		"• , (Comma) / . (Period): Buy Primary / Secondary Ammo\n" +
-		"• E: Defuse C4 / Rescue Hostage / Open Door   |   F: Flashlight   |   N: Nightvision\n" +
-		"• M: Change Team   |   Z / X / C: Radio Commands   |   Tab: Scoreboard   |   Esc: Menu"
+		"CONTROLES CLÁSICOS\n" +
+		"WASD: mover  ·  Espacio: saltar  ·  Ctrl: agacharse  ·  Shift: caminar\n" +
+		"Ratón: disparar / acción secundaria  ·  R: recargar  ·  G: soltar  ·  Q: arma anterior\n" +
+		"1–5: equipamiento  ·  B: comprar  ·  , / .: munición  ·  E: usar\n" +
+		"F: linterna  ·  N: visión nocturna  ·  M: equipo  ·  Z / X / C: radio\n" +
+		"Tab: marcador  ·  Esc: menú"
 	)
 	content.add_child(keys_lbl)
 
