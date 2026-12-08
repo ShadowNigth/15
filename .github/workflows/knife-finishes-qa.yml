@@ -1,0 +1,30 @@
+name: Knife finishes QA
+on:
+  push:
+    paths:
+      - 'data/weapon_skins.json'
+      - 'data/cs2go_knife_finishes.json'
+      - 'packs/**'
+      - 'scripts/core/GameData.gd'
+      - 'scripts/ui/MainMenu.gd'
+      - 'tests/KnifeFinishTest*'
+      - 'tools/test_knife_finishes.py'
+      - '.github/workflows/knife-finishes-qa.yml'
+  workflow_dispatch:
+concurrency:
+  group: knife-finishes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/pak.py unpack -j 2 -q
+      - name: Install Godot 4.3
+        run: |
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          mkdir -p tools/godot
+          unzip -p /tmp/godot.zip Godot_v4.3-stable_linux.x86_64 > tools/godot/godot
+          chmod +x tools/godot/godot
+      - run: python3 tools/test_knife_finishes.py

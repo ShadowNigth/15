@@ -128,7 +128,7 @@ func _run() -> void:
 	GameData.select_knife("butterfly")
 	_expect(GameData.get_selected_weapon_skin_id("knife") == "factory", "Each knife remembers its own finish")
 	GameData.select_weapon_skin("knife", "original")
-	_expect(knife_count == 22 and knife_finishes == 42, "Complete 22 model / 42 factory-and-painted knife catalog")
+	_expect(knife_count == 22 and knife_finishes == 102, "22 models and 102 factory-and-painted knife finishes")
 	var guns := 0
 	for raw_wid in GameData.weapon_skins["weapons"]:
 		var wid := String(raw_wid)

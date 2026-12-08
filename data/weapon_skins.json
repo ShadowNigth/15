@@ -2617,6 +2617,45 @@
           "source_sha256": "c14cf64848b4bb82a6197c653ef76a71fe7f13bbf5cf5ddcc1eeb2cb7a32ff28",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_0a5c0549618efcf2b5dd.png"
+        },
+        {
+          "id": "cs2go_500_44",
+          "name": "Bayonet | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bayonet/500_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "49ee0fb38afc127be194970606eafa4742f9bcba10acc7f7e050884981c6f75e",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_500_12",
+          "name": "Bayonet | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bayonet/500_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "72c66db21d655ab44eb25768da9387262af0befa359ce03e61de88ddf043dc3c",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_500_59",
+          "name": "Bayonet | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bayonet/500_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "9c4d41e22c4147a8740ca17cde0951fddaeac51823b6c71a4c756b4ad08a2dd9",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2645,6 +2684,45 @@
           "source_sha256": "0f23ee426240d39d4611dc50e4bf5017ea4eda4b5235a10b9c3bd2230c2d0367",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_0946eb598a07d0e6805f.png"
+        },
+        {
+          "id": "cs2go_514_44",
+          "name": "Bowie Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bowie/514_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "3ce41244a681a9778075d4856df79db1b55cc5b6e99267a11f4c5e1a7595e815",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_514_12",
+          "name": "Bowie Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bowie/514_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "2b2a36742fe8dfaca98293f045ff84db1c6b7884807c07a1a95dee152f85c23b",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_514_59",
+          "name": "Bowie Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/bowie/514_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "51e224fed508f3d40abd3f241b2e56b8af7349d6e64c81b23bc1e76e2fd76a00",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2673,6 +2751,45 @@
           "source_sha256": "67925d6ef3d9669fc03e647cb13eb5b7bb74e549caae7e55252de594e68f5872",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_465a7e60895aea0d8ecf.png"
+        },
+        {
+          "id": "cs2go_515_44",
+          "name": "Butterfly Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/butterfly/515_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d8f8eec046822fc3e3999ec023453a606417eb97f9ad350096f8c4e85dd1d23f",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_515_12",
+          "name": "Butterfly Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/butterfly/515_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "47022ec5608ac9de7fdcbf2cc161f45c04cee642a278ca5d136b69f21d866086",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_515_59",
+          "name": "Butterfly Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/butterfly/515_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "6fe1f4fe0af36a759846298554f499c061d1ceb06396ea548823cd2c50637b6f",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2701,6 +2818,45 @@
           "source_sha256": "30524d12a41a33990a4ce3aac47423f54de1b0fa94829106835f89da4be322ad",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_45956642f035d4b46c3e.png"
+        },
+        {
+          "id": "cs2go_518_44",
+          "name": "Survival Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/canis/518_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "7be33fe44efccbabe16c4f81fcc72d00a8af71b1881be330d1bb6e3a9e9d2c44",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_518_12",
+          "name": "Survival Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/canis/518_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "26ccaff7895e406fe455a52cb30241c510d7dd719c92c9517892ec3f1989642e",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_518_59",
+          "name": "Survival Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/canis/518_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "1adf61b3e44acce4d701292815c7776f533e3fee18ac18e11ad209e2014c178d",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2729,6 +2885,45 @@
           "source_sha256": "f2f35ad8dae6057f029ddc6b1aee222d2aebd4a55631be8f8d2ae998477f04f4",
           "normal": "res://assets/textures/cs2_catalog/normal_13f2b17a8f160187679a.png",
           "orm": "res://assets/textures/cs2_catalog/orm_c9ba47bd791fd1634720.png"
+        },
+        {
+          "id": "cs2go_517_44",
+          "name": "Paracord Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/cord/517_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "39eca47d7bbf1e61ae4abc57305837f9cb8491a1af6b2d8f7d8ceec5603eecb3",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_517_12",
+          "name": "Paracord Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/cord/517_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "68d84a8a094ce63ef88ea44d3eb66353489842e5962b48ce0934821272984e4d",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_517_59",
+          "name": "Paracord Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/cord/517_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "db560ca82c8965b80fdef7bf780d760414c2d1ea9ba4c4470f3a3b0bc6f2dd3e",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2757,6 +2952,45 @@
           "source_sha256": "0262c3e2b803c3ddd7ba3ebc2552f5fd157525bf996f8e15c7486762d1507fa8",
           "normal": "res://assets/textures/cs2_catalog/normal_d3bb888d329ae48b80ed.png",
           "orm": "res://assets/textures/cs2_catalog/orm_f5dc212d779f1f7de2e3.png"
+        },
+        {
+          "id": "cs2go_503_44",
+          "name": "Classic Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/css/503_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "4d3af17b19475a88d838b9e13dc513ba38149fa115556ae58c0689d2310cfdfb",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_503_12",
+          "name": "Classic Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/css/503_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "58128871ac56d013dcbe0a0419c5055b39865558d4ab5687c7d1a0f56a935946",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_503_59",
+          "name": "Classic Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/css/503_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "37a03b84addd275ee14e1fd13560d6723be841b261fcc94436400e43f84dd53d",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2819,6 +3053,45 @@
           "source_sha256": "7b6b1869de3b08e1e2229020e1545cc175a015dc23ff37a300b0737581987edf",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_82551a95b3fbca2f88bf.png"
+        },
+        {
+          "id": "cs2go_512_44",
+          "name": "Falchion Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/falchion/512_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "4188ee66f8dc35d8cb8b3800423c274c3c2d068a4c35b1a94705d303b1f24239",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_512_12",
+          "name": "Falchion Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/falchion/512_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "0f9d2b31679ad381434eeb9e9eae66ce2243f9c1c731c852089cd772cebb3620",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_512_59",
+          "name": "Falchion Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/falchion/512_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "28a583617d36ac4d1b6e08de853e9d3960d1fa1204b4960880b88ab30b42fa38",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2847,6 +3120,45 @@
           "source_sha256": "d432201baf3b7ee7ac7049b1b105f48e0b4b578d0d80a1c1a52403a41cb11ce2",
           "normal": "res://assets/textures/cs2_catalog/normal_1e95fdebb0632c5a16f2.png",
           "orm": "res://assets/textures/cs2_catalog/orm_338737196bc63b993216.png"
+        },
+        {
+          "id": "cs2go_505_44",
+          "name": "Flip Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/flip/505_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "4b0620c2811a1c54f51e8f1980662e86c15437138fe928861aa618806d9b1aa5",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_505_12",
+          "name": "Flip Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/flip/505_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "2fcf42d24bc3fb420cf0904ee7690be0f2e46000b85ea28871d6745f1b02f2f8",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_505_59",
+          "name": "Flip Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/flip/505_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "931d697706249c423ca34a4ce8365d1ab236c9b46eb5c0a2be5ccaa2c556b7f3",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2875,6 +3187,45 @@
           "source_sha256": "077f5b15c813fc44a3901601032c3eefab894f722f4bb42a68a4012d6eabc80c",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_369611a2c69e810f5fba.png"
+        },
+        {
+          "id": "cs2go_506_44",
+          "name": "Gut Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/gut/506_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "c2b93debb881603b10820728dc420fa47c652e3f40aa29aef7bc097d5d0e7e4c",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_506_12",
+          "name": "Gut Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/gut/506_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "22a7d63f6e2477ebc9e2576aa57e54018ed3e7c4a1c48b443b1f5df0de7bcd07",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_506_59",
+          "name": "Gut Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/gut/506_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d58984434fcbbdb211fcc2f7e96f2dd2b90180acb12f8072563703ddfe5d77ad",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2903,6 +3254,45 @@
           "source_sha256": "30204bf737f110a135fb3ccbdb085f706dc2557feb054f629e241e20d4c0c9f0",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_0ced65ea4f3258a54d82.png"
+        },
+        {
+          "id": "cs2go_507_44",
+          "name": "Karambit | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/karambit/507_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "184fa62991494f9f9146dc76bd6615e23c9c5c63442fd41201e93d1183354cc6",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_507_12",
+          "name": "Karambit | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/karambit/507_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "0d7b99b484e72a03534c672ed96c5cc52bce17d5019e0ffa952b1238cb3d70ca",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_507_59",
+          "name": "Karambit | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/karambit/507_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "051e94228b3ba4a0c77dc45b15d933ad8af44560571d71b301fc0940c25909bb",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2931,6 +3321,45 @@
           "source_sha256": "cc56279429025413e625b1122aa3838afd3bdfecaee9731843d9d353f786df87",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_de77f96f68361de488d6.png"
+        },
+        {
+          "id": "cs2go_526_44",
+          "name": "CS2 Kukri | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/kukri/526_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "63002007027ed8c49b783e03cfa7a739586042a95bde3f8da1314a67f5176431",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_526_12",
+          "name": "CS2 Kukri | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/kukri/526_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d88bc339a08ef6ab445731b39c187a66f403620bc266219222d108e71cf5c42c",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_526_59",
+          "name": "CS2 Kukri | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/kukri/526_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "ae278bc4b4f4d5db1e4e87cc3fe6233005dee7d9c5deb8b133d0f450a9c5ccfb",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2959,6 +3388,45 @@
           "source_sha256": "e7bcfa2e0e627ce6361702f46b976e0dd2bfceb814b60864d760791255209b33",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_4a6a594b6810b843c316.png"
+        },
+        {
+          "id": "cs2go_508_44",
+          "name": "M9 Bayonet | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/m9/508_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "39b668354b6cf1fdda0824a69d57cbc07bdd1a9b5734aeff8b9b78b07a37fb7c",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_508_12",
+          "name": "M9 Bayonet | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/m9/508_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "f76a21f5aa52348b0444a064dbc45ebc35b1ac827aee170cb0f1eb2857e8e70d",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_508_59",
+          "name": "M9 Bayonet | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/m9/508_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "02e9da1614981cf8ffe7e4ef9d8b82347ec9a3f873496ee70e07c94e98c03cb1",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -2987,6 +3455,45 @@
           "source_sha256": "a9aa2fbe0f6f5ddfef5a7f46c72483de14e44adcf5546344245e7bfce26a42e6",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_6c3097962e561727b0e1.png"
+        },
+        {
+          "id": "cs2go_520_44",
+          "name": "Navaja Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/navaja/520_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "f319cd9332435d60f18682d53d17f1368010e87ade6ffc0b56c534e2908b8b49",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_520_12",
+          "name": "Navaja Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/navaja/520_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "ae4994320b957f5eefdb1a0668e5a030deea270977bb1f71529aeecc7fa3d3b9",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_520_59",
+          "name": "Navaja Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/navaja/520_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "0c72e1f613b21f5536fbff4bea0a0e5022cb9aea1f1f5d748fd06cd9a93e3337",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3015,6 +3522,45 @@
           "source_sha256": "e6d6905298897bba9ef3b383497c1342d2b72aaa67246ba87c05ea7013c28012",
           "normal": "res://assets/textures/cs2_catalog/normal_f8db891a712d670b9e4b.png",
           "orm": "res://assets/textures/cs2_catalog/orm_330646f8cbec5ec36132.png"
+        },
+        {
+          "id": "cs2go_521_44",
+          "name": "Nomad Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/outdoor/521_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "c13c4eaa444abea5ed23ff2f0bbf93de8c14508fec57a8aed7e39c4f0f478e95",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_521_12",
+          "name": "Nomad Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/outdoor/521_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d581a4d3dcad791152655dafb2a78b0036f34985825d1f4b1c32f7af8c258e97",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_521_59",
+          "name": "Nomad Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/outdoor/521_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d9c3ffb03004c5f76bd1b62b34146957b0566e00152a81672a259d1efce31cdf",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3043,6 +3589,45 @@
           "source_sha256": "f8d0d3c2815e694228d0c01e546763933875cc52321238c4873cf472b3974dff",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_e5cae2581c4a6a93636d.png"
+        },
+        {
+          "id": "cs2go_516_44",
+          "name": "Shadow Daggers | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/push/516_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "371b51748b97b2659545e71039fc92546750dc1eb06607dbd12f2815c1cb07e8",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_516_12",
+          "name": "Shadow Daggers | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/push/516_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "bbd6abc73eab063a05c094e3d4bd1af036b5060062b6543eab533082c6c49e57",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_516_59",
+          "name": "Shadow Daggers | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/push/516_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "fd34db84fc331352f716ca65258294c7543da80a05e7da5b9983b0e50e488aa6",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3071,6 +3656,45 @@
           "source_sha256": "e2d0f9da14eb7d40a59d17afa8a1f227ab6add63fc99114bbe093b17ed0029c0",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_0ea8ee60736afa5f4bab.png"
+        },
+        {
+          "id": "cs2go_525_44",
+          "name": "Skeleton Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/skeleton/525_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "dfcab0e4a08454d7610052923552650e7dbf98fe26f3e154182b1510825e5fb5",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_525_12",
+          "name": "Skeleton Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/skeleton/525_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "39d71ed4c209894d7cdf5af7ffc536ba755ecc77ccf9deb8d6af9d8906659f11",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_525_59",
+          "name": "Skeleton Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/skeleton/525_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "014ab94b24afad3099dd32afc18da8ae6d12693886c80d22483cd99fd57812e7",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3099,6 +3723,45 @@
           "source_sha256": "657d9d2b9dcc8100a07d6bf6d8e4a44baf0a9e78bb259bc40c5a63243caef861",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_ad66e78fd5938ad843ae.png"
+        },
+        {
+          "id": "cs2go_522_44",
+          "name": "Stiletto Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/stiletto/522_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "cf61d84bd35ba1719d923af50db003178ae401c26474667169311f296023dccc",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_522_12",
+          "name": "Stiletto Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/stiletto/522_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "2dae78d3950ce1d9911ece9fa686065b2d640d0fcf7b8bf2f5a7c0a0e5b62991",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_522_59",
+          "name": "Stiletto Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/stiletto/522_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "17854ad22514c3e530e017f2ad6b46daa737ec09d79e7cff91dd3c3769da27ad",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3127,6 +3790,45 @@
           "source_sha256": "f94c567dc4da19a8395c84df2cec262051db4a285a75807b0d326f142ab26b5c",
           "normal": "res://assets/textures/cs2_catalog/normal_8d0929eb081dd5af03cc.png",
           "orm": "res://assets/textures/cs2_catalog/orm_d2555bcd1ac344a3ba60.png"
+        },
+        {
+          "id": "cs2go_509_44",
+          "name": "Huntsman Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/tactical/509_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "7f71a1cc8257b03599e23903cbcaeebe030c9d8cee7e2dd7f07fb8de7085e100",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_509_12",
+          "name": "Huntsman Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/tactical/509_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "8e5d6d9e0b5e62127fca01db9d6147684aa77445e176236d9424a392743033b6",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_509_59",
+          "name": "Huntsman Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/tactical/509_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "c20d3e511599db09ee381a22b085ba0f29f45920e8f7fc58ec586600f4ba164e",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3155,6 +3857,45 @@
           "source_sha256": "2fcdcbb866c57b7e8c6bf82df8df08ba55a28bb946eef3690031fe4f59153196",
           "normal": "res://assets/textures/cs2_catalog/normal_3d873d67af1870e686e3.png",
           "orm": "res://assets/textures/cs2_catalog/orm_80dfce8fd9605cc2e237.png"
+        },
+        {
+          "id": "cs2go_523_44",
+          "name": "Talon Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/talon/523_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "d1c057f10629ef0c6624f5dc83ff9a66d11ac9a280cc66efc3d9adf59cb8e5b2",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_523_12",
+          "name": "Talon Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/talon/523_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "dfce24d1bc7ba701e6bb760ded692f6db20c7a0c24a4fea9027a1f8398d8759b",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_523_59",
+          "name": "Talon Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/talon/523_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "ba886c477469526d20d04c11a4beaca6cab7e28ac77ae085c67ba73af51af731",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -3183,6 +3924,45 @@
           "source_sha256": "ba47a110c00f5228e8b39c33f2b592de92c113890959de4e69d57a9d65550e67",
           "normal": "res://assets/textures/cs2_catalog/normal_5a67de193668848c7432.png",
           "orm": "res://assets/textures/cs2_catalog/orm_fb2593964f282f7eb1c5.png"
+        },
+        {
+          "id": "cs2go_519_44",
+          "name": "Ursus Knife | Case Hardened",
+          "finish": "Case Hardened",
+          "menu_label": "Case Hardened (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/ursus/519_44.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "6d01f7cbbd2102bbb31c3b23fc9473d2e112068626a7124a9360d83ba5bb1d7a",
+          "paint_id": 44,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_519_12",
+          "name": "Ursus Knife | Crimson Web",
+          "finish": "Crimson Web",
+          "menu_label": "Crimson Web (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/ursus/519_12.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "c7fb18ade8870652c5319bb05862eb3076504853917093f1bff8e231102c7521",
+          "paint_id": 12,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
+        },
+        {
+          "id": "cs2go_519_59",
+          "name": "Ursus Knife | Slaughter",
+          "finish": "Slaughter",
+          "menu_label": "Slaughter (cs2go)",
+          "texture": "res://assets/textures/cs2go_extra/knives/ursus/519_59.png",
+          "source": "https://github.com/3kh0/cs2go@fb970df0ee8175d9b212d310f6a928f9f61014f2",
+          "source_sha256": "917648791cf26ad11774ba603ff5bbd6257106cd09720c69b0bec88c7bcd19fc",
+          "paint_id": 59,
+          "wear": 0.07,
+          "seed": 1,
+          "uv_layout": "native_matching_base_atlas"
         }
       ]
     },
@@ -4119,5 +4899,11 @@
     "wear": 0.07,
     "seed": 1,
     "limitations": "Offline fixed seed/wear bake, UV transfer; no WebGPU runtime or dynamic wear."
+  },
+  "cs2go_knife_batch": {
+    "commit": "fb970df0ee8175d9b212d310f6a928f9f61014f2",
+    "count": 60,
+    "models": 20,
+    "report": "res://data/cs2go_knife_finishes.json"
   }
 }
