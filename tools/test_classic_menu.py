@@ -12,14 +12,14 @@ parser.add_argument('--capture-dir', help='save graphical screenshots (requires 
 args = parser.parse_args()
 with tempfile.TemporaryDirectory(prefix='classic-menu-') as tmp:
     dest = Path(tmp)
-    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/textures/sky', 'assets/ui/overviews'):
+    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/textures/sky', 'assets/textures/world', 'assets/ui/overviews'):
         shutil.copytree(ROOT / folder, dest / folder, ignore=shutil.ignore_patterns('*.import'))
     if args.capture_dir:
         shutil.copytree(ROOT / 'assets/textures/archi', dest / 'assets/textures/archi', ignore=shutil.ignore_patterns('*.import'))
     files = ['project.godot', 'icon.png', 'tests/ClassicMenuTest.gd', 'tests/ClassicMenuTest.tscn',
              'assets/maps/de_dust2.glb', 'assets/maps/de_dust2_lm.png',
              'assets/models/modern/sas.glb', 'assets/models/weapons/p_m4a1.glb',
-             'assets/models/weapons/v_ak47.glb']
+             'assets/models/weapons/v_ak47.glb', 'assets/models/weapons/w_ak47.glb']
     for path in files:
         (dest / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, dest / path)

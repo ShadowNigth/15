@@ -568,10 +568,13 @@ func _build_play_dialog() -> void:
 		option.get_popup().max_size = Vector2i(680, 500)
 
 	var start_btn := Button.new()
+	start_btn.name = "StartMatch"
 	start_btn.text = "INICIAR PARTIDA  →"
 	start_btn.custom_minimum_size = Vector2(0, 38)
 	start_btn.add_theme_font_size_override("font_size", 16)
-	start_btn.add_theme_color_override("font_color", Color(0.06, 0.08, 0.10))
+	start_btn.add_theme_color_override("font_color", Color(0.06, 0.08, 0.05))
+	start_btn.add_theme_color_override("font_hover_color", Color(0.06, 0.08, 0.05))
+	start_btn.add_theme_color_override("font_pressed_color", Color(0.06, 0.08, 0.05))
 	var sb_launch := StyleBoxFlat.new()
 	sb_launch.bg_color = AMBER
 	sb_launch.border_color = AMBER
@@ -581,7 +584,7 @@ func _build_play_dialog() -> void:
 	sb_launch_h.bg_color = Color(1.0, 0.82, 0.35)
 	start_btn.add_theme_stylebox_override("hover", sb_launch_h)
 	start_btn.pressed.connect(_start_selected_game)
-	right.add_child(start_btn)
+	vbox.add_child(start_btn)
 
 	_populate_map_list("ALL")
 

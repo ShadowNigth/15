@@ -45,6 +45,7 @@ func run() -> void:
 	var arsenal := menu.find_child("HomeArsenal", true, false) as Button
 	arsenal.pressed.emit()
 	expect(menu._arsenal_panel.visible and menu._arsenal_list.item_count > 0, "arsenal opens with catalogue")
+	expect(menu._viewer_pivot.get_child_count() > 0, "arsenal loads its actual preview model")
 	await capture("arsenal")
 	menu._close_panels()
 	var settings := menu.find_child("HomeAjustes", true, false) as Button
@@ -66,6 +67,8 @@ func run() -> void:
 		menu._show_subpanel(menu._play_panel)
 		await settle()
 		expect(screen.grow(1).encloses(menu._play_panel.get_global_rect()), "play panel fits " + str(resolution))
+		var start := menu.find_child("StartMatch", true, false) as Button
+		expect(menu._play_panel.get_global_rect().grow(1).encloses(start.get_global_rect()), "start button fully visible " + str(resolution))
 		menu._close_panels()
 		menu._show_subpanel(menu._arsenal_panel)
 		await settle()
