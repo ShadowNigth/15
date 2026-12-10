@@ -584,6 +584,14 @@ func _build_hud_tree() -> void:
 	bl_root.offset_bottom = -14
 	bl_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bl_root)
+	# Separate translucent plates retain legibility on light maps without hiding the world.
+	bl_root.draw.connect(func():
+		var vital_x := bl_root.size.x - 112.0
+		bl_root.draw_rect(Rect2(-6, 12, 130, 43), Color(0.025, 0.035, 0.045, 0.64))
+		bl_root.draw_rect(Rect2(vital_x, 0, 112, 62), Color(0.025, 0.035, 0.045, 0.72))
+		bl_root.draw_rect(Rect2(vital_x, 60, 112, 2), Color(1, 1, 1, 0.15))
+		bl_root.draw_rect(Rect2(vital_x, 60, 112.0 * clampf(float(_shown_hp) / 100.0, 0.0, 1.0), 2), RED_WARN if _shown_hp <= 25 else _accent())
+	)
 	_money_label = _make_label("$800", 26, HUD_WHITE)
 	_money_label.position = Vector2(0, 13)
 	bl_root.add_child(_money_label)
@@ -637,6 +645,11 @@ func _build_hud_tree() -> void:
 	ammo_row.offset_right = 180
 	ammo_row.add_theme_constant_override("separation", 6)
 	equipment_group.add_child(ammo_row)
+	ammo_row.draw.connect(func():
+		if not _ammo_label.text.is_empty():
+			ammo_row.draw_rect(Rect2(-8, 0, 150, 46), Color(0.025, 0.035, 0.045, 0.72))
+			ammo_row.draw_rect(Rect2(-8, 44, 150, 2), Color(_accent(), 0.55))
+	)
 	_ammo_label = _make_label("12", 34, HUD_WHITE)
 	_ammo_reserve_label = _make_label("| 24", 18, HUD_DIM)
 	_ammo_reserve_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -695,6 +708,12 @@ void fragment() {
 		inv_ic.material = outline_material
 		inv_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(inv_ic)
+		row.draw.connect(func():
+			var active := is_instance_valid(player) and inv_ic.texture != null and inv_ic.modulate.a > 0.9
+			row.draw_rect(Rect2(Vector2.ZERO, row.size), Color(0.025, 0.035, 0.045, 0.64 if active else 0.37))
+			if active:
+				row.draw_rect(Rect2(row.size.x - 2, 2, 2, maxf(0, row.size.y - 4)), _accent())
+		)
 		row.add_child(_make_label(str(slot + 1), 13, HUD_DIM))
 		_inv_icons.append(inv_ic)
 	_killcards = KillCardDisplay.new()
@@ -846,6 +865,9 @@ func update_hud_color(force: bool = false) -> void:
 	_ap_icon.modulate = tint if _shown_ap > 0 or preview_mode else Color(tint, 0.35)
 	for icon in _inv_icons:
 		icon.modulate = Color(tint, icon.modulate.a)
+		icon.get_parent().queue_redraw()
+	_hp_label.get_parent().get_parent().queue_redraw()
+	_ammo_label.get_parent().queue_redraw()
 	var radar_style := _radar_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	radar_style.border_color = tint
 	var progress_style := _progress_bar.get_theme_stylebox("fill") as StyleBoxFlat
@@ -871,6 +893,7 @@ func _refresh_inventory_icons() -> void:
 						break
 		var ic: TextureRect = _inv_icons[i]
 		ic.get_parent().visible = not wid.is_empty()
+		ic.get_parent().queue_redraw()
 		if wid.is_empty():
 			ic.texture = null
 			ic.modulate = Color(1, 1, 1, 0.16)
@@ -892,7 +915,11 @@ func _draw_scoreboard() -> void:
 	var seconds := maxi(0, int(ceil(RoundManager.state_timer)))
 	if is_instance_valid(RoundManager.planted_c4):
 		seconds = maxi(0, int(ceil((RoundManager.planted_c4 as PlantedC4).time_left)))
-	_score_ctrl.draw_rect(Rect2(cx - 37, 0, 74, 55), Color(0.015, 0.025, 0.035, 0.7))
+	# Compact central timer and scores, bracketed by real team portraits.
+	_score_ctrl.draw_rect(Rect2(cx - 37, 0, 74, 55), Color(0.015, 0.025, 0.035, 0.84))
+	_score_ctrl.draw_rect(Rect2(cx - 37, 27, 36, 28), Color(CT_COLOR, 0.16))
+	_score_ctrl.draw_rect(Rect2(cx + 1, 27, 36, 28), Color(T_COLOR, 0.16))
+	_score_ctrl.draw_rect(Rect2(cx - 1, 29, 2, 22), Color(1, 1, 1, 0.16))
 	var timer := "%d:%02d" % [seconds / 60, seconds % 60]
 	_score_ctrl.draw_string(font, Vector2(cx - 27, 23), timer, HORIZONTAL_ALIGNMENT_CENTER, 54, 21, RED_WARN if seconds <= 10 else _accent())
 	_score_ctrl.draw_string(font, Vector2(cx - 26, 46), str(RoundManager.ct_score), HORIZONTAL_ALIGNMENT_CENTER, 20, 17, CT_COLOR)
@@ -1071,6 +1098,7 @@ func _apply_vitals(hp: int, ap: int, helmet: bool) -> void:
 	_shown_hp = hp
 	_shown_ap = ap
 	_shown_helmet = helmet
+	_hp_label.get_parent().get_parent().queue_redraw()
 	_hp_label.text = str(hp)
 	_hp_label.add_theme_color_override("font_color", RED_WARN if hp <= 25 else _accent())
 	_armor_label.text = str(ap)
@@ -1122,6 +1150,7 @@ func _on_weapon_switched(wid: String, spec: Dictionary) -> void:
 
 func _on_ammo_updated(clip: int, reserve: int) -> void:
 	_shown_clip = clip
+	_ammo_label.get_parent().queue_redraw()
 	if clip < 0:
 		_ammo_label.text = ""
 		_ammo_reserve_label.text = ""

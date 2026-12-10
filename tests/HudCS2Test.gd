@@ -1,0 +1,95 @@
+extends Node3D
+var checks := 0
+var failures := 0
+func expect(ok: bool, text: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error("[HUD CS2] " + text)
+func settle(frames: int = 6) -> void:
+	for i in frames: await get_tree().process_frame
+func capture(name: String) -> void:
+	var dir := OS.get_environment("HUD_CS2_CAPTURE_DIR")
+	if dir.is_empty() or DisplayServer.get_name() == "headless": return
+	DirAccess.make_dir_recursive_absolute(dir)
+	await settle(20)
+	RenderingServer.force_draw(false)
+	expect(get_viewport().get_texture().get_image().save_png(dir.path_join(name + ".png")) == OK, "capture " + name)
+func _ready() -> void:
+	call_deferred("run")
+func run() -> void:
+	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	get_tree().root.size = Vector2i(1280, 720)
+	UICustomization.hud.clear()
+	UICustomization.reset_hud_appearance()
+	RoundManager.set_process(false)
+	RoundManager.state = RoundManager.State.LIVE
+	RoundManager.state_timer = 88
+	# A small neutral test range provides contrast; gameplay and HUD are real nodes.
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(0.28, 0.38, 0.46)
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.8, 0.78, 0.72)
+	env.environment.ambient_light_energy = 0.8
+	add_child(env)
+	for spec in [[Vector3(0, -0.2, -5), Vector3(24, 0.4, 25), Color(0.46, 0.40, 0.31)], [Vector3(0, 2, -12), Vector3(24, 4, 0.4), Color(0.62, 0.55, 0.43)], [Vector3(-4, 1, -7), Vector3(2, 2, 2), Color(0.38, 0.34, 0.27)]]:
+		var mesh := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = spec[1]
+		mesh.mesh = box
+		mesh.position = spec[0]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = spec[2]
+		mesh.material_override = mat
+		add_child(mesh)
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_team_and_class("CT", "urban")
+	player.spawn_for_round(Vector3.ZERO, 0, true)
+	player.set_process(false)
+	player.set_physics_process(false)
+	player.weapon_ctrl.set_process(false)
+	player.weapon_ctrl.set_physics_process(false)
+	var hud := CSHud.new()
+	add_child(hud)
+	hud.bind_player(player)
+	player.money = 1400
+	player.health = 100
+	player.armor = 100
+	player.has_helmet = true
+	player.weapon_ctrl.give_weapon("m4a1", 30, 90)
+	player.weapon_ctrl.equip_weapon_by_id("m4a1")
+	hud._on_money(1400, 0)
+	hud._on_hp_armor(100, 100, true)
+	hud._on_ammo_updated(30, 90)
+	await settle()
+	expect(hud.layout_elements.size() == 10, "editor layout groups preserved")
+	expect(hud._money_label.text == "$1400", "money displayed")
+	expect(hud._hp_label.text == "100" and hud._armor_label.text == "100", "vitals displayed")
+	expect(hud._ammo_label.text == "30" and hud._ammo_reserve_label.text.contains("90"), "ammo displayed")
+	await capture("hud_cs2")
+	player.health = 12
+	player.armor = 0
+	player.has_helmet = false
+	hud._on_hp_armor(12, 0, false)
+	hud._on_ammo_updated(0, 90)
+	expect(hud._hp_label.get_theme_color("font_color") == CSHud.RED_WARN, "critical health warning")
+	expect(hud._ammo_label.text == "0", "empty magazine")
+	await capture("hud_cs2_warning")
+	hud._on_ammo_updated(-1, 0)
+	expect(hud._ammo_label.text.is_empty() and hud._ammo_reserve_label.text.is_empty(), "knife has no ammunition")
+	var cyan := Color(0.2, 0.9, 1.0, 0.98)
+	UICustomization.hud_appearance.color = cyan
+	hud.update_hud_color(true)
+	expect(hud._money_label.get_theme_color("font_color").is_equal_approx(cyan), "custom color retained")
+	expect(hud._hp_label.get_theme_color("font_color") == CSHud.RED_WARN, "warning overrides custom color")
+	get_tree().root.size = Vector2i(1024, 768)
+	await settle()
+	for id in ["radar", "score", "health", "equipment"]:
+		var rect: Rect2 = hud.layout_elements[id].get_global_rect()
+		expect(Rect2(Vector2.ZERO, Vector2(1024, 768)).encloses(rect), "4:3 group visible " + id)
+	await capture("hud_cs2_4_3")
+	print("[HUD CS2] %s: %d checks, %d failures" % ["PASS" if failures == 0 else "FAIL", checks, failures])
+	get_tree().quit(0 if failures == 0 else 1)
