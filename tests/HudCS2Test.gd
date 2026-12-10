@@ -85,11 +85,25 @@ func run() -> void:
 	expect(hud._inv_icons[0].texture != null and hud._inv_icons[2].texture != null, "weapon and knife icons loaded")
 	expect(hud._hp_label.text == "100" and hud._armor_label.text == "100", "vitals displayed")
 	expect(hud._ammo_label.text == "30" and hud._ammo_reserve_label.text.contains("90"), "ammo displayed")
+	expect(hud._ammo_bullet.get_parent().visible, "bullet mark appears for firearms")
+	expect(hud._killcards.team == "CT", "medal follows CT team")
 	expect(not hud._hp_icon.visible, "health number has no extra glyph")
 	expect(absf(hud._ammo_label.global_position.x / 1280.0 - 0.63) < 0.03, "ammunition is beside the central medal")
 	expect(hud._armor_label.global_position.x > 1100, "armor is on the right")
 	expect(hud._inv_icons[0].global_position.x > 1100, "inventory is on the right")
 	await capture("hud_cs2")
+	var dir := OS.get_environment("HUD_CS2_CAPTURE_DIR")
+	if not dir.is_empty() and DisplayServer.get_name() != "headless":
+		var crop := get_viewport().get_texture().get_image().get_region(Rect2i(365, 640, 570, 80))
+		expect(crop.save_png(dir.path_join("hud_detalle_ct.png")) == OK, "capture CT detail")
+	player.team = "T"
+	await settle()
+	expect(hud._killcards.team == "T", "medal follows T team")
+	await capture("hud_cs2_t")
+	if not dir.is_empty() and DisplayServer.get_name() != "headless":
+		var crop := get_viewport().get_texture().get_image().get_region(Rect2i(365, 640, 570, 80))
+		expect(crop.save_png(dir.path_join("hud_detalle_t.png")) == OK, "capture T detail")
+	player.team = "CT"
 	player.health = 12
 	player.armor = 0
 	player.has_helmet = false
@@ -100,6 +114,7 @@ func run() -> void:
 	await capture("hud_cs2_warning")
 	hud._on_ammo_updated(-1, 0)
 	expect(hud._ammo_label.text.is_empty() and hud._ammo_reserve_label.text.is_empty(), "knife has no ammunition")
+	expect(not hud._ammo_bullet.get_parent().visible, "knife hides bullet mark")
 	var cyan := Color(0.2, 0.9, 1.0, 0.98)
 	UICustomization.hud_appearance.color = cyan
 	hud.update_hud_color(true)

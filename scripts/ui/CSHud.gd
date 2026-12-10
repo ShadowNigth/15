@@ -54,6 +54,7 @@ var _money_delta_label: Label = null
 var _native_ammo_icon: TextureRect = null
 var _ammo_label: Label = null
 var _ammo_reserve_label: Label = null
+var _ammo_bullet: Control = null
 var _weapon_name_label: Label = null
 var _weapon_icon: TextureRect = null
 var _center_label: Label = null
@@ -214,13 +215,13 @@ class KillCardDisplay extends Control:
 		var accent := Color(hud_color, 0.9)
 		var hot := Color(0.85, 0.92, 1.0) if ct else Color(1.0, 0.87, 0.55)
 		var cx := size.x * 0.5
-		var cy := size.y - 41.0
+		var cy := size.y - 27.0
 		var font := get_theme_default_font()
 
 		# Divider line running between the HP/Armor plates and the ammo block
 		# A fine rule stops at the medal rather than forming an opaque plate.
-		draw_line(Vector2(cx - 190, cy), Vector2(cx - EMBLEM_R - 3, cy), Color(hud_color, 0.48), 1.0)
-		draw_line(Vector2(cx + EMBLEM_R + 3, cy), Vector2(cx + 190, cy), Color(hud_color, 0.48), 1.0)
+		draw_line(Vector2(cx - 170, cy), Vector2(cx - EMBLEM_R - 3, cy), Color(hud_color, 0.48), 1.0)
+		draw_line(Vector2(cx + EMBLEM_R + 3, cy), Vector2(cx + 160, cy), Color(hud_color, 0.48), 1.0)
 
 		# Kill flash: vertical light beam, sparks and expanding glow ring
 		var fp: float = clampf(flash_age / FLASH_DUR, 0.0, 1.0)
@@ -263,19 +264,33 @@ class KillCardDisplay extends Control:
 					draw_texture_rect(badge_texture, Rect2(bx, cy - 99, 21, 16), false, Color(1, 1, 1, minf(1.0, combo_left / 0.65)))
 				bx += 26
 
-		# Draw a crisp five-point medal, avoiding SVG rasterization artifacts at HUD size.
-		draw_circle(Vector2(cx, cy), EMBLEM_R, Color(0.025, 0.035, 0.045, 0.65))
-		if flare > 0.01:
-			draw_circle(Vector2(cx, cy), EMBLEM_R - 1.0, Color(1, 1, 1, flare))
+		# The medal is team-specific and remains distinct from the configurable HUD tint.
 		var mark_a := clampf(1.0 - flare * 1.2, 0.0, 1.0)
-		draw_arc(Vector2(cx, cy), EMBLEM_R, 0.0, TAU, 48, Color(accent.r, accent.g, accent.b, mark_a), 1.4, true)
-		draw_arc(Vector2(cx, cy), EMBLEM_R - 4.0, 0.0, TAU, 48, Color(accent.r, accent.g, accent.b, 0.6 * mark_a), 1.0, true)
-		var star := PackedVector2Array()
-		for point in range(10):
-			var angle := -PI / 2.0 + point * PI / 5.0
-			var radius := 10.0 if point % 2 == 0 else 4.3
-			star.append(Vector2(cx, cy) + Vector2(cos(angle), sin(angle)) * radius)
-		draw_colored_polygon(star, Color(hud_color, mark_a))
+		var medal_color := Color(0.68, 0.83, 0.94, mark_a) if ct else Color(0.96, 0.79, 0.45, mark_a)
+		var center := Vector2(cx, cy)
+		draw_circle(center, EMBLEM_R, Color(0.025, 0.035, 0.045, 0.58))
+		if flare > 0.01:
+			draw_circle(center, EMBLEM_R - 1.0, Color(1, 1, 1, flare))
+		draw_arc(center, EMBLEM_R, 0.0, TAU, 48, medal_color, 1.25, true)
+		draw_arc(center, EMBLEM_R - 3.0, 0.0, TAU, 48, Color(medal_color, 0.48 * mark_a), 0.8, true)
+		if ct:
+			# Shield, crossed blades and wings: recognizable at gameplay size.
+			var shield := PackedVector2Array([Vector2(-6,-9), Vector2(0,-11), Vector2(6,-9), Vector2(5,4), Vector2(3,8), Vector2(0,11), Vector2(-3,8), Vector2(-5,4), Vector2(-6,-9)])
+			for i in range(shield.size()): shield[i] += center
+			draw_polyline(shield, medal_color, 1.1, true)
+			draw_line(center + Vector2(-3,-6), center + Vector2(3,7), medal_color, 1.0, true)
+			draw_line(center + Vector2(3,-6), center + Vector2(-3,7), medal_color, 1.0, true)
+			for side in [-1.0, 1.0]:
+				draw_line(center + Vector2(side * 6,-5), center + Vector2(side * 12,-7), medal_color, 1.0, true)
+				draw_line(center + Vector2(side * 6,0), center + Vector2(side * 12,-2), medal_color, 1.0, true)
+				draw_line(center + Vector2(side * 5,5), center + Vector2(side * 10,3), medal_color, 1.0, true)
+		else:
+			var star := PackedVector2Array()
+			for point in range(10):
+				var angle := -PI / 2.0 + point * PI / 5.0
+				var radius := 10.0 if point % 2 == 0 else 4.3
+				star.append(center + Vector2(cos(angle), sin(angle)) * radius)
+			draw_colored_polygon(star, medal_color)
 
 		# Numbered kill cards fanning out above the emblem
 		var n := cards.size()
@@ -653,6 +668,17 @@ func _build_hud_tree() -> void:
 	_ammo_reserve_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	ammo_row.add_child(_ammo_label)
 	ammo_row.add_child(_ammo_reserve_label)
+	var bullet_center := CenterContainer.new()
+	bullet_center.custom_minimum_size = Vector2(17, 0)
+	bullet_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ammo_row.add_child(bullet_center)
+	_ammo_bullet = Control.new()
+	_ammo_bullet.custom_minimum_size = Vector2(14, 14)
+	_ammo_bullet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ammo_bullet.draw.connect(func():
+		_ammo_bullet.draw_colored_polygon(PackedVector2Array([Vector2(2, 2), Vector2(6, 3), Vector2(12, 10), Vector2(11, 12), Vector2(8, 12), Vector2(2, 5)]), _accent())
+	)
+	bullet_center.add_child(_ammo_bullet)
 	_weapon_name_label = _make_label("", 16, HUD_WHITE)
 	_weapon_name_label.anchor_left = 1.0
 	_weapon_name_label.anchor_right = 1.0
@@ -861,6 +887,7 @@ func update_hud_color(force: bool = false) -> void:
 		icon.get_parent().queue_redraw()
 	_hp_label.get_parent().get_parent().queue_redraw()
 	_ammo_label.get_parent().queue_redraw()
+	_ammo_bullet.queue_redraw()
 	var radar_style := _radar_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	radar_style.border_color = tint
 	var progress_style := _progress_bar.get_theme_stylebox("fill") as StyleBoxFlat
@@ -1143,6 +1170,7 @@ func _on_weapon_switched(wid: String, spec: Dictionary) -> void:
 
 func _on_ammo_updated(clip: int, reserve: int) -> void:
 	_shown_clip = clip
+	_ammo_bullet.get_parent().visible = clip >= 0
 	_ammo_label.get_parent().queue_redraw()
 	if clip < 0:
 		_ammo_label.text = ""
