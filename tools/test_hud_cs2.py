@@ -12,7 +12,7 @@ parser.add_argument('--capture-dir', help='save graphical screenshots (requires 
 args = parser.parse_args()
 with tempfile.TemporaryDirectory(prefix='hud-cs2-') as tmp:
     dest = Path(tmp)
-    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/ui/vgui', 'assets/ui/native', 'assets/ui/teams', 'assets/ui/overviews', 'assets/textures/graffiti'):
+    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/ui/vgui', 'assets/ui/native', 'assets/ui/teams', 'assets/ui/overviews', 'assets/ui/knives', 'assets/sprites', 'assets/polish', 'assets/textures/graffiti'):
         shutil.copytree(ROOT / folder, dest / folder, ignore=shutil.ignore_patterns('*.import'))
     files = ['project.godot', 'icon.png', 'tests/HudCS2Test.gd', 'tests/HudCS2Test.tscn',
              'assets/models/modern/sas.glb', 'assets/models/modern/fbi.glb', 'assets/models/modern/leet.glb', 'assets/models/modern/phoenix.glb',

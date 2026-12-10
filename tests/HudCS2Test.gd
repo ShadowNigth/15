@@ -50,6 +50,7 @@ func run() -> void:
 	player.spawn_for_round(Vector3.ZERO, 0, true)
 	player.set_process(false)
 	player.set_physics_process(false)
+	player.graffiti_sprayer._notice_time = 0.0
 	player.weapon_ctrl.set_process(false)
 	player.weapon_ctrl.set_physics_process(false)
 	var hud := CSHud.new()
@@ -67,6 +68,8 @@ func run() -> void:
 	await settle()
 	expect(hud.layout_elements.size() == 10, "editor layout groups preserved")
 	expect(hud._money_label.text == "$1400", "money displayed")
+	expect(hud._hp_icon.texture != null and hud._ap_icon.texture != null, "health and armor icons loaded")
+	expect(hud._inv_icons[0].texture != null and hud._inv_icons[2].texture != null, "weapon and knife icons loaded")
 	expect(hud._hp_label.text == "100" and hud._armor_label.text == "100", "vitals displayed")
 	expect(hud._ammo_label.text == "30" and hud._ammo_reserve_label.text.contains("90"), "ammo displayed")
 	await capture("hud_cs2")
