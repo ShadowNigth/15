@@ -218,10 +218,9 @@ class KillCardDisplay extends Control:
 		var font := get_theme_default_font()
 
 		# Divider line running between the HP/Armor plates and the ammo block
-		var x0 := cx - 104.0
-		var x1 := cx + 104.0
-		if x1 - x0 > 60.0:
-			draw_rect(Rect2(x0, cy - 1.0, x1 - x0, 2.0), Color(1.0, 1.0, 1.0, 0.20))
+		# A fine rule stops at the medal rather than forming an opaque plate.
+		draw_line(Vector2(cx - 190, cy), Vector2(cx - EMBLEM_R - 3, cy), Color(hud_color, 0.48), 1.0)
+		draw_line(Vector2(cx + EMBLEM_R + 3, cy), Vector2(cx + 190, cy), Color(hud_color, 0.48), 1.0)
 
 		# Kill flash: vertical light beam, sparks and expanding glow ring
 		var fp: float = clampf(flash_age / FLASH_DUR, 0.0, 1.0)
@@ -264,16 +263,19 @@ class KillCardDisplay extends Control:
 					draw_texture_rect(badge_texture, Rect2(bx, cy - 99, 21, 16), false, Color(1, 1, 1, minf(1.0, combo_left / 0.65)))
 				bx += 26
 
-		# Team emblem: dark disc, bright flare on kill, team ring, team letters
-		draw_circle(Vector2(cx, cy), EMBLEM_R, Color(0.04, 0.04, 0.055, 0.9))
+		# Draw a crisp five-point medal, avoiding SVG rasterization artifacts at HUD size.
+		draw_circle(Vector2(cx, cy), EMBLEM_R, Color(0.025, 0.035, 0.045, 0.65))
 		if flare > 0.01:
-			draw_circle(Vector2(cx, cy), EMBLEM_R - 0.5, Color(1.0, 1.0, 1.0, flare))
+			draw_circle(Vector2(cx, cy), EMBLEM_R - 1.0, Color(1, 1, 1, flare))
 		var mark_a := clampf(1.0 - flare * 1.2, 0.0, 1.0)
-		draw_arc(Vector2(cx, cy), EMBLEM_R, 0.0, TAU, 44, Color(accent.r, accent.g, accent.b, accent.a * mark_a), 1.7, true)
-		var team_col := Color(1.0, 1.0, 1.0, 0.92 * mark_a)
-		var emblem := load("res://assets/ui/teams/" + team.to_lower() + ".svg") as Texture2D
-		if emblem != null:
-			draw_texture_rect(emblem, Rect2(cx - 15, cy - 15, 30, 30), false, Color(hud_color.r / (0.663 if ct else 0.875), hud_color.g / (0.78 if ct else 0.729), hud_color.b / (0.863 if ct else 0.439), mark_a))
+		draw_arc(Vector2(cx, cy), EMBLEM_R, 0.0, TAU, 48, Color(accent.r, accent.g, accent.b, mark_a), 1.4, true)
+		draw_arc(Vector2(cx, cy), EMBLEM_R - 4.0, 0.0, TAU, 48, Color(accent.r, accent.g, accent.b, 0.6 * mark_a), 1.0, true)
+		var star := PackedVector2Array()
+		for point in range(10):
+			var angle := -PI / 2.0 + point * PI / 5.0
+			var radius := 10.0 if point % 2 == 0 else 4.3
+			star.append(Vector2(cx, cy) + Vector2(cos(angle), sin(angle)) * radius)
+		draw_colored_polygon(star, Color(hud_color, mark_a))
 
 		# Numbered kill cards fanning out above the emblem
 		var n := cards.size()
@@ -457,8 +459,9 @@ func _build_hud_tree() -> void:
 	_radar_panel.size = Vector2(186, 186)
 	_radar_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_radar_panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	_radar_panel.add_theme_stylebox_override("panel", _cs2_panel_style(93, Color(0.03, 0.035, 0.025, 0.85), HUD_WHITE))
-	_radar_panel.draw.connect(func(): _radar_panel.draw_arc(Vector2(93, 93), 91, 0, TAU, 96, _accent(), 2, true))
+	var radar_style := _cs2_panel_style(93, Color(0.03, 0.04, 0.045, 0.64), HUD_WHITE)
+	radar_style.set_border_width_all(0)
+	_radar_panel.add_theme_stylebox_override("panel", radar_style)
 	root.add_child(_radar_panel)
 
 	_radar_ctrl = Control.new()
@@ -584,13 +587,9 @@ func _build_hud_tree() -> void:
 	bl_root.offset_bottom = -14
 	bl_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bl_root)
-	# Separate translucent plates retain legibility on light maps without hiding the world.
+	# The reference uses only a small underline under health, not a full panel.
 	bl_root.draw.connect(func():
-		var vital_x := bl_root.size.x - 112.0
-		bl_root.draw_rect(Rect2(-6, 12, 130, 43), Color(0.025, 0.035, 0.045, 0.64))
-		bl_root.draw_rect(Rect2(vital_x, 0, 112, 62), Color(0.025, 0.035, 0.045, 0.72))
-		bl_root.draw_rect(Rect2(vital_x, 60, 112, 2), Color(1, 1, 1, 0.15))
-		bl_root.draw_rect(Rect2(vital_x, 60, 112.0 * clampf(float(_shown_hp) / 100.0, 0.0, 1.0), 2), RED_WARN if _shown_hp <= 25 else _accent())
+		bl_root.draw_rect(Rect2(bl_root.size.x - 100, 61, 55, 2), RED_WARN if _shown_hp <= 25 else _accent())
 	)
 	_money_label = _make_label("$800", 26, HUD_WHITE)
 	_money_label.position = Vector2(0, 13)
@@ -610,16 +609,10 @@ func _build_hud_tree() -> void:
 	_hp_icon = _make_hud_icon("cross", HUD_WHITE, Vector2(19, 19))
 	_hp_label = _make_label("100", 34, HUD_WHITE)
 	hp_row.add_child(_hp_icon)
+	_hp_icon.visible = false # CS2 reference displays the number without a health glyph.
 	hp_row.add_child(_hp_label)
 	var ap_row := HBoxContainer.new()
-	ap_row.anchor_left = 1.0
-	ap_row.anchor_right = 1.0
-	ap_row.offset_left = -96
-	ap_row.offset_right = 0
-	ap_row.offset_top = 0
-	ap_row.offset_bottom = 20
 	ap_row.add_theme_constant_override("separation", 5)
-	bl_root.add_child(ap_row)
 	_ap_icon = _make_hud_icon("suit_full", HUD_WHITE, Vector2(15, 15))
 	_armor_label = _make_label("0", 14, HUD_DIM)
 	ap_row.add_child(_ap_icon)
@@ -627,7 +620,7 @@ func _build_hud_tree() -> void:
 
 	# One editable equipment group still contains both ammunition and inventory.
 	var equipment_group := Control.new()
-	equipment_group.anchor_left = 0.72
+	equipment_group.anchor_left = 0.63
 	equipment_group.anchor_right = 1.0
 	equipment_group.anchor_top = 1.0
 	equipment_group.anchor_bottom = 1.0
@@ -637,6 +630,16 @@ func _build_hud_tree() -> void:
 	equipment_group.offset_bottom = -14
 	equipment_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(equipment_group)
+	# Armor is shown at the far right, as in the supplied reference.
+	ap_row.anchor_left = 1.0
+	ap_row.anchor_right = 1.0
+	ap_row.anchor_top = 1.0
+	ap_row.anchor_bottom = 1.0
+	ap_row.offset_left = -78
+	ap_row.offset_right = 0
+	ap_row.offset_top = -27
+	ap_row.offset_bottom = -3
+	equipment_group.add_child(ap_row)
 	var ammo_row := HBoxContainer.new()
 	ammo_row.anchor_top = 1.0
 	ammo_row.anchor_bottom = 1.0
@@ -645,11 +648,6 @@ func _build_hud_tree() -> void:
 	ammo_row.offset_right = 180
 	ammo_row.add_theme_constant_override("separation", 6)
 	equipment_group.add_child(ammo_row)
-	ammo_row.draw.connect(func():
-		if not _ammo_label.text.is_empty():
-			ammo_row.draw_rect(Rect2(-8, 0, 150, 46), Color(0.025, 0.035, 0.045, 0.72))
-			ammo_row.draw_rect(Rect2(-8, 44, 150, 2), Color(_accent(), 0.55))
-	)
 	_ammo_label = _make_label("12", 34, HUD_WHITE)
 	_ammo_reserve_label = _make_label("| 24", 18, HUD_DIM)
 	_ammo_reserve_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -660,8 +658,8 @@ func _build_hud_tree() -> void:
 	_weapon_name_label.anchor_right = 1.0
 	_weapon_name_label.offset_left = -200
 	_weapon_name_label.offset_right = 0
-	_weapon_name_label.offset_top = 0
-	_weapon_name_label.offset_bottom = 20
+	_weapon_name_label.offset_top = 65
+	_weapon_name_label.offset_bottom = 85
 	_weapon_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	equipment_group.add_child(_weapon_name_label)
 	_weapon_icon = TextureRect.new()
@@ -672,8 +670,8 @@ func _build_hud_tree() -> void:
 	inv_col.anchor_right = 1.0
 	inv_col.offset_left = -128
 	inv_col.offset_right = 0
-	inv_col.offset_top = 24
-	inv_col.offset_bottom = 224
+	inv_col.offset_top = 90
+	inv_col.offset_bottom = 250
 	inv_col.add_theme_constant_override("separation", 5)
 	inv_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	equipment_group.add_child(inv_col)
@@ -708,12 +706,7 @@ void fragment() {
 		inv_ic.material = outline_material
 		inv_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(inv_ic)
-		row.draw.connect(func():
-			var active := is_instance_valid(player) and inv_ic.texture != null and inv_ic.modulate.a > 0.9
-			row.draw_rect(Rect2(Vector2.ZERO, row.size), Color(0.025, 0.035, 0.045, 0.64 if active else 0.37))
-			if active:
-				row.draw_rect(Rect2(row.size.x - 2, 2, 2, maxf(0, row.size.y - 4)), _accent())
-		)
+
 		row.add_child(_make_label(str(slot + 1), 13, HUD_DIM))
 		_inv_icons.append(inv_ic)
 	_killcards = KillCardDisplay.new()
@@ -1046,7 +1039,7 @@ func _draw_radar() -> void:
 		return
 	var fit := minf(sz.x / tw, sz.y / th)
 	_ov_fit_off = Vector2((sz.x - tw * fit) * 0.5, (sz.y - th * fit) * 0.5)
-	_radar_ctrl.draw_texture_rect(_ov_tex, Rect2(_ov_fit_off, Vector2(tw * fit, th * fit)), false)
+	_radar_ctrl.draw_texture_rect(_ov_tex, Rect2(_ov_fit_off, Vector2(tw * fit, th * fit)), false, Color(0.85, 0.9, 0.9, 0.74))
 
 	if not is_instance_valid(player):
 		return

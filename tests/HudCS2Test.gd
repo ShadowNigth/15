@@ -53,6 +53,18 @@ func run() -> void:
 	player.graffiti_sprayer._notice_time = 0.0
 	player.weapon_ctrl.set_process(false)
 	player.weapon_ctrl.set_physics_process(false)
+	# Populate the reference-style 5v5 strip with real actors in this test scene.
+	for spec in [["CT", "gsg9"], ["CT", "sas"], ["CT", "gign"], ["CT", "urban"], ["T", "leet"], ["T", "arctic"], ["T", "terror"], ["T", "guerilla"], ["T", "leet"]]:
+		var actor := CSActor.new()
+		actor.team = spec[0]
+		actor.class_id = spec[1]
+		actor.is_alive = true
+		add_child(actor)
+		actor.position = Vector3(200, 0, 200)
+		actor.set_physics_process(false)
+		actor.set_process(false)
+		actor.weapon_ctrl.set_physics_process(false)
+		actor.weapon_ctrl.set_process(false)
 	var hud := CSHud.new()
 	add_child(hud)
 	hud.bind_player(player)
@@ -67,11 +79,16 @@ func run() -> void:
 	hud._on_ammo_updated(30, 90)
 	await settle()
 	expect(hud.layout_elements.size() == 10, "editor layout groups preserved")
+	expect(RoundManager.actors.size() == 10, "scoreboard receives the 5v5 actor roster")
 	expect(hud._money_label.text == "$1400", "money displayed")
 	expect(hud._hp_icon.texture != null and hud._ap_icon.texture != null, "health and armor icons loaded")
 	expect(hud._inv_icons[0].texture != null and hud._inv_icons[2].texture != null, "weapon and knife icons loaded")
 	expect(hud._hp_label.text == "100" and hud._armor_label.text == "100", "vitals displayed")
 	expect(hud._ammo_label.text == "30" and hud._ammo_reserve_label.text.contains("90"), "ammo displayed")
+	expect(not hud._hp_icon.visible, "health number has no extra glyph")
+	expect(absf(hud._ammo_label.global_position.x / 1280.0 - 0.63) < 0.03, "ammunition is beside the central medal")
+	expect(hud._armor_label.global_position.x > 1100, "armor is on the right")
+	expect(hud._inv_icons[0].global_position.x > 1100, "inventory is on the right")
 	await capture("hud_cs2")
 	player.health = 12
 	player.armor = 0
@@ -88,6 +105,12 @@ func run() -> void:
 	hud.update_hud_color(true)
 	expect(hud._money_label.get_theme_color("font_color").is_equal_approx(cyan), "custom color retained")
 	expect(hud._hp_label.get_theme_color("font_color") == CSHud.RED_WARN, "warning overrides custom color")
+	UICustomization.reset_hud_appearance()
+	player.health = 100
+	player.armor = 100
+	player.has_helmet = true
+	hud._on_hp_armor(100, 100, true)
+	hud._on_ammo_updated(30, 90)
 	get_tree().root.size = Vector2i(1024, 768)
 	await settle()
 	for id in ["radar", "score", "health", "equipment"]:
