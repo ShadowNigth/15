@@ -6,4 +6,4 @@ El marcador conserva el reloj y los retratos reales de los jugadores. Siguiendo 
 
 ## Efecto de baja
 
-Una baja enemiga confirmada del jugador activa un haz naranja con base ancha y punta ascendente desvanecida, destello cálido y pequeñas partículas sobre el emblema. El haz se desvanece mientras las tarjetas acumuladas permanecen hasta el cambio de ronda. Las bajas propias o del mismo equipo no activan el efecto. El color del haz es independiente del color elegido para el HUD; los emblemas de equipo y los contadores existentes se conservan.
+Una baja enemiga confirmada del jugador activa un haz naranja con base ancha y punta ascendente desvanecida y brillo que envuelve el emblema sin borde recto, destello cálido y pequeñas partículas sobre el emblema. El haz se desvanece mientras las tarjetas acumuladas permanecen hasta el cambio de ronda. Las bajas propias o del mismo equipo no activan el efecto. El color del haz es independiente del color elegido para el HUD; los emblemas de equipo y los contadores existentes se conservan.

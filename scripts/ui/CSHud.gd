@@ -223,6 +223,17 @@ class KillCardDisplay extends Control:
 		draw_polygon(_beam_triangle(cx, top, bottom, left, right), colors)
 
 
+	# Continue each wedge behind the medal, fading it out below instead of
+	# terminating the beam at a horizontal edge above the emblem.
+	func _beam_tail_points(cx: float, join_y: float, bottom_y: float, left: float, right: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(cx + left, join_y), Vector2(cx + right, join_y), Vector2(cx + right * 0.65, bottom_y), Vector2(cx + left * 0.65, bottom_y)])
+
+
+	func _beam_tail(cx: float, join_y: float, bottom_y: float, left: float, right: float, rgb: Color, left_alpha: float, right_alpha: float) -> void:
+		var colors := PackedColorArray([Color(rgb, left_alpha), Color(rgb, right_alpha), Color(rgb, 0.0), Color(rgb, 0.0)])
+		draw_polygon(_beam_tail_points(cx, join_y, bottom_y, left, right), colors)
+
+
 	func _draw() -> void:
 		if team != "CT" and team != "T":
 			return
@@ -254,6 +265,15 @@ class KillCardDisplay extends Control:
 			_beam_wedge(cx, top, base, -17, 17, orange, intensity * 0.60, intensity * 0.60)
 			_beam_wedge(cx, top, base, -8, 8, gold, intensity * 0.68, intensity * 0.68)
 			_beam_wedge(cx, top, base, -2.5, 2.5, Color(1.0, 0.87, 0.50), intensity * 0.86, intensity * 0.86)
+			var bottom := minf(size.y, cy + EMBLEM_R + 8.0)
+			_beam_tail(cx, base, bottom, -58, -17, orange, 0.0, intensity * 0.32)
+			_beam_tail(cx, base, bottom, 17, 58, orange, intensity * 0.32, 0.0)
+			_beam_tail(cx, base, bottom, -17, 17, orange, intensity * 0.60, intensity * 0.60)
+			_beam_tail(cx, base, bottom, -8, 8, gold, intensity * 0.68, intensity * 0.68)
+			_beam_tail(cx, base, bottom, -2.5, 2.5, Color(1.0, 0.87, 0.50), intensity * 0.86, intensity * 0.86)
+			# A soft circular halo surrounds, but never covers, the team emblem.
+			for ring in range(7, 0, -1):
+				draw_circle(Vector2(cx, cy), EMBLEM_R + float(ring) * 3.0, Color(1.0, 0.25, 0.02, intensity * 0.018))
 			for ring in range(6, 0, -1):
 				draw_circle(Vector2(cx, base - 8), float(ring) * 6.0, Color(1.0, 0.27, 0.025, intensity * 0.025))
 			# Deterministic rising embers keep the effect lightweight and replayable.

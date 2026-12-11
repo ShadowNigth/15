@@ -117,6 +117,9 @@ func run() -> void:
 	var triangle := cards._beam_triangle(100, 20, 220, -58, 58)
 	expect(triangle.size() == 3 and triangle[0] == Vector2(100, 20), "beam layers converge at the tip")
 	expect(triangle[1] == Vector2(158, 220) and triangle[2] == Vector2(42, 220), "beam base is wider than its tip")
+	var tail := cards._beam_tail_points(100, 220, 255, -58, 58)
+	expect(tail[0] == triangle[2] and tail[1] == triangle[1], "halo tail joins the beam without a gap")
+	expect(tail[2].y > tail[1].y and tail[3].y > tail[0].y, "beam continues below the emblem before fading")
 	await capture("killcard_haz_ct")
 	if not dir.is_empty() and DisplayServer.get_name() != "headless":
 		var effect_crop := get_viewport().get_texture().get_image().get_region(Rect2i(465, 400, 350, 320))
