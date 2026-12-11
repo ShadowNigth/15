@@ -452,7 +452,17 @@ func _draw_glyph(ci: Control, kind: String, box: Rect2, col: Color) -> void:
 
 
 func _draw_entry_icon(ci: Control, e: Dictionary, box: Rect2, col: Color) -> void:
-	var native_icon := GameData.equipment_icon(String(e["id"]))
+	var id := String(e["id"])
+	# These vector gear symbols and grenade silhouettes remain legible in any HUD tint.
+	if id in ["kevlar", "kevlar_helmet", "defuser"]:
+		_draw_glyph(ci, id, box, col)
+		return
+	if id in ["flashbang", "hegrenade", "smokegrenade", "decoy", "incendiary", "molotov"]:
+		var grenade := _silhouette(String(e["vgui"]))
+		if grenade != null:
+			ci.draw_texture_rect(grenade, _fit_rect(grenade, box), false, col)
+			return
+	var native_icon := GameData.equipment_icon(id)
 	if native_icon != null:
 		ci.draw_texture_rect(native_icon, _fit_rect(native_icon, box), false, col)
 		return
@@ -668,6 +678,8 @@ func _build_preview_viewport() -> void:
 
 func _layout_preview() -> void:
 	var pr := _preview_rect()
+	# Narrow 4:3 windows need a wider view so the held gun stays in frame.
+	_pv_camera.fov = 24.0 if pr.size.x / pr.size.y < 0.58 else 20.0
 	if _pv_container.position != pr.position:
 		_pv_container.position = pr.position
 	if _pv_container.size != pr.size:

@@ -67,6 +67,7 @@ func run() -> void:
 	expect(find_item(menu, "cz75") >= 0 and find_item(menu, "revolver") >= 0, "CZ and revolver remain available")
 	expect(String(menu._grid_items[find_item(menu, "kevlar")].entry.name) == "Chaleco antibalas", "equipment translated")
 	expect(String(menu._grid_items[find_item(menu, "hegrenade")].entry.name) == "Granada explosiva", "grenade translated")
+	expect(menu._silhouette("640_hegrenade") != null, "high contrast grenade icon available")
 	expect(menu._display_name("ammo2", "") == "Munición secundaria", "ammunition translated")
 	for entry in menu._category_specs(5): expect(entry.id != "nightvision", "night vision absent from shortcuts too")
 	expect(menu._hud_accent().is_equal_approx(Color(UICustomization.get_hud_color(), 1.0)), "menu uses HUD color")
@@ -126,7 +127,9 @@ func run() -> void:
 		for item in menu._grid_items:
 			if int(item.row) < menu._visible_rows():
 				expect(screen.encloses(menu._card_rect(int(item.column), int(item.row))), "card on screen at " + str(resolution))
-		if resolution == Vector2i(1024,768): await capture("buy_ct_4_3")
+		if resolution == Vector2i(1024,768):
+			expect(menu._pv_camera.fov == 24.0, "wider preview for 4:3")
+			await capture("buy_ct_4_3")
 	menu.close_menu()
 	expect(not menu.is_open and not player.ui_blocking_input, "closing releases input")
 	get_tree().root.size = Vector2i(1280, 720)
