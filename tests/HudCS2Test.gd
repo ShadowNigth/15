@@ -114,6 +114,9 @@ func run() -> void:
 	expect(cards.kills == 1 and cards.cards.size() == 1 and cards.flash_age == 0.0, "enemy kill triggers card and beam")
 	cards._process(0.25)
 	expect(cards._beam_intensity() > 0.8, "beam reaches full brightness")
+	var triangle := cards._beam_triangle(100, 20, 220, -58, 58)
+	expect(triangle.size() == 3 and triangle[0] == Vector2(100, 20), "beam layers converge at the tip")
+	expect(triangle[1] == Vector2(158, 220) and triangle[2] == Vector2(42, 220), "beam base is wider than its tip")
 	await capture("killcard_haz_ct")
 	if not dir.is_empty() and DisplayServer.get_name() != "headless":
 		var effect_crop := get_viewport().get_texture().get_image().get_region(Rect2i(465, 400, 350, 320))

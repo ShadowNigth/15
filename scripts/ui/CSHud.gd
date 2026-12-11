@@ -213,11 +213,14 @@ class KillCardDisplay extends Control:
 		return minf(progress * 10.0, 1.0) * minf((1.0 - progress) * 3.0, 1.0)
 
 
-	# Two-dimensional gradient bands form a soft column without a fullscreen shader.
-	func _beam_band(cx: float, top: float, bottom: float, left: float, right: float, rgb: Color, alphas: Array) -> void:
-		var points := PackedVector2Array([Vector2(cx + left, top), Vector2(cx + right, top), Vector2(cx + right, bottom), Vector2(cx + left, bottom)])
-		var colors := PackedColorArray([Color(rgb, alphas[0]), Color(rgb, alphas[1]), Color(rgb, alphas[2]), Color(rgb, alphas[3])])
-		draw_polygon(points, colors)
+	# Triangular gradient wedges share a transparent apex and a wider base.
+	func _beam_triangle(cx: float, top: float, bottom: float, left: float, right: float) -> PackedVector2Array:
+		return PackedVector2Array([Vector2(cx, top), Vector2(cx + right, bottom), Vector2(cx + left, bottom)])
+
+
+	func _beam_wedge(cx: float, top: float, bottom: float, left: float, right: float, rgb: Color, left_alpha: float, right_alpha: float) -> void:
+		var colors := PackedColorArray([Color(rgb, 0.0), Color(rgb, right_alpha), Color(rgb, left_alpha)])
+		draw_polygon(_beam_triangle(cx, top, bottom, left, right), colors)
 
 
 	func _draw() -> void:
@@ -245,12 +248,12 @@ class KillCardDisplay extends Control:
 			var top := base - minf(250.0, size.y * 0.38) * rise
 			var orange := Color(1.0, 0.27, 0.025)
 			var gold := Color(1.0, 0.60, 0.12)
-			# Outer falloff, saturated body and narrow bright core.
-			_beam_band(cx, top, base, -40, -11, orange, [0.0, intensity * 0.13, intensity * 0.28, 0.0])
-			_beam_band(cx, top, base, 11, 40, orange, [intensity * 0.13, 0.0, 0.0, intensity * 0.28])
-			_beam_band(cx, top, base, -11, 11, orange, [intensity * 0.25, intensity * 0.25, intensity * 0.55, intensity * 0.55])
-			_beam_band(cx, top, base, -5, 5, gold, [intensity * 0.30, intensity * 0.30, intensity * 0.60, intensity * 0.60])
-			_beam_band(cx, top, base, -1.5, 1.5, Color(1.0, 0.87, 0.50), [intensity * 0.34, intensity * 0.34, intensity * 0.82, intensity * 0.82])
+			# All layers converge to one transparent point, widening toward the medal.
+			_beam_wedge(cx, top, base, -58, -17, orange, 0.0, intensity * 0.32)
+			_beam_wedge(cx, top, base, 17, 58, orange, intensity * 0.32, 0.0)
+			_beam_wedge(cx, top, base, -17, 17, orange, intensity * 0.60, intensity * 0.60)
+			_beam_wedge(cx, top, base, -8, 8, gold, intensity * 0.68, intensity * 0.68)
+			_beam_wedge(cx, top, base, -2.5, 2.5, Color(1.0, 0.87, 0.50), intensity * 0.86, intensity * 0.86)
 			for ring in range(6, 0, -1):
 				draw_circle(Vector2(cx, base - 8), float(ring) * 6.0, Color(1.0, 0.27, 0.025, intensity * 0.025))
 			# Deterministic rising embers keep the effect lightweight and replayable.
