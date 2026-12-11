@@ -110,7 +110,7 @@ class KillCardDisplay extends Control:
 	const CARD_W: float = 18.0
 	const CARD_H: float = 30.0
 	const FAN_DX: float = 14.0
-	const FLASH_DUR: float = 0.7
+	const FLASH_DUR: float = 1.4
 
 	var team: String = ""
 	var kills: int = 0
@@ -208,6 +208,18 @@ class KillCardDisplay extends Control:
 			queue_redraw()
 
 
+	func _beam_intensity() -> float:
+		var progress := clampf(flash_age / FLASH_DUR, 0.0, 1.0)
+		return minf(progress * 10.0, 1.0) * minf((1.0 - progress) * 3.0, 1.0)
+
+
+	# Two-dimensional gradient bands form a soft column without a fullscreen shader.
+	func _beam_band(cx: float, top: float, bottom: float, left: float, right: float, rgb: Color, alphas: Array) -> void:
+		var points := PackedVector2Array([Vector2(cx + left, top), Vector2(cx + right, top), Vector2(cx + right, bottom), Vector2(cx + left, bottom)])
+		var colors := PackedColorArray([Color(rgb, alphas[0]), Color(rgb, alphas[1]), Color(rgb, alphas[2]), Color(rgb, alphas[3])])
+		draw_polygon(points, colors)
+
+
 	func _draw() -> void:
 		if team != "CT" and team != "T":
 			return
@@ -223,26 +235,33 @@ class KillCardDisplay extends Control:
 		draw_line(Vector2(cx - 170, cy), Vector2(cx - EMBLEM_R - 3, cy), Color(hud_color, 0.48), 1.0)
 		draw_line(Vector2(cx + EMBLEM_R + 3, cy), Vector2(cx + 160, cy), Color(hud_color, 0.48), 1.0)
 
-		# Kill flash: vertical light beam, sparks and expanding glow ring
+		# Warm vertical beam and ember glow, independent of the HUD's chosen tint.
 		var fp: float = clampf(flash_age / FLASH_DUR, 0.0, 1.0)
+		var intensity := _beam_intensity()
 		var flare := 0.0
-		if flash_age < FLASH_DUR:
-			var rise := minf(1.0, fp * 3.2)
-			var fade := 1.0 - fp
-			var bh := 78.0 * rise
-			draw_rect(Rect2(cx - 4.5, cy - bh, 9.0, bh + 12.0), Color(hot.r, hot.g, hot.b, 0.16 * fade))
-			draw_rect(Rect2(cx - 1.5, cy - bh, 3.0, bh + 12.0), Color(1.0, 1.0, 1.0, 0.85 * fade))
-			var sparks: Array[Vector2] = [
-				Vector2(-0.55, -1.0), Vector2(0.5, -0.95),
-				Vector2(-0.2, -1.2), Vector2(0.8, -0.75),
-			]
-			for i in sparks.size():
-				var dv: Vector2 = sparks[i]
-				var sp := dv.normalized() * (24.0 + 46.0 * rise) * (0.8 + 0.2 * float(i % 2))
-				var sq := 3.0 * (1.0 - fp * 0.55)
-				draw_rect(Rect2(cx + sp.x - sq * 0.5, cy + sp.y - sq * 0.5, sq, sq), Color(1.0, 1.0, 0.95, 0.9 * fade))
-			draw_arc(Vector2(cx, cy), EMBLEM_R + 15.0 * fp, 0.0, TAU, 44, Color(hot.r, hot.g, hot.b, 0.9 * fade), 2.5 * fade + 0.5, true)
-			flare = pow(1.0 - fp, 1.8) * 0.9
+		if intensity > 0.001:
+			var rise := minf(1.0, fp * 9.0)
+			var base := cy - EMBLEM_R * 0.5
+			var top := base - minf(250.0, size.y * 0.38) * rise
+			var orange := Color(1.0, 0.27, 0.025)
+			var gold := Color(1.0, 0.60, 0.12)
+			# Outer falloff, saturated body and narrow bright core.
+			_beam_band(cx, top, base, -40, -11, orange, [0.0, intensity * 0.13, intensity * 0.28, 0.0])
+			_beam_band(cx, top, base, 11, 40, orange, [intensity * 0.13, 0.0, 0.0, intensity * 0.28])
+			_beam_band(cx, top, base, -11, 11, orange, [intensity * 0.25, intensity * 0.25, intensity * 0.55, intensity * 0.55])
+			_beam_band(cx, top, base, -5, 5, gold, [intensity * 0.30, intensity * 0.30, intensity * 0.60, intensity * 0.60])
+			_beam_band(cx, top, base, -1.5, 1.5, Color(1.0, 0.87, 0.50), [intensity * 0.34, intensity * 0.34, intensity * 0.82, intensity * 0.82])
+			for ring in range(6, 0, -1):
+				draw_circle(Vector2(cx, base - 8), float(ring) * 6.0, Color(1.0, 0.27, 0.025, intensity * 0.025))
+			# Deterministic rising embers keep the effect lightweight and replayable.
+			for i in range(18):
+				var seed := float(i)
+				var phase := fposmod(flash_age * (0.62 + 0.03 * float(i % 5)) + seed * 0.137, 1.0)
+				var px := cx + sin(seed * 2.71 + flash_age * 2.0) * (7.0 + float(i % 5) * 4.0)
+				var py := base - 4.0 - phase * (55.0 + float(i % 4) * 19.0)
+				var alpha := intensity * (1.0 - phase) * (0.35 + float(i % 3) * 0.14)
+				draw_circle(Vector2(px, py), 0.8 + float(i % 3) * 0.35, Color(1.0, 0.55, 0.16, alpha))
+			flare = intensity * 0.22
 
 		# Distinct multikill headline: short impact, stable hold, then a readable fade.
 		if combo_label != "" and combo_left > 0.0:
@@ -311,7 +330,10 @@ class KillCardDisplay extends Control:
 			var csb := StyleBoxFlat.new()
 			csb.set_corner_radius_all(3)
 			csb.set_border_width_all(1)
-			if is_ace:
+			if i == n - 1 and intensity > 0.01:
+				csb.bg_color = Color(0.24, 0.085, 0.015, 0.94)
+				csb.border_color = Color(1.0, 0.55, 0.12, 0.92)
+			elif is_ace:
 				csb.bg_color = Color(0.13, 0.10, 0.03, 0.94)
 				csb.border_color = Color(1.0, 0.82, 0.3, 0.95)
 			else:

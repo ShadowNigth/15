@@ -104,6 +104,29 @@ func run() -> void:
 		var crop := get_viewport().get_texture().get_image().get_region(Rect2i(365, 640, 570, 80))
 		expect(crop.save_png(dir.path_join("hud_detalle_t.png")) == OK, "capture T detail")
 	player.team = "CT"
+	await settle()
+	var cards := hud._killcards
+	cards.set_process(false) # Freeze a real signal-driven animation for repeatable captures.
+	var my_name := String(player.actor_name)
+	RoundManager.kill_detailed.emit(my_name, "CT", "Compañero", "CT", "m4a1", false, {})
+	expect(cards.kills == 0 and cards._beam_intensity() == 0.0, "team kill does not trigger effect")
+	RoundManager.kill_detailed.emit(my_name, "CT", "Enemigo", "T", "m4a1", false, {})
+	expect(cards.kills == 1 and cards.cards.size() == 1 and cards.flash_age == 0.0, "enemy kill triggers card and beam")
+	cards._process(0.25)
+	expect(cards._beam_intensity() > 0.8, "beam reaches full brightness")
+	await capture("killcard_haz_ct")
+	if not dir.is_empty() and DisplayServer.get_name() != "headless":
+		var effect_crop := get_viewport().get_texture().get_image().get_region(Rect2i(465, 400, 350, 320))
+		expect(effect_crop.save_png(dir.path_join("killcard_detalle_ct.png")) == OK, "capture beam detail")
+	cards._process(cards.FLASH_DUR)
+	expect(cards._beam_intensity() == 0.0 and cards.kills == 1, "beam fades but card persists")
+	RoundManager.kill_detailed.emit(my_name, "CT", "Enemigo 2", "T", "m4a1", false, {})
+	expect(cards.kills == 2 and cards.flash_age == 0.0, "subsequent enemy kill retriggers beam")
+	cards._process(0.25)
+	await capture("killcard_doble")
+	cards.reset_round()
+	expect(cards.kills == 0 and cards.cards.is_empty() and cards._beam_intensity() == 0.0, "new round clears effect and cards")
+	cards.set_process(true)
 	player.health = 12
 	player.armor = 0
 	player.has_helmet = false
