@@ -12,7 +12,7 @@ parser.add_argument('--capture-dir', help='save graphical screenshots (requires 
 args = parser.parse_args()
 with tempfile.TemporaryDirectory(prefix='buy-grid-') as tmp:
     dest = Path(tmp)
-    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/ui/vgui', 'assets/ui/native', 'assets/textures/graffiti'):
+    for folder in ('scripts', 'data', 'scenes', 'assets/shaders', 'assets/ui/vgui', 'assets/ui/native', 'assets/polish', 'assets/ui/knives', 'assets/textures/graffiti'):
         shutil.copytree(ROOT / folder, dest / folder, ignore=shutil.ignore_patterns('*.import'))
     files = ['project.godot', 'icon.png', 'tests/BuyGridTest.gd', 'tests/BuyGridTest.tscn',
              'assets/models/modern/sas.glb', 'assets/models/modern/fbi.glb', 'assets/models/modern/leet.glb', 'assets/models/modern/phoenix.glb',

@@ -40,6 +40,7 @@ func _ready() -> void:
 func run() -> void:
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_tree().root.size = Vector2i(1280, 720)
+	UICustomization.reset_hud_appearance()
 	RoundManager.set_process(false)
 	RoundManager.state = RoundManager.State.LIVE
 	RoundManager.buy_time_left = 90
@@ -62,6 +63,13 @@ func run() -> void:
 	expect(player.ui_blocking_input, "gameplay input blocked")
 	expect(menu._grid_items.size() > 20, "all categories shown together")
 	expect(find_item(menu, "m4a1") >= 0 and find_item(menu, "ak47") < 0, "CT team filtering")
+	expect(find_item(menu, "nightvision") < 0, "night vision absent from CT grid")
+	expect(find_item(menu, "cz75") >= 0 and find_item(menu, "revolver") >= 0, "CZ and revolver remain available")
+	expect(String(menu._grid_items[find_item(menu, "kevlar")].entry.name) == "Chaleco antibalas", "equipment translated")
+	expect(String(menu._grid_items[find_item(menu, "hegrenade")].entry.name) == "Granada explosiva", "grenade translated")
+	expect(menu._display_name("ammo2", "") == "Munición secundaria", "ammunition translated")
+	for entry in menu._category_specs(5): expect(entry.id != "nightvision", "night vision absent from shortcuts too")
+	expect(menu._hud_accent().is_equal_approx(Color(UICustomization.get_hud_color(), 1.0)), "menu uses HUD color")
 	await capture("buy_ct")
 	var m4_index := find_item(menu, "m4a1")
 	var m4_item: Dictionary = menu._grid_items[m4_index]
@@ -70,6 +78,11 @@ func run() -> void:
 	menu._on_wheel_gui_input(motion)
 	expect(menu._selected_entry().get("id") == "m4a1", "hover inspects the correct item")
 	await capture("buy_ct_hover")
+	var cyan := Color(0.25, 0.85, 1.0, 0.98)
+	UICustomization.hud_appearance.color = cyan
+	expect(menu._hud_accent().is_equal_approx(Color(cyan, 1.0)), "custom color updates live")
+	await capture("buy_ct_color_hud")
+	UICustomization.reset_hud_appearance()
 	var before := player.money
 	click_item(menu, "kevlar")
 	expect(player.armor == 100 and player.money == before - 650, "armor purchased at real price")
@@ -123,6 +136,8 @@ func run() -> void:
 	player.money = 16000
 	menu.open_menu(player)
 	expect(find_item(menu, "ak47") >= 0 and find_item(menu, "m4a1") < 0 and find_item(menu, "defuser") < 0, "T team restrictions")
+	expect(find_item(menu, "nightvision") < 0, "night vision absent from T grid")
+	expect(find_item(menu, "tec9") >= 0 and find_item(menu, "cz75") >= 0 and find_item(menu, "revolver") >= 0, "T pistols remain available")
 	await capture("buy_t")
 	RoundManager.buy_time_left = 0
 	before = player.money

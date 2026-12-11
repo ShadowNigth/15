@@ -67,6 +67,23 @@ var _grid_scroll := 0
 var _hover_entry: Dictionary = {}
 const GRID_COLUMNS := [[5], [1], [2, 3], [4], [6]]
 const GRID_NAMES := ["EQUIPO", "PISTOLAS", "INTERMEDIO", "RIFLES", "GRANADAS"]
+const GRID_HINTS := ["5", "1", "2/3", "4", "6"]
+const SPANISH_NAMES := {
+	"kevlar": "Chaleco antibalas", "kevlar_helmet": "Chaleco y casco",
+	"defuser": "Kit de desactivación", "flashbang": "Granada cegadora",
+	"hegrenade": "Granada explosiva", "smokegrenade": "Granada de humo",
+	"decoy": "Granada señuelo", "incendiary": "Granada incendiaria",
+	"molotov": "Cóctel molotov", "ammo1": "Munición principal", "ammo2": "Munición secundaria",
+	"elite": "Berettas dobles", "sawedoff": "Escopeta recortada",
+	"g3sg1": "H&K G3/SG-1 francotirador", "sg550": "SIG SG-550 francotirador",
+	"m4a1": "Colt M4A1 carabina", "tmp": "Steyr TMP",
+}
+
+func _hud_accent() -> Color:
+	return Color(UICustomization.get_hud_color(), 1.0)
+
+func _display_name(id: String, fallback: String) -> String:
+	return String(SPANISH_NAMES.get(id, fallback))
 
 
 func _ready() -> void:
@@ -240,16 +257,16 @@ func _screen() -> Vector2:
 
 func _preview_rect() -> Rect2:
 	var sz := _screen()
-	return Rect2(Vector2(sz.x * 0.755, sz.y * 0.16), Vector2(sz.x * 0.225, sz.y * 0.60))
+	return Rect2(Vector2(sz.x * 0.69, sz.y * 0.10), Vector2(sz.x * 0.30, sz.y * 0.77))
 
 
 func _grid_bounds() -> Rect2:
 	var sz := _screen()
-	return Rect2(Vector2(22.0, 110.0), Vector2(sz.x * 0.715 - 22.0, maxf(80.0, sz.y - 210.0)))
+	return Rect2(Vector2(22.0, sz.y * 0.265), Vector2(sz.x * 0.67 - 22.0, maxf(80.0, sz.y * 0.59)))
 
 
 func _card_height() -> float:
-	return clampf((_screen().y - 210.0) / 5.0, 64.0, 100.0)
+	return _grid_bounds().size.y / 5.0
 
 
 func _visible_rows() -> int:
@@ -462,12 +479,11 @@ func _text(ci: Control, pos: Vector2, txt: String, fs: int, col: Color, width: f
 
 func _draw_bg() -> void:
 	var sz := _bg.size
-	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.025, 0.032, 0.040, 0.94))
-	_bg.draw_rect(Rect2(Vector2(0, 0), Vector2(sz.x, 62)), Color(0.055, 0.065, 0.075, 0.97))
-	_bg.draw_line(Vector2(0, 62), Vector2(sz.x, 62), PANEL_LINE)
-	_bg.draw_rect(Rect2(Vector2(sz.x * 0.735, 62), Vector2(sz.x * 0.265, sz.y - 132)), Color(0.06, 0.075, 0.083, 0.75))
-	_bg.draw_rect(Rect2(Vector2(0, sz.y - 70), Vector2(sz.x, 70)), Color(0.035, 0.045, 0.052, 0.98))
-	_bg.draw_line(Vector2(0, sz.y - 70), Vector2(sz.x, sz.y - 70), PANEL_LINE)
+	# The match remains visible behind a single darkened layer, as in the reference.
+	_bg.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.035, 0.045, 0.055, 0.78))
+	var bounds := _grid_bounds()
+	_bg.draw_rect(Rect2(Vector2(bounds.position.x - 8, bounds.position.y - 70), Vector2(bounds.size.x + 16, bounds.size.y + 76)), Color(0.025, 0.03, 0.035, 0.62))
+	_bg.draw_rect(Rect2(Vector2(0, sz.y - 56), Vector2(sz.x, 56)), Color(0.025, 0.03, 0.035, 0.55))
 
 
 func _ease_open() -> float:
@@ -494,28 +510,30 @@ func _fit_text(value: String, width: float, size: int) -> String:
 
 
 func _draw_grid_header(sz: Vector2) -> void:
+	var bounds := _grid_bounds()
+	var header_y := bounds.position.y - 46.0
 	var money := int(player.money) if is_instance_valid(player) else 0
-	_text(_wheel, Vector2(22, 38), "$%d" % money, 26, GREEN_MONEY)
+	_text(_wheel, Vector2(bounds.position.x, header_y), "$%d" % money, 19, _hud_accent())
 	var seconds := maxi(0, int(ceil(RoundManager.buy_time_left)))
 	var time_label := "TIEMPO DE COMPRA  %d:%02d" % [seconds / 60, seconds % 60] if seconds > 0 else "TIEMPO DE COMPRA AGOTADO"
-	_text(_wheel, Vector2(0, 37), time_label, 16, TEXT_WHITE if seconds > 0 else RED_PRICE, sz.x, HORIZONTAL_ALIGNMENT_CENTER)
-	var team := "ANTITERRORISTAS" if not is_instance_valid(player) or player.team == "CT" else "TERRORISTAS"
-	_text(_wheel, Vector2(sz.x - 260, 36), team, 13, TEXT_DIM, 190, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(_wheel, Vector2(bounds.position.x, header_y), time_label, 16, TEXT_WHITE if seconds > 0 else RED_PRICE, bounds.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := _close_rect()
-	_wheel.draw_rect(close, Color(0.20, 0.23, 0.25, 0.9))
+	_wheel.draw_rect(close, Color(0.08, 0.09, 0.10, 0.75))
 	_text(_wheel, close.position + Vector2(0, 24), "×", 21, TEXT_WHITE, close.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	if current_category > 0:
-		_text(_wheel, Vector2(22, sz.y - 81), "ATAJO: " + _category_title(current_category) + "  /  1–9 PARA COMPRAR", 12, GOLD)
+		_text(_wheel, Vector2(22, sz.y - 69), "ATAJO: " + _category_title(current_category) + "  /  1–9 PARA COMPRAR", 12, _hud_accent())
 
 
 func _draw_purchase_grid() -> void:
 	var bounds := _grid_bounds()
 	var cell_width := (bounds.size.x - 20.0) / 5.0
+	var accent := _hud_accent()
 	for col in range(5):
 		var x := bounds.position.x + float(col) * (cell_width + 5.0)
-		var fs := 12 if cell_width >= 130.0 else 10
-		_text(_wheel, Vector2(x + 2, 91), _fit_text(String(GRID_NAMES[col]), cell_width - 4, fs), fs, TEXT_DIM)
-		_wheel.draw_line(Vector2(x, 98), Vector2(x + cell_width, 98), PANEL_LINE)
+		var fs := 13 if cell_width >= 130.0 else 10
+		_text(_wheel, Vector2(x + 2, bounds.position.y - 13), String(GRID_HINTS[col]), fs, TEXT_DIM)
+		_text(_wheel, Vector2(x + 30, bounds.position.y - 13), _fit_text(String(GRID_NAMES[col]), cell_width - 32, fs), fs, TEXT_WHITE)
+		_wheel.draw_line(Vector2(x, bounds.position.y - 7), Vector2(x + cell_width, bounds.position.y - 7), PANEL_LINE)
 	for i in range(_grid_items.size()):
 		var item: Dictionary = _grid_items[i]
 		var row := int(item["row"])
@@ -525,21 +543,22 @@ func _draw_purchase_grid() -> void:
 		var e: Dictionary = item["entry"]
 		var hovered := i == _grid_hover
 		var affordable := int(e["price"]) < 0 or (is_instance_valid(player) and player.money >= int(e["price"]))
-		_wheel.draw_rect(rect, Color(0.25, 0.30, 0.32, 0.96) if hovered else Color(0.12, 0.15, 0.17, 0.93))
-		_wheel.draw_rect(rect, GOLD if hovered else Color(0.60, 0.67, 0.70, 0.18), false, 1.0)
+		_wheel.draw_rect(rect, Color(0.20, 0.22, 0.23, 0.94) if hovered else Color(0.14, 0.15, 0.16, 0.90))
+		_wheel.draw_rect(rect, accent if hovered else Color(0.01, 0.015, 0.02, 0.80), false, 1.0)
 		var fs := 12 if rect.size.x >= 130.0 else 10
-		_text(_wheel, rect.position + Vector2(7, 17), _fit_text(String(e["name"]), rect.size.x - 14, fs), fs, TEXT_WHITE if affordable else TEXT_DIM)
-		var icon_box := Rect2(rect.position + Vector2(8, 20), Vector2(rect.size.x - 16, maxf(18.0, rect.size.y - 47)))
-		_draw_entry_icon(_wheel, e, icon_box, Color(0.86, 0.89, 0.89, 0.95 if affordable else 0.40))
+		var enabled_tint := Color(accent, 0.98 if affordable else 0.40)
+		var hint := "%d·%d" % [int(item["category"]), int(item["number"])]
+		_text(_wheel, rect.position + Vector2(7, 16), hint, 10, TEXT_FAINT)
+		_text(_wheel, rect.position + Vector2(28, 16), _fit_text(String(e["name"]), rect.size.x - 34, fs), fs, enabled_tint, rect.size.x - 34, HORIZONTAL_ALIGNMENT_RIGHT)
+		var icon_box := Rect2(rect.position + Vector2(12, 21), Vector2(rect.size.x - 24, maxf(18.0, rect.size.y - 45)))
+		_draw_entry_icon(_wheel, e, icon_box, enabled_tint)
 		var price := int(e["price"])
 		var price_text := "EN USO" if bool(e["owned"]) else ("$%d" % price if price >= 0 else "MUNICIÓN")
-		_text(_wheel, rect.position + Vector2(7, rect.size.y - 7), price_text, fs, GREEN_MONEY if affordable else RED_PRICE)
-		var hint := "%d·%d" % [int(item["category"]), int(item["number"])]
-		_text(_wheel, rect.position + Vector2(0, rect.size.y - 7), hint, fs, TEXT_FAINT, rect.size.x - 7, HORIZONTAL_ALIGNMENT_RIGHT)
+		_text(_wheel, rect.position + Vector2(0, rect.size.y - 5), price_text, fs, enabled_tint if affordable else RED_PRICE, rect.size.x - 7, HORIZONTAL_ALIGNMENT_RIGHT)
 	var max_row := 0
 	for item in _grid_items: max_row = maxi(max_row, int(item["row"]) + 1)
 	if max_row > _visible_rows():
-		_text(_wheel, Vector2(bounds.position.x, _screen().y - 82), "RUEDA DEL RATÓN  ·  MÁS EQUIPAMIENTO", 11, TEXT_DIM)
+		_text(_wheel, Vector2(bounds.position.x, bounds.end.y + 19), "RUEDA DEL RATÓN  ·  MÁS ARTÍCULOS", 11, TEXT_DIM)
 
 
 func _selected_entry() -> Dictionary:
@@ -550,8 +569,8 @@ func _selected_entry() -> Dictionary:
 
 func _draw_preview_info() -> void:
 	var sz := _screen()
-	var x := sz.x * 0.755
-	var width := sz.x * 0.225
+	var x := sz.x * 0.72
+	var width := sz.x * 0.26
 	var e := _selected_entry()
 	var title := "TU EQUIPAMIENTO"
 	var subtitle := "Pasa el cursor sobre un artículo"
@@ -559,8 +578,8 @@ func _draw_preview_info() -> void:
 		title = String(e["name"])
 		var price := int(e["price"])
 		subtitle = ("$%d" % price if price >= 0 else "MUNICIÓN") + ("  ·  EQUIPADO" if bool(e["owned"]) else "")
-	_text(_wheel, Vector2(x, sz.y * 0.79), _fit_text(title.to_upper(), width, 16), 16, TEXT_WHITE)
-	_text(_wheel, Vector2(x, sz.y * 0.79 + 22), _fit_text(subtitle, width, 12), 12, TEXT_DIM)
+	_text(_wheel, Vector2(x, sz.y * 0.90), _fit_text(title.to_upper(), width, 16), 16, TEXT_WHITE)
+	_text(_wheel, Vector2(x, sz.y * 0.90 + 20), _fit_text(subtitle, width, 12), 12, TEXT_DIM)
 
 
 func _draw_grid_footer(sz: Vector2) -> void:
@@ -569,13 +588,12 @@ func _draw_grid_footer(sz: Vector2) -> void:
 		for slot in [1, 2]:
 			var wid := String(player.weapon_ctrl.slots.get(slot, ""))
 			if not wid.is_empty() and GameData.weapons.has(wid):
-				held.append(String(GameData.weapons[wid].get("name", wid)))
+				held.append(_display_name(wid, String(GameData.weapons[wid].get("name", wid))))
 		if player.armor > 0:
 			held.append("Chaleco %d" % player.armor)
 	var summary := "EQUIPADO  /  " + ("  ·  ".join(held) if not held.is_empty() else "Sin equipamiento")
-	_text(_wheel, Vector2(22, sz.y - 43), _fit_text(summary, sz.x * 0.62, 12), 12, TEXT_WHITE)
-	_text(_wheel, Vector2(22, sz.y - 20), "CLIC IZQUIERDO COMPRAR  ·  1–6 CATEGORÍA  ·  1–9 ARTÍCULO  ·  B / ESC CERRAR", 11, TEXT_DIM)
-	_text(_wheel, Vector2(sz.x * 0.70, sz.y - 26), "ZONA DE COMPRA", 10, TEXT_FAINT, sz.x * 0.28, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(_wheel, Vector2(22, sz.y - 35), _fit_text(summary, sz.x * 0.62, 12), 12, TEXT_WHITE)
+	_text(_wheel, Vector2(22, sz.y - 12), _fit_text("CLIC IZQUIERDO COMPRAR  ·  1–6 CATEGORÍA  ·  1–9 ARTÍCULO  ·  B / ESC CERRAR", sz.x - 44, 11), 11, TEXT_DIM)
 
 
 func _draw_toast(sz: Vector2) -> void:
@@ -635,7 +653,7 @@ func _build_preview_viewport() -> void:
 	_pv_viewport.add_child(rim)
 
 	_pv_camera = Camera3D.new()
-	_pv_camera.fov = 25.0
+	_pv_camera.fov = 20.0
 	_pv_camera.near = 0.05
 	_pv_camera.far = 50.0
 	_pv_camera.position = Vector3(0.0, 0.10, 5.6)
@@ -867,7 +885,7 @@ func _category_title(cat: int) -> String:
 	for rc in CATEGORIES:
 		if int(rc[0]) == cat:
 			return String(rc[1])
-	return "BUY MENU"
+	return "MENÚ DE COMPRA"
 
 
 func _category_color(cat: int) -> Color:
@@ -924,7 +942,7 @@ func _category_specs(cat: int) -> Array:
 				out.append({
 					"id": wid2,
 					"kind": "weapon",
-					"name": String(spec.get("name", wid2)),
+					"name": _display_name(wid2, String(spec.get("name", wid2))),
 					"price": int(spec.get("price", 0)),
 					"vgui": String(spec.get("vgui", "")),
 					"desc": "",
@@ -941,12 +959,12 @@ func _category_specs(cat: int) -> Array:
 					continue
 				var wid2 := String(wid)
 				out.append({
-					"id": wid2, "kind": "weapon", "name": String(spec.get("name", wid2)),
+					"id": wid2, "kind": "weapon", "name": _display_name(wid2, String(spec.get("name", wid2))),
 					"price": int(spec.get("price", 0)), "vgui": String(spec.get("vgui", "")),
-					"desc": "Single-use short-range electroshock weapon.",
+					"desc": "Arma eléctrica de un solo uso y corto alcance.",
 					"owned": _owns_weapon(wid2, spec), "action": func(): _purchase_weapon(wid2),
 				})
-			var eq_order := ["kevlar", "kevlar_helmet", "defuser", "nightvision"]
+			var eq_order := ["kevlar", "kevlar_helmet", "defuser"]
 			for eid in eq_order:
 				if not GameData.equipment.has(eid):
 					continue
@@ -961,7 +979,7 @@ func _category_specs(cat: int) -> Array:
 				out.append({
 					"id": eqid,
 					"kind": "gear",
-					"name": String(eq.get("name", eid)),
+					"name": _display_name(eqid, String(eq.get("name", eid))),
 					"price": eprice,
 					"vgui": "",
 					"desc": _short_desc(String(eq.get("description", ""))),
@@ -971,23 +989,26 @@ func _category_specs(cat: int) -> Array:
 			out.append({
 				"id": "ammo1",
 				"kind": "ammo",
-				"name": "Primary Ammo",
+				"name": "Munición principal",
 				"price": -1,
 				"vgui": "",
-				"desc": "Refills your primary weapon reserve.",
+				"desc": "Repone la reserva del arma principal.",
 				"owned": false,
 				"action": func(): _buy_ammo(1),
 			})
 			out.append({
 				"id": "ammo2",
 				"kind": "ammo",
-				"name": "Secondary Ammo",
+				"name": "Munición secundaria",
 				"price": -1,
 				"vgui": "",
-				"desc": "Refills your secondary weapon reserve.",
+				"desc": "Repone la reserva del arma secundaria.",
 				"owned": false,
 				"action": func(): _buy_ammo(2),
 			})
+	if cat == 5:
+		var order := ["kevlar", "kevlar_helmet", "taser", "defuser", "ammo1", "ammo2"]
+		out.sort_custom(func(a, b): return order.find(String(a.id)) < order.find(String(b.id)))
 	return out
 
 
@@ -1036,8 +1057,8 @@ func _purchase_weapon(wid: String) -> void:
 		player.buy_ammo_for_slot(1, true)
 		player.buy_ammo_for_slot(2, true)
 		AudioManager.play_ui("launch_select2.wav")
-		var nm := String((GameData.weapons[wid] as Dictionary).get("name", wid))
-		_toast("COMPRADO  " + nm.to_upper(), GREEN_MONEY)
+		var nm := _display_name(wid, String((GameData.weapons[wid] as Dictionary).get("name", wid)))
+		_toast("COMPRADO  " + nm.to_upper(), _hud_accent())
 		_rebuild_keep_selection()
 	else:
 		_flash_deny(wid)
@@ -1046,8 +1067,8 @@ func _purchase_weapon(wid: String) -> void:
 func _purchase_eq(eid: String) -> void:
 	if is_instance_valid(player) and player.buy_equipment(eid):
 		AudioManager.play_ui("launch_select2.wav")
-		var nm := String((GameData.equipment[eid] as Dictionary).get("name", eid))
-		_toast("COMPRADO  " + nm.to_upper(), GREEN_MONEY)
+		var nm := _display_name(eid, String((GameData.equipment[eid] as Dictionary).get("name", eid)))
+		_toast("COMPRADO  " + nm.to_upper(), _hud_accent())
 		_rebuild_keep_selection()
 	else:
 		_deny_eq(eid)
@@ -1056,7 +1077,7 @@ func _purchase_eq(eid: String) -> void:
 func _buy_ammo(sl: int) -> void:
 	if is_instance_valid(player) and player.buy_ammo_for_slot(sl, true):
 		AudioManager.play_ui("launch_select2.wav")
-		_toast("MUNICIÓN REPUESTA", GREEN_MONEY)
+		_toast("MUNICIÓN REPUESTA", _hud_accent())
 	else:
 		_set_deny(0)
 	_rebuild_keep_selection()
